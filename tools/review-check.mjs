@@ -234,7 +234,7 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); awa
  var rxv=[].filter.call(rvA.querySelectorAll('.say,.warn,.tip,p,div'),function(e){ return /Rx Valet/.test(e.textContent)&&!e.closest('.pp-off')&&!e.querySelector('div'); });
  var perDay=[].slice.call(rvA.querySelectorAll('[data-needs="plan.rx_per_day"]'));
  ok(rxv.length>0&&!rxv.some(function(e){ return e.closest('[data-needs="plan.has_afc"]'); }),'no Affordable Choice: Rx Valet still shows, ungated');
- reviewPages('better'); var RP=reviewProducts('better'), dlOn=!!(RP.afc||RP.chas||RP.his||RP.hhc), giOn=dlOn||!!RP.acc;
+ reviewPages('better'); var RP=reviewProducts('better'), dlOn=!!(RP.afc||RP.chas||RP.his||RP.hhc), giOn=!!(RP.afc||RP.chas||RP.his||RP.acc);   /* Ancillary-PGBR 1126: no Green Imaging on Home Health Care */
  var vis=function(re){ return [].some.call(rvA.querySelectorAll('[data-product]'),function(e){ return re.test(e.textContent)&&!e.classList.contains('pp-prodoff')&&!(e.parentElement&&e.parentElement.closest('.pp-prodoff')); }); };
  ok(vis(/DirectLabs/)===dlOn&&vis(/Green Imaging/)===giOn,'labs/imaging follow the ManhattanLife chart, not Affordable Choice alone (plan: '+Object.keys(RP).join(',')+'; DirectLabs '+dlOn+', Green Imaging '+giOn+')');
  ok(!reviewTokens('better')['plan.rx_per_day']&&perDay.length===3&&perDay.every(function(e){ return e.classList.contains('pp-off'); }),'…while the three $50-a-day blocks are hidden (rx_per_day='+JSON.stringify(reviewTokens('better')['plan.rx_per_day'])+', blocks='+perDay.length+', off='+perDay.filter(function(e){ return e.classList.contains('pp-off'); }).length+', has_afc='+JSON.stringify(reviewTokens('better')['plan.has_afc'])+')');
