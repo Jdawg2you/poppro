@@ -235,13 +235,13 @@
   function isCigna(){ return /^Cigna/.test(String(P.pl||'')); }
   var CIGNA=[['Find a doctor','Cigna PPO network','hcpdirectory.cigna.com'],['Specialty drug approval','TrueScripts','844-257-1955'],['Plan contact','Acuity \u2014 terms of coverage','888-932-4365']];
   /* Another base plan with ManhattanLife add-ons (Jesse, 4 Nov): the card is for what we sold them, under the agent's own
-     agency - Rx Valet (through the EasyCare2go login) comes with every ManhattanLife product, but EasyCare2go's telehealth
-     only with Affordable Choice (Ancillary-PGBR 1126, Jesse 27 Nov); Careington only with ManhattanLife dental.
+     agency - EasyCare2go and Rx Valet come only with Affordable Choice (Ancillary-PGBR 1126, Jesse 30 Nov), so an add-on
+     plan gets neither; Careington only with ManhattanLife dental.
      Amaze's member line is from Amaze's own site. Numbers are the ones this card already prints - never new ones. */
   function isAmaze(){ return /^Amaze/.test(String(P.pl||'')); }
   function fixed(){ if(!isML()){ var m=[], n=val('mem'), ph=phone(val('mem_ph')); if(n||ph) m.push(['Member services',n,ph]); if(isCigna()) m=m.concat(CIGNA);
       if(isAmaze()) m.push(['Everyday care','Amaze app \u2014 doctor by phone or video','720-575-6614']);
-      if(isAmaze()) m.push(['Rx discounts','Rx Valet \u2014 with your Amaze membership','855-798-2538']); else if(P.m) m=m.concat(FIXED.slice(3));   /* Amaze clients hear Amaze, never EasyCare2go (Jesse, 5 Nov) */ if(P.md&&$('has_dental').checked) m.push(['Dental network','Careington','800-290-0424']); return m; } var f=FIXED.slice(); if($('has_dental').checked) f.push(['Dental network','Careington','800-290-0424']); return f; }
+      if(isAmaze()) m.push(['Rx discounts','Rx Valet \u2014 with your Amaze membership','855-798-2538']); /* P.m: no EasyCare2go or Rx Valet without Affordable Choice (Jesse, 30 Nov) */   /* Amaze clients hear Amaze, never EasyCare2go (Jesse, 5 Nov) */ if(P.md&&$('has_dental').checked) m.push(['Dental network','Careington','800-290-0424']); return m; } var f=FIXED.slice(); if($('has_dental').checked) f.push(['Dental network','Careington','800-290-0424']); return f; }
 
   /* one short line: what isn't on the plan yet (or that levels can go up), who to ask, and the review month */
   var GAPNAME={dvh:'dental',lb:'life insurance',chas:'cancer & heart coverage'};

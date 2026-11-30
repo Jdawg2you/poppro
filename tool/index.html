@@ -3312,12 +3312,13 @@ function renderBrochBox(){ var host=$('brochBox'); if(!host) return; if(!BROCH){
    telehealth; its Rx line moved here. Rx Valet support: 1-855-798-2538 · info@myrxvalet.com. */
 /* 23 Oct (Kyle, via Jesse): ManhattanLife clients reach Rx Valet by single sign-on THROUGH EasyCare2go - every ManhattanLife client, not
    just Affordable Choice. Point clients at the EasyCare2go login, never the direct Rx Valet site; its phone stays for support. */
-/* 27 Nov (Jesse, from ManhattanLife's Ancillary-PGBR 1126): EasyCare2go's TELEHEALTH is Affordable Choice only - the brochure
-   lists it under Affordable Choice alone, so only an Affordable Choice client is promised telehealth. The prescription route
-   stays: Rx Valet through the EasyCare2go login, for every ManhattanLife client (Jesse: "they have moved to Rx Valet through
-   EasyCare2go for everything Manhattan"). The brochure itself still prints RxEDO for the other seven products. */
+/* 30 Nov (Jesse, from ManhattanLife's Ancillary-PGBR 1126): EasyCare2go is Affordable Choice only, and so is Rx Valet through it.
+   Activating EasyCare2go asks for the Affordable Choice policy number (23 Nov), and whether any other ManhattanLife policy
+   number works is unconfirmed - Jesse: "direct them to use AFC and give them that in the future if possible". So a plan
+   without Affordable Choice is promised neither; the agent sees a note that both come with Affordable Choice. The
+   brochure prints RxEDO for the other seven products; we don't name it (unconfirmed). Amaze's own Rx Valet is separate. */
 var RXVALET_URL='https://manhattanlife.easycare2go.com/login', RXVALET_PHONE='1-855-798-2538', RXVALET_HOW='in your EasyCare2go login (Group ID mlins2023)';
-function tierAfc(t){ try{ return afcInPk((S.packages||{})[t==='actual'?(S.actual&&S.actual.from)||t:t]); }catch(e){ return false; } }
+function tierAfc(t){ try{ var pk=(S.packages||{})[t]||{}; return (pk.products||[]).some(function(p){ return p.k==='afc'&&(+p.monthly||0)>0; }); }catch(e){ return false; } }   /* the plan itself - 'actual' is the enrolled, edited plan */
 /* Amaze clients (Jesse, 5 Nov): Amaze is their virtual care. They don't get EasyCare2go pitched too - even when they also have
    ManhattanLife plans, we promote Amaze's virtual health, not EasyCare2go's. Rx Valet (pharmacy, not telehealth) stays. */
 function amazeIn(t){ try{ if(!t||!(S.cfg||{})[t==='actual'?(S.actual||{}).from:t]) return false; var c=effCfg(t)||{}; if(c.base==='amaze') return true;
@@ -3336,7 +3337,7 @@ function amazeLines(fam){ return ['You can reach a doctor any time, day or night
   'Their patient advocates help you with medical bills and insurance questions.',
   'Rx Valet prescription discounts come with your membership — check the price before you fill anything.'].concat(fam?['Your account covers your spouse or partner and your children up to 26 — add them in the app.']:[]); }
 function mlExtrasEmail(t,lead){ if(amazeIn(t)) return '';
-  if(!tierAfc(t)) return (lead||'Your plan also comes with:')+'\n• Rx Valet — '+AFC_PARTNER_EMAIL['Rx Valet']+': '+RXVALET_URL+'\n\n';   /* no telehealth without Affordable Choice (PGBR 1126) */
+  if(!tierAfc(t)) return '';   /* EasyCare2go and Rx Valet are Affordable Choice benefits (PGBR 1126, Jesse 30 Nov) */
   return (lead||'Your plan also comes with:')+'\n• EasyCare2go — '+AFC_PARTNER_EMAIL['EasyCare2go']+'\n• Rx Valet — '+AFC_PARTNER_EMAIL['Rx Valet']+'\n\n'; }
 var AFC_PARTNER_EMAIL={'First Health Network':'nationwide PPO network: 810,000+ physicians and 5,900+ hospitals',
   'Green Imaging':'MRI, CT, X-ray, mammogram and other imaging at a cash price that is the final price, with no surprise bill',
@@ -3414,7 +3415,7 @@ function enrollTextPlain(t){ t=t||chosenTier()||S.activeTab||'best'; var c=effCf
   var P=[];
   P.push('Hi '+first+(me?', it’s '+me:'')+'. Thank you again for trusting me today, you did something really good for yourself'+(fam?' and your family':'')+'! 🙌');
   if(c.base==='aca') P.push('Your marketplace plan — I’m sending you that application separately.');
-  if(lines.length) P.push((c.base==='aca'?'And here’s what I set up for you:\n':'Quick recap of what we applied for:\n')+lines.map(function(x){ return '✅ '+x; }).join('\n')+(!N||pkHasMl(t)?'\n💊 Plus Rx Valet prescription discounts, '+RXVALET_HOW+': '+RXVALET_URL:''));   /* Rx Valet comes with a ManhattanLife plan, not with Cigna or Bright Life */
+  if(lines.length) P.push((c.base==='aca'?'And here’s what I set up for you:\n':'Quick recap of what we applied for:\n')+lines.map(function(x){ return '✅ '+x; }).join('\n')+(tierAfc(t)?'\n💊 Plus Rx Valet prescription discounts, '+RXVALET_HOW+': '+RXVALET_URL:''));   /* Rx Valet comes with Affordable Choice (PGBR 1126, Jesse 30 Nov), not with Cigna, Bright Life or the add-ons alone */
   P.push(N?'I’m emailing you the full details of your plan so you have everything in one place.':'I just emailed you the full details plus a brochure for every part of your plan. Look for “'+(acaFlowOn(t)?acaEnrollEmail(t).subject:'Your new coverage!')+'” in your inbox.');
   P.push(N&&c.base==='triad'?'The plan reviews your application next, and I’ll send you the final offer the moment it’s in — it has to be signed by the 25th, so keep an eye out.':'Approval typically takes 3–5 business days, but it can take up to 14 days depending on where you are. I’ll send your ID card the moment it comes through.');
   if(String(S.agentCard||'').trim()) P.push('Here’s my digital business card so you have me saved: '+String(S.agentCard).trim());
@@ -6449,9 +6450,9 @@ function approvedMsgs(){ var R=reviewState(), C=S.client||{}, first=((C.pname||'
   var nl=netLines(chosenTier()); if(nl.length){ L.push(''); nl.forEach(function(x){ L.push(x); }); }
   /* every registration link is in the approval email, so the review call can say so (Jesse, 24 Oct) */
   var RP=reviewProducts(chosenTier()), reg=['Member portal (your ID card and claims): https://clients.manhattanlife.com',
-    amazeIn(chosenTier())?'Amaze — your doctor any time by phone, video or message, with Rx Valet prescription discounts: '+amazeSignup():RP.afc?'EasyCare2go — 24/7 telehealth, and your Rx Valet prescription savings inside the same login: https://manhattanlife.easycare2go.com/login · Group ID mlins2023':'Rx Valet — your prescription savings, through the EasyCare2go login: https://manhattanlife.easycare2go.com/login · Group ID mlins2023',
+    amazeIn(chosenTier())?'Amaze — your doctor any time by phone, video or message, with Rx Valet prescription discounts: '+amazeSignup():RP.afc?'EasyCare2go — 24/7 telehealth, and your Rx Valet prescription savings inside the same login: https://manhattanlife.easycare2go.com/login · Group ID mlins2023':'',
     'Easy Upload app, for sending in receipts: https://easyupload.manhattanlife.com/'];
-  if(RP.afc) reg.push('CareGuide — call before you pay any medical bill over $2,500: 469-902-2267');
+  reg=reg.filter(Boolean); if(RP.afc) reg.push('CareGuide — call before you pay any medical bill over $2,500: 469-902-2267');
   L.push('','The links we’ll set up together on our call (no need to do them before):'); reg.forEach(function(x){ L.push('• '+x); });
   L.push('','Next step: a quick 15-minute call before your start date, so you know how to use everything — your portal, telehealth, prescription savings and who to call for what.'+(book?' Book a time that suits you here: '+book:' Reply with a day and time that works for you.'));
   var agent=String(C.agent||'').trim(), agency=(S.agency&&S.agency!=='HealthFirst')?S.agency:'';
@@ -6498,7 +6499,7 @@ function reviewEmailPaint(){ var sm=$('rvMailSms'); if(sm){ var ph=String((S.int
 /* Direction Rx is open to every ManhattanLife member - weight loss and hormone therapy (Jesse, 23 Oct); the GLP-1 wording stays for GLP-1 clients */
 function drxForAll(){ var ct=chosenTier(); return !(ct&&tierNonMh(ct)); }
 function drxGeneral(){ return 'As a ManhattanLife member you also get Direction Rx member pricing, for weight loss and hormone therapy. Your member code: '+drxCode()+' — start here: '+drxLink(); }
-function reviewTicks(){ var L=REVIEW_TICKS.filter(function(x){ return ((x.k!=='cg'&&x.k!=='ecg')||reviewProducts(chosenTier()).afc)&&!((x.k==='ecg'||x.k==='rxv')&&amazeIn(chosenTier())); });
+function reviewTicks(){ var L=REVIEW_TICKS.filter(function(x){ return ((x.k!=='cg'&&x.k!=='ecg'&&x.k!=='rxv')||reviewProducts(chosenTier()).afc)&&!((x.k==='ecg'||x.k==='rxv')&&amazeIn(chosenTier())); });
   if(amazeIn(chosenTier())) L.splice(1,0,{k:'amz',t:'Amaze app set up',open:'Open Amaze',url:amazeSignup(),sms:function(f){ return 'Hi '+f+'! Here’s Amaze, your doctor any time by phone, video or message — no appointment and no fee per visit. Set it up now so it’s ready at 2am: '+amazeSignup()+(amazeLink()?' Step-by-step setup: '+amazeDoc('setup'):''); }}); if(!drxWho().length&&drxForAll()) L.push({k:'drx',t:'Direction Rx offered (weight loss, hormone therapy)',open:'Open Direction Rx',url:drxLink()||'#',copy:drxCode()||drxLink(),copyLabel:drxCode()?'Copy code':'Copy link',sms:function(f){ return 'Hi '+f+'! '+drxGeneral(); }});
   if(drxWho().length) L.push({k:'drx',t:'Direction Rx code sent (GLP-1)',open:'Open Direction Rx',url:drxLink()||'#',copy:drxCode()||drxLink(),copyLabel:drxCode()?'Copy code':'Copy link',sms:function(f){ return 'Hi '+f+'! '+drxHowTo(); }});
   L.push({k:'card',t:'Care card sent',open:'Open their care card',url:careCardLink(),copy:careCardLink(),copyLabel:'Copy link',
@@ -6506,7 +6507,9 @@ function reviewTicks(){ var L=REVIEW_TICKS.filter(function(x){ return ((x.k!=='c
   return L; }
 function reviewRail(){ var REVIEW_TICKS=reviewTicks(), R=reviewState(), box=$('rvTicks'); if(!box) return; var ph=String((S.intake||{}).phone||'').replace(/[^\d+]/g,''); if(/^\d{10}$/.test(ph)) ph='+1'+ph; else if(/^1\d{10}$/.test(ph)) ph='+'+ph;
   var first=((S.client||{}).pname||'').trim().split(/\s+/)[0]||'there', n=REVIEW_TICKS.filter(function(x){ return R.ticks[x.k]; }).length;
-  box.innerHTML='<b>Done on the call · '+n+' of '+REVIEW_TICKS.length+'</b>'+(ph?'':'<span class="rv-miss">No phone on the Intake — Text opens a blank message.</span>')+REVIEW_TICKS.map(function(x){ var on=!!R.ticks[x.k];
+  var noAfc=pkHasMl(chosenTier())&&!reviewProducts(chosenTier()).afc&&!amazeIn(chosenTier());
+  box.innerHTML='<b>Done on the call · '+n+' of '+REVIEW_TICKS.length+'</b>'+(ph?'':'<span class="rv-miss">No phone on the Intake — Text opens a blank message.</span>')
+    +(noAfc?'<span class="rv-miss">No Affordable Choice on this plan, so no EasyCare2go telehealth and no Rx Valet. Don’t promise either. Both come with Affordable Choice, so offer it if they want them later.</span>':'')+REVIEW_TICKS.map(function(x){ var on=!!R.ticks[x.k];
     var ext=/^https?:/.test(x.url), open='<a href="'+esc(x.url)+'"'+(ext?' target="_blank" rel="noopener"':'')+'>'+esc(x.open)+(ext?' ↗':'')+'</a>';
     var text='<a href="sms:'+esc(ph)+'?&body='+encodeURIComponent(x.sms(first))+'">Text them</a>';
     var copy='<a href="#" data-copy="'+esc(x.copy||x.url)+'">'+esc(x.copyLabel||'Copy link')+'</a>';
@@ -7199,7 +7202,7 @@ function triadEnrollEmail(t){ var L=brochList(t), first=triadFirst(), plan=triad
     +(az?'AMAZE — YOUR EVERYDAY CARE\n'+amazeLines(fam).join(' ')+'\n'+(am?'Sign up here: '+am+'\nSetting up the app, step by step: '+amazeDoc('setup'):'I’ll send you the Amaze sign-up link separately.')+'\nWhat Amaze includes: '+azDoc+'\n\n':'')
     +(Lml.list.length?'Your ManhattanLife plans are reviewed on their own. Here are their brochures:\n'+brochLines(Lml)+'\n\n':'')
     +(LB.length?'Your plan also includes living benefits:\n'+LB.map(function(x){ return '• '+x.who+' — '+(x.face?'$'+x.face.toLocaleString('en-US')+' of ':'')+(x.term?x.term+' ':'')+'Living Benefits coverage with '+x.kind+' with '+x.carrier; }).join('\n')+'\n'+LB_BLURB+'\n\n':'')
-    +(ml&&!az?'Your ManhattanLife plans also come with:\n• EasyCare2go — '+AFC_PARTNER_EMAIL['EasyCare2go']+'\n• Rx Valet — '+AFC_PARTNER_EMAIL['Rx Valet']+'\n\n':'')
+    +(ml&&!az&&tierAfc(t)?'Your ManhattanLife plans also come with:\n• EasyCare2go — '+AFC_PARTNER_EMAIL['EasyCare2go']+'\n• Rx Valet — '+AFC_PARTNER_EMAIL['Rx Valet']+'\n\n':'')
     +'Once it’s signed, we’ll book a short benefits review before your start date: your card, your doctors, your prescriptions, and the one rule that matters most (getting big things approved first).'+(book?' If anything comes up before then, you can book a time here: '+book+' — or just call or text me.':' If anything comes up before then, just call or text me.')+'\n\n'
     +'And know that I’m your agent for life. Whenever you have a question, a claim or a change in your life, I’m the person to call.\n\n'
     +'Best,\n'+(agent||agency)+(agent&&agency?'\n'+agency:'')+(S.agentPhone?'\n'+S.agentPhone:'')+(S.agentEmail?'\n'+S.agentEmail:'')+(site?'\n'+site:'')+(String(S.agentNPN||'').trim()?'\nNational Producer Number: '+String(S.agentNPN).trim():'');
@@ -7449,10 +7452,10 @@ function glp1FromSuite(h){ var one=function(pre){ var k=function(f){ return h[pr
 var NEWS_DAYS=30;
 var NEWS=[
  {d:'2026-11-30',t:'ManhattanLife’s new ancillary benefits brochure (23 November)',h:[
-  ['Telehealth','EasyCare2go’s 24/7 telehealth comes with <b>Affordable Choice only</b>, per ManhattanLife’s new brochure. A client without Affordable Choice no longer hears about it in the approval email, the recap or on their care card, and the Benefits Review drops the EasyCare2go tick. Rx Valet prescription savings, through the EasyCare2go login, stay for every ManhattanLife client.'],
+  ['EasyCare2go and Rx Valet','Per ManhattanLife’s new brochure, EasyCare2go comes with <b>Affordable Choice only</b>, and Rx Valet is reached through it. Activating EasyCare2go asks for the Affordable Choice policy number. So a client without Affordable Choice is no longer promised telehealth or Rx Valet in the emails, the recap or on their care card, and the Benefits Review drops both ticks and tells you why. If they want them, Affordable Choice brings both.'],
   ['Labs and imaging','Home Health Care now comes with DirectLabs but not Green Imaging, and DVH has neither. The recap email follows the brochure product by product.'],
   ['Partner benefits','The Affordable Choice partner panel uses ManhattanLife’s own wording: CareGuide’s Hospital Bill Eraser and pricing help, Green Imaging’s “the cash price is the final price”, the full DirectLabs and imaging lists. CareGuide and EasyCare2go aren’t included on a child-only policy.'],
-  ['Care card','A client who dropped Affordable Choice gets the ManhattanLife add-on card: Rx Valet and member services, without the Affordable Choice lines.'],
+  ['Care card','A client who dropped Affordable Choice gets the ManhattanLife add-on card: member services (and the dental network with dental), without the Affordable Choice lines.'],
   ['Home Health Care in Maryland','ManhattanLife launched Home Health Care Enhanced in Maryland on 30 November, replacing Select there. Maryland has its own rates, which aren’t loaded yet, so the tool names it without a price: quote it on the ManhattanLife site. In Maryland the annual physical rider has no 12-month wait. Select is now sold only in Idaho, Indiana and Virginia.']]},
  {d:'2026-11-25',t:'ManhattanLife states checked against the 16 November approval chart',h:[
   ['Likely available','Where ManhattanLife’s approval chart says a product is sold but no brochure for that state is posted yet, MyPopPro still quotes it and shows you an amber note: <b>check the ManhattanLife quote site before you apply</b>. Today that is Hospital Indemnity Select in Alaska, Maine and Wyoming; Cancer / Heart Attack & Stroke in Montana and South Dakota; Home Health Care Enhanced in Montana and Rhode Island; Out-of-Pocket in Utah; Affordable Choice in Oregon; and the accident plan in Michigan and DC. The note is for you only. It never shows on the client screen, the email or the printout.'],
@@ -9141,7 +9144,7 @@ function showCoverage(t){ var c=effCfg(t), rows=showAfcRows(t), k=showKind(t), o
   else if(rows) out.mine.push('Unlimited telehealth through EasyCare2go: sickness, dermatology and mental health');
   /* the member extras, only where ManhattanLife's services chart gives them (labsHas; CareGuide is Affordable Choice only) */
   if(k==='vb'||has('amz')) out.extra.push('Rx Valet prescription discounts');
-  if(rows||has('his')||has('acc')||has('chas')||has('hhc')){ var lb=labsHas(t); if(out.extra.indexOf('Rx Valet prescription discounts')<0) out.extra.push('Rx Valet prescription discounts'); if(lb.gi) out.extra.push('Green Imaging'); if(lb.dl) out.extra.push('DirectLabs'); if(rows) out.extra.push('CareGuide'); }
+  if(rows||has('his')||has('acc')||has('chas')||has('hhc')){ var lb=labsHas(t); if(rows&&out.extra.indexOf('Rx Valet prescription discounts')<0) out.extra.push('Rx Valet prescription discounts'); if(lb.gi) out.extra.push('Green Imaging'); if(lb.dl) out.extra.push('DirectLabs'); if(rows) out.extra.push('CareGuide'); }
   if(k!=='afc') showProds(t).forEach(function(p){ if(p.k!=='amz'&&p.k!=='dvh'&&p.k!=='base'&&SHOW_ADDON[p.k]) out.adds.push(p.k==='acc'?showName(p)+' — pays toward accident care, follow-up visits included':SHOW_ADDON[p.k]); });
   return out; }
 /* the two examples picked on the Quote, exactly as the Quote computes them for this plan */
