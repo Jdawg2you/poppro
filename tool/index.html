@@ -6895,8 +6895,9 @@ function blPresentHTML(t){ var first=triadFirst(), c=effCfg(t), prem=triadPremiu
    recommendation; the third column adds dental. The close: we send them the ACA application, we write the ManhattanLife.
    Virtual Basic: the ACA plan alone is the anchor; A = Amaze + hospital, out-of-pocket and accident (healthy, funds
    tight); B = Amaze + accident (unhealthy, funds very tight). Amaze lines are from Amaze's own site and FAQ
-   (AMAZE-HEALTH.md): never call it insurance, never repeat its utilisation claims, and don't sell RxValet to a
-   ManhattanLife client - they already have it through EasyCare2go. */
+   (AMAZE-HEALTH.md): never call it insurance, never repeat its utilisation claims. Rx Valet overlaps only with Affordable Choice (Jesse, 30 Nov:
+   EasyCare2go and its Rx Valet are AFC-only); a Hospital Indemnity, Accident, DVH or Cancer/CI-only client has no
+   carrier pharmacy route, so Amaze's Rx Valet is new to them. Amaze has ~1,100 free meds on it (Jesse, 24 Nov). */
 function acaFlowOn(t){ return DT_ON&&!!t&&t!=='actual'&&(S.lineup==='aca'||S.lineup==='vb'||(S.lineup==='custom'&&!!(effCfg(t).pick&&/^(aca|vb)$/.test(effCfg(t).pick.ln)))); }
 function acaProt(t){ var c=effCfg(t), out=[];
   ((S.packages[t]||{}).products||[]).forEach(function(p){ if(!(+p.monthly>0)||p.k==='base') return;
@@ -6926,7 +6927,7 @@ function acaPresentHTML(t){ var PK=(S.lineup==='custom'&&effCfg(t).pick&&/^(aca|
      triadSay('“If you ever pull into an emergency room parking lot, the app may send you a notification — so you can check whether a virtual visit would do before you sit in the ER.”'),
      triadDo('<b>Show them:</b> <a href="'+amazeDoc('overview')+'" target="_blank" rel="noopener">What Amaze includes — one page ↗</a>. Share your screen, or text them the link.'),
      triadDo('<b>Never call Amaze coverage or insurance</b> — it’s care access. It doesn’t pay a hospital bill. Don’t quote Amaze’s own utilisation or ER-reduction percentages; they’re company claims.'),
-     triadDo('Amaze is their virtual care. Don’t mention EasyCare2go to an Amaze client at all — two telehealth services is confusing. <b>Don’t mention Rx Valet with Amaze</b>: Amaze’s own sheets don’t list it. Amaze’s doctors prescribe and refill at no visit cost; the medicine is still bought at the pharmacy.')].join('');
+     triadDo('Amaze is their virtual care. Don’t mention EasyCare2go to an Amaze client at all — two telehealth services is confusing. Amaze has <b>about 1,100 medications at no cost</b> on its Rx Valet platform — tell it as part of Amaze, never as an EasyCare2go login. <b>Never promise a specific drug is free</b>: there’s no published list, so check each one with Amaze support, <b>(720) 575-6614</b>, first. Amaze’s doctors prescribe and refill at no visit cost; a drug that isn’t on the free list is still bought at the pharmacy.')].join('');
   var pages=[];
   if(!vb){
     pages.push({t:'The ACA plan',h:acaSay+acaDo});
