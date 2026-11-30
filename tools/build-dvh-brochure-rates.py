@@ -38,15 +38,19 @@ def dental(page):
     assert len(blocks) == 8, f'expected 4 benefit blocks, got {len(blocks)//2}'
     for i in range(0, 8, 2):
         mx = blocks[i].replace(',', ''); body = blocks[i + 1]
-        left, right, kid = [], [], {}
+        left, right, kids = [], [], []
         for line in body.splitlines():
             m = re.findall(r'(\d+) - (\d+)((?: \$[\d,]+\.\d\d)+)', line)
             if not m: continue
-            for side, (lo, hi, vals) in enumerate(m):
+            adult = 0
+            for lo, hi, vals in m:
                 v = [float(x.replace(',', '')) for x in MONEY.findall(vals)]
-                if (int(lo), int(hi)) == (3, 17): kid[side] = v[0]; continue
+                # the 3-17 rates come $0 deductible first, then $100 - on one line or (FL, NM) on two
+                if (int(lo), int(hi)) == (3, 17): kids.append(v[0]); continue
                 assert len(v) == 4, (line, v)
-                (left if side == 0 else right).append(v)
+                (left if adult == 0 else right).append(v); adult += 1
+        assert len(kids) == 2, (mx, kids)
+        kid = {0: kids[0], 1: kids[1]}
         assert len(left) == 5 and len(right) == 5, (mx, len(left), len(right))
         for side, ded, rows in ((0, '0', left), (1, '100', right)):
             key = f'${mx} Benefit - ${ded} Deductible | ${ded} Deductible'
@@ -85,6 +89,41 @@ for st in STATES:
                              'Family rates include up to three children; additional children are charged the age 3-17 rate per person.']})
     print(f'{st}: {code} — {len(plans)} plans, 2 riders')
 
-json.dump({'v': f'DVH Select brochure rates, built {datetime.date.today().isoformat()}', 'product': 301, 'sources': sources, 'groups': groups},
+# Child 3-17 rates for EVERY state with its own DVH Select brochure (Jesse, 30 Nov 2026): the Family rate covers a
+# husband and wife and up to 3 children; each additional child adds the age 3-17 rate (dental, and each rider that is on).
+# The portal pull has no under-18 rows, so this is the only source. Each state is read from its own brochure; the
+# brochure's adult rates are checked against the portal group for that state and any mismatch is printed.
+PORTAL = json.load(open(os.path.join(HERE, '..', 'tool', 'rates', 'portal-rates.json')))['products']['301']['groups']
+child_by_state, child_src, mism = {}, {}, []
+for st in sorted(os.listdir(LIB)):
+    folder = os.path.join(LIB, st, 'Dental Vision Hearing Select')
+    if not os.path.isdir(folder): continue
+    pdfs = [f for f in os.listdir(folder) if f.lower().endswith('.pdf') and f.startswith('DVHS') and not re.search(r'BRSP|spanish', f, re.I)]
+    if len(pdfs) != 1: print(f'{st}: skipped, {len(pdfs)} English DVHS brochures'); continue
+    try:
+        t = text(os.path.join(folder, pdfs[0])); page = t[t.index('Monthly Rates'):]
+        plans, child = dental(page.split('VISION RIDER')[0])
+        rid = {}
+        if 'VISION RIDER' in page:   # NM's sheet is dental only (no rider tables)
+            rid['Vision Rider | Lenses/Frames $200'] = rider(page, 'VISION RIDER')[1]; rid['Hearing Rider | $1,000'] = rider(page, 'HEARING RIDER')[1]
+    except Exception as e:
+        print(f'{st}: could not read child rates ({e})'); continue
+    # Which tiers include up to three children, from the footnote under the rate table: most states say "Family rates
+    # include up to three children"; GA NJ NM PA say "Both 'Individual + Child(ren)' and 'Family' rates ...".
+    flat = re.sub(r'\s+', ' ', t)
+    foot = re.search(r'([^.]{0,120})include up to three children\. Additional children are charged the age 3-17 rate per person', flat)
+    if not foot: print(f'{st}: no extra-children footnote - skipped'); continue
+    cap = 'CF' if re.search(r'Individual \+ Child', foot.group(1)) else 'F'
+    child_by_state[st] = dict({'plans': child, 'cap': cap}, **rid)
+    child_src[st] = pdfs[0].split(' (')[0]
+    pg = next((g for g in PORTAL if st in g['states']), None)
+    if pg:
+        for k, v in plans.items():
+            if k in pg['plans'] and pg['plans'][k]['I'][1][0] != v['I'][1][0]: mism.append((st, k, pg['plans'][k]['I'][1][0], v['I'][1][0]))
+print(f'child 3-17 rates: {len(child_by_state)} states')
+for m in mism: print('  adult-rate mismatch vs portal:', m)
+
+json.dump({'v': f'DVH Select brochure rates, built {datetime.date.today().isoformat()}', 'product': 301, 'sources': sources, 'groups': groups,
+           'childByState': child_by_state, 'childSources': child_src},
           open(OUT, 'w'), indent=1)
 print('wrote', os.path.relpath(OUT))

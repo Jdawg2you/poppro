@@ -2305,6 +2305,7 @@ function loadPortalRates(){
     fetch('rates/dvh-brochure-rates.json',{cache:'no-cache'}).then(function(r){ return r.ok?r.json():null; }).then(function(b){
       var p=PR&&PR.products&&PR.products['301']; if(!b||!p) return;
       (b.groups||[]).forEach(function(g){ if(!prGroup(301,g.states[0])) p.groups.push(g); });
+      DVH_CHILD=b.childByState||null;   /* child 3-17 rates for extra children, every state's own brochure */
       try{ autoPriceTiers(); fill(); compute(); }catch(e){}
     }).catch(function(){});
   }).catch(fail);
@@ -2413,11 +2414,26 @@ function pDVH(R,age,hh,cfg,st){
     /* Vision and Hearing are separate riders on the carrier's rate sheet - priced only when switched on. */
     var rd=dvhRiders(cfg), rv=rd.vis?dvhRider(pg,st,'Vision Rider | Lenses/Frames $200',hh,age):0, rh=rd.hear?dvhRider(pg,st,'Hearing Rider | $1,000',hh,age):0;
     if(rv==null||rh==null) return {price:null,note:(rv==null?'Vision':'Hearing')+' rider not available at age '+age+' in '+st};
-    return {price:Math.round((v+rv+rh)*100)/100,note:'',parts:{dental:v,vision:rv,hearing:rh}}; }
+    var xk=dvhExtraKids(hh,st);
+    if(xk){ var C=DVH_CHILD&&DVH_CHILD[st], key='$'+cfg.max+' Benefit - $'+cfg.ded+' Deductible | $'+cfg.ded+' Deductible',
+        cd=C&&C.plans&&C.plans[key], cv=rd.vis?(C&&C['Vision Rider | Lenses/Frames $200']):0, ch=rd.hear?(C&&C['Hearing Rider | $1,000']):0;
+      if(cd==null||cv==null||ch==null) return {price:null,note:xk+' child'+(xk>1?'ren':'')+' past three: each adds the age 3–17 rate, not loaded for '+st+'. Quote it on the ManhattanLife site'};
+      v+=xk*cd; rv+=xk*cv; rh+=xk*ch; }
+    return {price:Math.round((v+rv+rh)*100)/100,note:'',parts:{dental:Math.round(v*100)/100,vision:Math.round(rv*100)/100,hearing:Math.round(rh*100)/100},extraKids:xk}; }
   var m=R.dvh.m[cfg.max]; if(!m||!m[cfg.ded]) return {price:null,note:'DVH level n/a'};
   var row=m[cfg.ded][bandDVH(age)]; if(!row||row[hh]==null) return {price:null,note:'DVH rate n/a'};
+  var xk0=dvhExtraKids(hh,st), kr=m[cfg.ded]['3-17'];
+  if(xk0) return kr&&kr.i!=null?{price:Math.round((row[hh]+xk0*kr.i)*100)/100,note:'',extraKids:xk0}:{price:null,note:'DVH child rate n/a'};
   return {price:row[hh],note:''};
 }
+/* DVH Select, extra children (Jesse, 30 Nov 2026; every state brochure's rate-table footnote): the Family rate covers a
+   husband and wife and up to three children, and each child past three adds the age 3-17 rate - dental, plus the
+   vision and hearing riders when they are on. In GA NJ NM PA the "Individual + Child(ren)" rate has the same
+   three-child cap; everywhere else that tier has none. Child rates: rates/dvh-brochure-rates.json childByState. */
+var DVH_CHILD=null;
+function dvhExtraKids(hh,st){ if(hh!=='f'&&hh!=='c') return 0; var C=DVH_CHILD&&DVH_CHILD[st];
+  if(hh==='c'&&!(C&&C.cap==='CF')) return 0;
+  return Math.max(0,(kidsList()||[]).length-3); }
 /* ===== Sparkle Care Dental (USA Health Plans, administered by Bento) — a second dental option =====
    Flat monthly rates at every age, association fee included; $4,500 per member per year; no waiting
    periods; no age limit. An NCBA association group plan (dues included), not an individual policy.
@@ -7452,6 +7468,8 @@ function glp1FromSuite(h){ var one=function(pre){ var k=function(f){ return h[pr
    items the agent hasn't opened yet (localStorage pp_news_seen = newest date they've seen). */
 var NEWS_DAYS=30;
 var NEWS=[
+ {d:'2026-11-30',t:'Dental, Vision & Hearing Select: families with more than three children',h:[
+  ['Extra children','The Family rate covers two adults and up to three children. Each child past three now adds the age 3–17 rate, for dental and for the vision and hearing riders when they’re on. The child rate comes from each state’s own brochure. In Georgia, New Jersey, New Mexico and Pennsylvania the one-parent-and-children rate has the same three-child limit.']]},
  {d:'2026-11-30',t:'ManhattanLife’s new ancillary benefits brochure (23 November)',h:[
   ['EasyCare2go and Rx Valet','Per ManhattanLife’s new brochure, EasyCare2go comes with <b>Affordable Choice only</b>, and Rx Valet is reached through it. Activating EasyCare2go asks for the Affordable Choice policy number. So a client without Affordable Choice is no longer promised telehealth or Rx Valet in the emails, the recap or on their care card, and the Benefits Review drops both ticks and tells you why. If they want them, Affordable Choice brings both.'],
   ['Labs and imaging','Home Health Care now comes with DirectLabs but not Green Imaging, and DVH has neither. The recap email follows the brochure product by product.'],
