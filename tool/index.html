@@ -1709,6 +1709,7 @@ if(location.port==='8766'){ var vb=document.getElementById('verBanner'); vb.styl
         <option value="outside">Outside open enrollment — calculate only</option></select></div>
       <div style="display:flex;align-items:flex-end;padding-bottom:2px"><label class="chip tone-yellow"><input type="checkbox" id="in_aca_show" checked> Show the ACA on the presentation</label></div>
     </div>
+    <div class="shotstrip hidein-client noprint" style="margin:10px 0 12px" data-shots="aca"></div>
     <div class="acabox">
       <div class="acanote" id="acaBasis"></div>
       <div class="acahead"><span>ACA bronze</span><span>Estimate</span><span><a href="https://www.healthsherpa.com/sessions/new" class="hspop" title="Opens HealthSherpa in its own window">HealthSherpa ↗</a> / actual</span><span></span></div>
@@ -1740,7 +1741,6 @@ if(location.port==='8766'){ var vb=document.getElementById('verBanner'); vb.styl
     <div class="fld" style="margin-top:10px"><label>Investment notes</label><input id="in_invnote" placeholder="e.g., old 401k (eligible), current-employer plan (locked), sitting in CDs"></div>
     <div class="note" style="padding-top:2px">Protected = already out of the market. Eligible for SRA = available to move into a Secure Retirement Account (e.g., an old policy, not a current-employer plan). Reserves under ~6 months of income → stronger case for living benefits / accident.</div>
 
-    <div class="shotstrip hidein-client noprint" data-shots="aca"></div>
 
     <div class="intake-sec" id="sec_budget">Budget &amp; Notes</div>
     <div class="intakegrid" style="grid-template-columns:1fr 1fr 1fr 1.3fr">
@@ -7521,7 +7521,7 @@ function glp1FromSuite(h){ var one=function(pre){ var k=function(f){ return h[pr
 var NEWS_DAYS=30;
 var NEWS=[
  {d:'2026-12-04',t:'Screenshots in the client file, recent clients, and save reminders',h:[
-  ['Screenshots','The Intake has 📎 boxes under Prescriptions, Preferred Doctors and ACA / Marketplace, and above Build Quote. Take a screenshot, click the box and paste, or drag a file in. Up to 8 per client, kept with the client and in their file when you save it. The <b>?</b> shows how to take a screenshot on a Mac, a Windows PC, a Chromebook or a phone.'],
+  ['Screenshots','The Intake has 📎 boxes under Prescriptions, Preferred Doctors and ACA status, and above Build Quote. Take a screenshot, click the box and paste, or drag a file in. Up to 8 per client, kept with the client and in their file when you save it. The <b>?</b> shows how to take a screenshot on a Mac, a Windows PC, a Chromebook or a phone.'],
   ['Screenshots on the client screen','When you present, the client screen shows them as pictures: doctor look-ups on the Doctors page, the marketplace quote on the Today page, anything else on a <b>What we looked up</b> page. Tap one to see it full size, or click its thumbnail in your Client screen bar to open it big on their screen. Untick any under <b>What to show</b>. Prescription screenshots never show; they stay with you, as the medications do. Never in an email or a printout.'],
   ['Recent clients','The last 20 clients you worked on are kept on this computer. <b>Recent clients</b> opens the list; search by name or state and click to reopen. Starting a new client no longer loses the last one.'],
   ['Save reminders','The first time a client reaches Quote, Present and Enroll, MyPopPro asks whether to save their file, so each stage is locked in. The Save button shows when the file was last saved.']]},
