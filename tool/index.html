@@ -308,6 +308,47 @@
   body.client #stepper{display:none}
   .intakegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   .intake-sec{font-family:var(--serif);font-weight:700;color:var(--navy);font-size:15px;margin:16px 0 8px;border-bottom:1px solid var(--line);padding-bottom:5px}
+  /* client screenshots, recent clients, save prompts (4 Dec 2026) */
+  .shotstrip{margin:12px 0 4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fbfaf6}
+  .shotstrip.over{border-color:#c69a3c;background:#fbf1d6}
+  .shot-h{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--navy)}
+  .shot-q{width:20px;height:20px;border-radius:50%;border:1px solid #c9b88f;background:#fffaf0;color:#8a6a1f;font:700 12px Georgia,serif;cursor:pointer;padding:0;line-height:18px}
+  .shot-q:hover{background:#8a6a1f;color:#fff}
+  .shot-n{margin-left:auto;font-size:12px;color:#6a7480}
+  .shot-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+  .shot-th{width:96px;height:68px;border:1px solid #dfdfd8;border-radius:8px;overflow:hidden;padding:0;background:#fff;cursor:zoom-in}
+  .shot-th img{width:100%;height:100%;object-fit:cover;display:block}
+  .shot-drop{margin-top:8px;border:1.5px dashed #c3a14e;border-radius:8px;background:#fffaf0;padding:10px 12px;font-size:13px;color:#15263b;text-align:center;cursor:text;outline:none}
+  .shot-drop.ready{border-style:solid;background:#fbf1d6;box-shadow:0 0 0 3px rgba(198,154,60,.25)}
+  .shot-drop.ready::after{content:' — ready, paste now';font-weight:700;color:#8a6a1f}
+  .shot-drop kbd,.ppm kbd{font:600 11.5px -apple-system,Segoe UI,sans-serif;border:1px solid #cfc6ad;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff}
+  .shot-pick{color:#8a6a1f;text-decoration:underline;cursor:pointer;font-weight:700}
+  .shot-full{margin-top:8px;font-size:12.5px;color:#6a7480}
+  .shot-msg{font-size:12.5px;color:#9c3b2f;min-height:0;margin-top:4px}
+  .ppm{position:fixed;inset:0;background:rgba(16,35,62,.55);display:flex;align-items:center;justify-content:center;z-index:99990;padding:16px}
+  .ppm-card{background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.3);font:14px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;color:#15263b}
+  .ppm-card.wide{max-width:820px}
+  .ppm-head{display:flex;align-items:center;gap:10px;padding:14px 18px;background:#10233e;color:#fff}
+  .ppm-head b{font:700 17px Georgia,serif;color:#e3c47a}.ppm-head small{color:#b9c4d6}
+  .ppm-x{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1}
+  .ppm-body{padding:14px 18px}.ppm-body p{margin:0 0 10px}
+  .ppm-foot{display:flex;gap:10px;align-items:center;padding:12px 18px;border-top:1px solid #eee}
+  .ppm-btn{font:inherit;font-weight:800;padding:8px 16px;border-radius:8px;border:1px solid #dfdfd8;background:#fff;color:#15263b;cursor:pointer}
+  .ppm-btn.primary{background:#10233e;border-color:#10233e;color:#fff}.ppm-btn.danger{color:#9c3b2f;border-color:#e3c3bd}
+  .shot-lab{flex:1;font:inherit;padding:6px 10px;border-radius:6px;border:1px solid #3a4f6e;background:#1a3152;color:#fff}
+  .shot-big{background:#f3f2ee;text-align:center;padding:10px;max-height:70vh;overflow:auto}.shot-big img{max-width:100%;height:auto}
+  .shot-how{border:1px solid #eee5cf;border-radius:10px;padding:10px 14px;margin-bottom:10px}.shot-how.me{background:#fffaf0;border-color:#c9b88f}
+  .shot-how h4{margin:0 0 6px;font:700 15px Georgia,serif;color:#10233e}.shot-how h4 small{font:600 11px -apple-system,sans-serif;color:#8a6a1f;text-transform:uppercase;letter-spacing:.05em;margin-left:6px}
+  .shot-how ol{margin:0;padding-left:20px}.shot-how li{margin:3px 0}.shot-how p{margin:6px 0 0;font-size:13px;color:#4a5563}
+  .shot-others summary{cursor:pointer;font-weight:700;color:#8a6a1f;margin:4px 0 10px}
+  .shot-priv{font-size:12.5px;color:#6a4a1a;background:#fbf4e4;border-radius:8px;padding:8px 10px}
+  .rc-search{width:100%;font:inherit;padding:8px 10px;border:1px solid #dfdfd8;border-radius:8px;margin-bottom:10px}
+  .rc-row{display:flex;align-items:stretch;border:1px solid #eee;border-radius:10px;margin-bottom:6px}.rc-row.cur{border-color:#c9b88f;background:#fffaf0}
+  .rc-open{flex:1;text-align:left;background:none;border:0;padding:8px 12px;cursor:pointer;font:inherit;color:#15263b;display:flex;flex-direction:column}
+  .rc-open:hover{background:#f6f5f1}.rc-open em{font-style:normal;font-size:11px;font-weight:700;color:#8a6a1f;text-transform:uppercase}
+  .rc-open span{font-size:13px;color:#4a5563}.rc-open small{font-size:12px;color:#6a7480}
+  .rc-del{border:0;background:none;color:#9aa3ad;font-size:18px;padding:0 12px;cursor:pointer}.rc-del:hover{color:#9c3b2f}
+  .rc-empty,.rc-note{font-size:13px;color:#6a7480}.gs-last{font-size:13px;color:#6a7480}
   .chips{display:flex;gap:8px;flex-wrap:wrap}
   .chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:#fbfaf6;cursor:pointer;font-weight:600;color:#3a4358}
   .chip input{margin:0}
@@ -1417,6 +1458,7 @@ if(location.port==='8766'){ var vb=document.getElementById('verBanner'); vb.styl
       <button type="button" class="btn-ghost newsbtn hidein-client" id="newsBtn" title="What’s new in MyPopPro">✨ What’s new<em id="newsCount"></em></button>
       <button class="btn-ghost" id="newBtn">New client</button>
       <button class="btn-ghost" id="loadBtn">Load client</button>
+      <button class="btn-ghost hidein-client" id="recentBtn" onclick="recentOpen()" title="The last 20 clients you worked on, on this computer">Recent clients</button>
       <button class="btn-gold" id="saveBtn">Save client</button>
       <button class="btn-gold" id="printBtn">Print Quote</button>
       <input type="file" id="fileInput" accept="application/json" style="display:none">
@@ -1459,6 +1501,7 @@ if(location.port==='8766'){ var vb=document.getElementById('verBanner'); vb.styl
   <div id="railActions" class="rail-actions hidein-client" aria-label="Actions"><div class="onp-h">Actions</div>
     <button type="button" class="rail-x" onclick="document.getElementById('newBtn').click()"><span class="ri">＋</span><span class="rl">New client</span></button>
     <button type="button" class="rail-x" onclick="document.getElementById('loadBtn').click()"><span class="ri">⬆</span><span class="rl">Load client</span></button>
+    <button type="button" class="rail-x" onclick="recentOpen()" title="The last 20 clients you worked on, on this computer"><span class="ri">🕘</span><span class="rl">Recent clients</span></button>
     <button type="button" class="rail-x" onclick="document.getElementById('saveBtn').click()"><span class="ri">💾</span><span class="rl">Save client</span></button>
     <button type="button" class="rail-x" onclick="document.getElementById('printBtn').click()"><span class="ri">⎙</span><span class="rl">Print quote</span></button>
   </div>
@@ -1550,6 +1593,7 @@ if(location.port==='8766'){ var vb=document.getElementById('verBanner'); vb.styl
     <button class="addbtn" id="addMed" style="margin-left:0">+ Add medication</button>
     <div style="margin-top:8px;display:flex;gap:24px;flex-wrap:wrap;font-family:var(--serif);font-weight:700;color:var(--navy)"><span>ACA copay total: <span id="medTotalACA">$0.00</span><small id="medTotalACAest" style="font:400 11px -apple-system,sans-serif;color:#9a5b00;margin-left:4px"></small></span><span>Current copay total: <span id="medTotalCur">$0.00</span></span><span>Discount total: <span id="medTotalDisc">$0.00</span></span></div>
     <label class="chip" style="margin-top:8px"><input type="checkbox" id="in_rx"> Rx prices verified (SingleCare / Rx Valet / AFC reimbursement)</label>
+    <div class="shotstrip hidein-client noprint" data-shots="rx"></div>
 
     <div class="intake-sec" id="sec_conds">Conditions <span class="secnote">— the medications usually tell you these; confirm each one</span></div>
     <div class="medhead" id="condHead"><span class="h1">Condition</span><span class="hw" title="Primary">P</span><span class="hw cS" title="Spouse">S</span><span class="hx"></span></div>
@@ -1693,6 +1737,8 @@ if(location.port==='8766'){ var vb=document.getElementById('verBanner'); vb.styl
     <div class="fld" style="margin-top:10px"><label>Investment notes</label><input id="in_invnote" placeholder="e.g., old 401k (eligible), current-employer plan (locked), sitting in CDs"></div>
     <div class="note" style="padding-top:2px">Protected = already out of the market. Eligible for SRA = available to move into a Secure Retirement Account (e.g., an old policy, not a current-employer plan). Reserves under ~6 months of income → stronger case for living benefits / accident.</div>
 
+    <div class="shotstrip hidein-client noprint" data-shots="aca"></div>
+
     <div class="intake-sec" id="sec_budget">Budget &amp; Notes</div>
     <div class="intakegrid" style="grid-template-columns:1fr 1fr 1fr 1.3fr">
       <div class="fld"><label>Comfortable monthly budget</label><input id="in_budget_comfort" class="money2" inputmode="decimal" placeholder="e.g., $700.00"></div>
@@ -1713,6 +1759,7 @@ if(location.port==='8766'){ var vb=document.getElementById('verBanner'); vb.styl
       <span class="k"><span class="sw" style="background:#eaa89f"></span> Red = possible major challenge</span>
     </div>
 
+    <div class="shotstrip hidein-client noprint" data-shots="other"></div>
     <div style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
       <button class="btn-gold" id="buildQuoteBtn" style="font-size:15px;padding:12px 22px">Build Quote &rarr;</button>
       <span class="note" style="padding:0">Recommends the fullest tier that still beats their current cost.</span>
@@ -5568,12 +5615,14 @@ function fileName(){
   return 'POP_Pro_'+n+'_'+d+'.json';
 }
 function saveQuote(){
+  cidOf(); S.fileSavedAt=new Date().toISOString();
   var data=stripAgent(currentQuote()); data.format='optimum-client'; data.formatV=1;   /* opens in the Script Navigator too */
+  if(SHOTS.length) data.shots=SHOTS.slice();   /* the client's screenshots go in the file (4 Dec 2026) */
   var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a'); a.href=url; a.download=fileName(); document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){URL.revokeObjectURL(url);},1500);
-  var fs=$('fabSaved'); if(fs){ var D=new Date(), h=D.getHours(); fs.textContent='✓ Last saved '+((h%12)||12)+':'+(D.getMinutes()<10?'0':'')+D.getMinutes()+' '+(h<12?'am':'pm'); if($('fabSave')) $('fabSave').classList.add('saved'); }
+  autosave(); fileSavedPaint();
 }
 /* A Script Navigator profile file (the "… Profile - HEALTH - date.json" the navigator saves) is the
    navigator's own flat answers, not a POP Pro quote. Turn it into the same client object the navigator's
@@ -7468,6 +7517,10 @@ function glp1FromSuite(h){ var one=function(pre){ var k=function(f){ return h[pr
    items the agent hasn't opened yet (localStorage pp_news_seen = newest date they've seen). */
 var NEWS_DAYS=30;
 var NEWS=[
+ {d:'2026-12-04',t:'Screenshots in the client file, recent clients, and save reminders',h:[
+  ['Screenshots','The Intake has 📎 boxes under Prescriptions, under ACA / Marketplace, and above Build Quote. Take a screenshot, click the box and paste, or drag a file in. Up to 8 per client, kept with the client and in their file when you save it. The <b>?</b> shows how to take a screenshot on a Mac, a Windows PC, a Chromebook or a phone. Agent-only: never on the client’s screen, in an email or in a printout.'],
+  ['Recent clients','The last 20 clients you worked on are kept on this computer. <b>Recent clients</b> opens the list; search by name or state and click to reopen. Starting a new client no longer loses the last one.'],
+  ['Save reminders','The first time a client reaches Quote, Present and Enroll, MyPopPro asks whether to save their file, so each stage is locked in. The Save button shows when the file was last saved.']]},
  {d:'2026-11-30',t:'Dental, Vision & Hearing Select: families with more than three children',h:[
   ['Extra children','The Family rate covers two adults and up to three children. Each child past three now adds the age 3–17 rate, for dental and for the vision and hearing riders when they’re on. The child rate comes from each state’s own brochure. In Georgia, New Jersey, New Mexico and Pennsylvania the one-parent-and-children rate has the same three-child limit.']]},
  {d:'2026-11-30',t:'ManhattanLife’s new ancillary benefits brochure (23 November)',h:[
@@ -7733,6 +7786,7 @@ var TOUR=[null,
  {t:'Intake',d:['Check what the call filled in: who is covered, doctors, medications, current plan, income and budget.',
    'Fill in anything the call missed. Shortcuts: a date of birth typed as 63078 becomes 06/30/1978 and works out the age.',
    '<b>Doctors:</b> look each one up on First Health and set it to ✓ in network, ✗ out, or leave ? until you&rsquo;ve checked &mdash; the in-network ones go on their care card. <b>Medications and conditions</b> are checked against ManhattanLife&rsquo;s underwriting list as you type, with the guide page linked.',
+   '<b>Screenshots:</b> the prescription prices, the ACA quote, anything else you check. Paste them into the 📎 boxes on the Intake and they’re kept with the client. <a href="#" onclick="shotHelp();return false">How to take one</a>.',
    'Click <b>Build Quote</b>.']},
  {t:'Quote',d:['MyPopPro builds three packages. You see Good / Better / Best; the client sees Essential / Complete / Comprehensive.',
    'Open a row to change a level or add a product; <b>ⓘ</b> shows that product&rsquo;s benefits for their state. Click <b>Present this plan →</b> on the one you’ll walk them through.',
@@ -7860,14 +7914,22 @@ function loadFile(file){
   rd.onload=function(){
     try{ var obj=JSON.parse(rd.result);
       if(isSetupFile(obj)){ applySetupFile(obj); alert('Your Setup is loaded'+(obj.agent.agent?': '+obj.agent.agent:'')+'. Your client is unchanged.'); return; }
+      var shots=Array.isArray(obj.shots)?obj.shots:null; delete obj.shots; var noCid=!obj.cid;
       var nav=isNavProfile(obj), where=loadQuoteObject(obj);
-      fill(); compute(); goStep(where); autosave();
-      alert((nav?'Script Navigator profile loaded':'Quote loaded')+(S.client&&S.client.pname?': '+S.client.pname:'')+'. '+(where==='intake'?'Check the intake, then build the packages.':'Edit and Save again to keep a new version.'));
+      var go=function(){ try{ cidOf();
+        GATE_QUIET=1; try{ fill(); compute(); goStep(where); } finally{ GATE_QUIET=0; }
+        if(shots){ SHOTS=shots.slice(0,SHOT_MAX); shotsStore(); shotsPaint(); } else { SHOTS=[]; shotsPaint(); shotsLoad(); }
+        autosave();
+        alert((nav?'Script Navigator profile loaded':'Quote loaded')+(S.client&&S.client.pname?': '+S.client.pname:'')+'. '+(where==='intake'?'Check the intake, then build the packages.':'Edit and Save again to keep a new version.'));
+        }catch(e){ alert('Could not read that file — is it a MyPopPro quote or a Script Navigator profile (.json)?'); } };
+      /* an older file has no client id: reuse the Recent clients entry with the same name and birth date, so loading it twice doesn't list them twice */
+      if(noCid){ S.cid=''; var k=recentKey(); ppAll('clients').then(function(L){ var hit=k&&L.filter(function(r){ return r.key===k; }).sort(function(a,b){ return b.at-a.at; })[0]; if(hit) S.cid=hit.cid; }).catch(function(){}).then(go); }
+      else go();
     }catch(e){ alert('Could not read that file — is it a MyPopPro quote or a Script Navigator profile (.json)?'); }
   };
   rd.readAsText(file);
 }
-function autosave(){ try{ localStorage.setItem('hf_pop_last',JSON.stringify(S)); }catch(e){} if(window.qnRefresh) qnRefresh(); }   /* the Post-it follows every save */
+function autosave(){ try{ localStorage.setItem('hf_pop_last',JSON.stringify(S)); }catch(e){} if(window.qnRefresh) qnRefresh(); recentSave(); fileSavedPaint(); }   /* the Post-it follows every save */
 /* Saves from before the ACA section kept the agent's typed ACA numbers in S.aca with an
    acaEdited flag, and the current plan's carrier/plan in the intake. Carry typed numbers over
    as actual figures so a reopened quote shows what the agent entered, not a fresh estimate. */
@@ -10002,7 +10064,7 @@ function ppUpdatedToast(){ var u=null; try{ u=sessionStorage.getItem('pp_updated
   document.body.appendChild(t); setTimeout(function(){ t.remove(); },3500); }
 function goStep(s){
   if(s!=='enroll'&&typeof EN_EDIT!=='undefined'&&EN_EDIT){ var z=EN_EDIT; EN_EDIT=null; enSnapRestore(z); }   /* leaving Enroll mid-edit drops the unconfirmed edits */
-  S.step=s; setTimeout(ppUpdateCheck,0); setTimeout(sentPaint,0);
+  var prevStep=S.step; S.step=s; setTimeout(ppUpdateCheck,0); setTimeout(sentPaint,0);
   document.querySelectorAll('.step').forEach(function(el){el.classList.toggle('on',el.id==='step-'+s);});
   document.querySelectorAll('#stepper button').forEach(function(b){b.classList.toggle('on',b.dataset.step===s);});
   var cs=$('clientStrip'); if(cs) cs.style.display=(s==='intake'||s==='call')?'none':'';
@@ -10014,7 +10076,7 @@ function goStep(s){
   if(s==='tree') renderTree();
   if(s==='present') renderPresent();
   if(s==='quote'){ syncRateBasis(); acaSync(); autoPriceTiers(); fill(); compute(); }
-  autosave(); window.scrollTo(0,0);
+  autosave(); window.scrollTo(0,0); gateAsk(s,prevStep);
   if(window.railOnPageRender){ railOnPageRender(); setTimeout(railOnPageRender,700); setTimeout(railOnPageRender,2200); }
 }
 
@@ -10303,7 +10365,7 @@ function bindInputs(){
   $('loadBtn').onclick=function(){ $('fileInput').click(); };
   $('fileInput').onchange=function(e){ if(e.target.files[0]) loadFile(e.target.files[0]); e.target.value=''; };
   if($('callDone')) $('callDone').onclick=function(){ goStep('intake'); };
-  $('newBtn').onclick=function(){ if(confirm('Start a new blank quote? Unsaved changes will be lost.')){ var ag=agentOf(S); S=blankState(); keepAgent(ag); var cf=$('callFrame'); if(cf) cf.removeAttribute('src'); fill(); compute(); goStep('call'); } };
+  $('newBtn').onclick=function(){ var cur=((S.client||{}).pname||'').trim(); if(confirm(cur?'Start a new client? '+cur+' stays in Recent clients on this computer.':'Start a new blank client?')){ recentWrite(); var ag=agentOf(S); S=blankState(); keepAgent(ag); SHOTS=[]; shotsPaint(); fileSavedPaint(); var cf=$('callFrame'); if(cf) cf.removeAttribute('src'); fill(); compute(); goStep('call'); } };
   $('reloadBase').onclick=function(){ read(); reloadBaseTier(S.activeTab); renderProducts(); compute(); };
   $('resetTab').onclick=function(){ read(); pbResetTier(S.activeTab); autoPriceTiers(); renderProducts(); compute(); if(typeof renderBuilder==='function') renderBuilder(); autosave(); };   // same as the builder's ↺ Reset
   $('nmhClose').onclick=function(){ $('nmhModal').classList.remove('open'); };
@@ -11360,11 +11422,139 @@ function bindCondInput(){ var inp=$('condInput'), box=$('condSug'); if(!inp||inp
   inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); var f=box.querySelector('button'); add(f&&!/^Add “/.test(f.textContent)?f.textContent:inp.value); } });
   inp.addEventListener('blur',function(){ setTimeout(function(){ box.style.display='none'; },150); }); }
 
+/* ===== Client screenshots, recent clients and save prompts (Jesse, 4 Dec 2026) =====
+   Screenshots: pasted, dropped or chosen on the Intake (Prescriptions, ACA quote, Other). Agent-only. They are kept
+   OUT of S, so autosave, AI Assist, the call frame, emails and the client view never carry them. They live per client
+   in this browser (IndexedDB 'mypoppro', store 'shots', key S.cid) and go into the client file only through Save
+   client (data.shots); Load client reads them back.
+   Recent clients: the last RECENT_MAX named clients this browser worked on (store 'clients'), reopened from a list,
+   so New client no longer wipes the last one.
+   Save prompts: the first time a client reaches Quote, Present and Enroll, ask once whether to save their file. */
+var SHOT_MAX=8, SHOTS=[], SHOT_SECS={rx:'Prescriptions',aca:'ACA quote',other:'Screenshot'}, RECENT_MAX=20, GATE_QUIET=0, RECENT_T=null;
+function ppDB(){ if(ppDB.p) return ppDB.p;
+  ppDB.p=new Promise(function(ok,no){ try{ var r=indexedDB.open('mypoppro',1);
+    r.onupgradeneeded=function(){ var d=r.result; ['shots','clients'].forEach(function(n){ if(!d.objectStoreNames.contains(n)) d.createObjectStore(n); }); };
+    r.onsuccess=function(){ ok(r.result); }; r.onerror=function(){ no(r.error); }; }catch(e){ no(e); } });
+  ppDB.p.catch(function(){}); return ppDB.p; }
+function ppGet(st,k){ return ppDB().then(function(d){ return new Promise(function(ok){ var q=d.transaction(st).objectStore(st).get(k); q.onsuccess=function(){ ok(q.result); }; q.onerror=function(){ ok(null); }; }); }).catch(function(){ return null; }); }
+function ppPut(st,k,v){ return ppDB().then(function(d){ return new Promise(function(ok){ var t=d.transaction(st,'readwrite'), o=t.objectStore(st); if(v==null) o.delete(k); else o.put(v,k);
+  t.oncomplete=function(){ ok(true); }; t.onerror=t.onabort=function(){ ok(false); }; }); }).catch(function(){ return false; }); }
+function ppAll(st){ return ppDB().then(function(d){ return new Promise(function(ok){ var out=[], c=d.transaction(st).objectStore(st).openCursor();
+  c.onsuccess=function(){ var x=c.result; if(x){ out.push(x.value); x.continue(); } else ok(out); }; c.onerror=function(){ ok(out); }; }); }).catch(function(){ return []; }); }
+function cidOf(){ if(!S.cid){ S.cid='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); try{ localStorage.setItem('hf_pop_last',JSON.stringify(S)); }catch(e){} } return S.cid; }   /* written at once: a reload must find the same client */
+function ppWhen(iso){ if(!iso) return ''; var D=new Date(iso); if(isNaN(D)) return ''; var h=D.getHours(), t=((h%12)||12)+':'+(D.getMinutes()<10?'0':'')+D.getMinutes()+' '+(h<12?'am':'pm');
+  var N=new Date(); if(D.toDateString()===N.toDateString()) return 'today '+t; var Y=new Date(N); Y.setDate(N.getDate()-1); if(D.toDateString()===Y.toDateString()) return 'yesterday '+t;
+  return D.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][D.getMonth()]+(D.getFullYear()!==N.getFullYear()?' '+D.getFullYear():'')+', '+t; }
+function ppModal(id,html,wide){ var o=document.getElementById(id); if(o) o.remove(); var m=document.createElement('div'); m.id=id; m.className='ppm noprint';
+  m.innerHTML='<div class="ppm-card'+(wide?' wide':'')+'" role="dialog" aria-modal="true">'+html+'</div>';
+  m.addEventListener('click',function(e){ if(e.target===m) m.remove(); }); document.body.appendChild(m); return m; }
+
+/* --- screenshots --- */
+function shotsLoad(){ var id=cidOf(); return ppGet('shots',id).then(function(v){ if(S.cid!==id) return; SHOTS=Array.isArray(v)?v:[]; shotsPaint(); }); }
+function shotsStore(){ var id=cidOf(); return ppPut('shots',id,SHOTS.length?SHOTS.slice():null).then(function(){ recentSave(); }); }
+function shotAdd(sec,files,msgEl){ files=[].slice.call(files||[]).filter(function(f){ return f&&/^image\//.test(f.type); });
+  if(!files.length){ if(msgEl) msgEl.textContent='That isn’t a picture. Copy a screenshot, or drag in a .png or .jpg file.'; return; }
+  var room=SHOT_MAX-SHOTS.length; if(room<=0){ if(msgEl) msgEl.textContent='This client already has '+SHOT_MAX+' screenshots. Delete one to add another.'; return; }
+  if(files.length>room&&msgEl) msgEl.textContent='Room for '+room+' more: '+(files.length-room)+' left off.';
+  Promise.all(files.slice(0,room).map(sgShrink)).then(function(urls){
+    urls.forEach(function(u){ if(u&&SHOTS.length<SHOT_MAX) SHOTS.push({id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),sec:sec,label:'',t:new Date().toISOString(),url:u}); });
+    shotsStore(); shotsPaint(); }); }
+function shotName(x){ return (x.label||SHOT_SECS[x.sec]||'Screenshot')+' · '+ppWhen(x.t); }
+function shotsPaint(){ document.querySelectorAll('.shotstrip[data-shots]').forEach(function(el){ var sec=el.dataset.shots, L=SHOTS.filter(function(x){ return x.sec===sec; }), full=SHOTS.length>=SHOT_MAX;
+    el.innerHTML='<div class="shot-h"><b>📎 '+(sec==='other'?'Other screenshots':SHOT_SECS[sec]+' screenshots')+'</b><button type="button" class="shot-q" data-shothelp="1" title="How to take and add a screenshot" aria-label="How to take and add a screenshot">?</button>'
+      +'<span class="shot-n">'+(L.length?L.length+' saved':'')+'</span></div>'
+      +(L.length?'<div class="shot-thumbs">'+L.map(function(x){ return '<button type="button" class="shot-th" data-shotopen="'+x.id+'" title="'+esc(shotName(x))+'"><img src="'+x.url+'" alt="'+esc(shotName(x))+'"></button>'; }).join('')+'</div>':'')
+      +(full?'<div class="shot-full">'+SHOT_MAX+' screenshots is the most a client keeps. Delete one to add another.</div>'
+        :'<div class="shot-drop" tabindex="0" role="button" aria-label="Paste or drop a screenshot here">Click here, then paste <kbd>'+(shotOS()==='mac'?'⌘ Cmd':'Ctrl')+'</kbd>+<kbd>V</kbd> · or drag a screenshot in · or <label class="shot-pick">choose a file<input type="file" accept="image/*" multiple hidden></label></div>')
+      +'<div class="shot-msg" aria-live="polite"></div>';
+    var dz=el.querySelector('.shot-drop'), msg=el.querySelector('.shot-msg');
+    if(dz){ dz.addEventListener('paste',function(e){ var it=[].slice.call((e.clipboardData||{}).items||[]).filter(function(x){ return x.kind==='file'&&/^image\//.test(x.type); }).map(function(x){ return x.getAsFile(); });
+        e.preventDefault(); if(it.length) shotAdd(sec,it,msg); else msg.textContent='Nothing to paste yet: take the screenshot first (see ?), then paste here.'; });
+      dz.addEventListener('click',function(e){ if(e.target.closest('.shot-pick')) return; dz.focus(); });
+      dz.addEventListener('focus',function(){ dz.classList.add('ready'); msg.textContent=''; }); dz.addEventListener('blur',function(){ dz.classList.remove('ready'); });
+      var fi=dz.querySelector('input[type=file]'); fi.addEventListener('change',function(){ shotAdd(sec,fi.files,msg); fi.value=''; }); }
+    if(!el._shotBound){ el._shotBound=1;   /* the strip outlives each repaint: bind its drag/drop once */
+      ['dragenter','dragover'].forEach(function(ev){ el.addEventListener(ev,function(e){ e.preventDefault(); el.classList.add('over'); }); });
+      el.addEventListener('dragleave',function(){ el.classList.remove('over'); });
+      el.addEventListener('drop',function(e){ e.preventDefault(); el.classList.remove('over'); if(SHOTS.length<SHOT_MAX) shotAdd(sec,e.dataTransfer&&e.dataTransfer.files,el.querySelector('.shot-msg')); else el.querySelector('.shot-msg').textContent='This client already has '+SHOT_MAX+' screenshots. Delete one to add another.'; }); }
+    el.querySelectorAll('[data-shotopen]').forEach(function(b){ b.onclick=function(){ shotView(b.dataset.shotopen); }; });
+    el.querySelector('[data-shothelp]').onclick=shotHelp; }); }
+function shotView(id){ var x=SHOTS.filter(function(s){ return s.id===id; })[0]; if(!x) return;
+  var m=ppModal('shotViewer','<div class="ppm-head"><input class="shot-lab" value="'+esc(x.label||'')+'" placeholder="'+esc(SHOT_SECS[x.sec]||'Screenshot')+' — add a caption" aria-label="Caption"><small>'+esc(ppWhen(x.t))+'</small><button type="button" class="ppm-x" aria-label="Close">×</button></div>'
+    +'<div class="shot-big"><img src="'+x.url+'" alt="'+esc(shotName(x))+'"></div>'
+    +'<div class="ppm-foot"><button type="button" class="ppm-btn danger" data-del="1">Delete screenshot</button><span style="flex:1"></span><button type="button" class="ppm-btn primary" data-done="1">Done</button></div>',true);
+  var lab=m.querySelector('.shot-lab'), close=function(){ x.label=lab.value.trim(); shotsStore(); shotsPaint(); m.remove(); };
+  m.querySelector('.ppm-x').onclick=close; m.querySelector('[data-done]').onclick=close;
+  m.querySelector('[data-del]').onclick=function(){ if(!confirm('Delete this screenshot from '+((S.client||{}).pname||'this client')+'’s file?')) return; SHOTS=SHOTS.filter(function(s){ return s.id!==id; }); shotsStore(); shotsPaint(); m.remove(); }; }
+function shotOS(){ var u=navigator.userAgent||'', p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+  if(/iPhone|iPad|iPod/.test(u)||(/Mac/.test(p)&&navigator.maxTouchPoints>1)) return 'ios';
+  if(/Android/.test(u)) return 'android'; if(/CrOS/.test(u)) return 'chromeos'; if(/Mac/.test(p)||/Mac OS X/.test(u)) return 'mac'; return 'win'; }
+var SHOT_HOW={
+  mac:{n:'Mac',s:['Press <kbd>⌘ Cmd</kbd> + <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd>, then drag a box around what you want. It’s copied, not saved to your desktop.','Click the 📎 box in MyPopPro and press <kbd>⌘ Cmd</kbd> + <kbd>V</kbd>.'],x:'Already saved one to your desktop? Drag the file onto the 📎 box.'},
+  win:{n:'Windows',s:['Press <kbd>Windows key</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>, then drag a box around what you want. It’s copied.','Click the 📎 box in MyPopPro and press <kbd>Ctrl</kbd> + <kbd>V</kbd>.'],x:'Already have the screenshot as a file? Drag it onto the 📎 box.'},
+  chromeos:{n:'Chromebook',s:['Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Show windows</kbd> (the key with stacked rectangles), choose Partial, and drag a box around what you want. It’s copied.','Click the 📎 box in MyPopPro and press <kbd>Ctrl</kbd> + <kbd>V</kbd>.'],x:'It’s also saved in your Downloads, so you can drag that file in instead.'},
+  ios:{n:'iPhone or iPad',s:['Press the <b>side button</b> and <b>volume up</b> together (iPad without a Home button: <b>top button</b> + <b>volume up</b>).','In MyPopPro, tap <b>choose a file</b> on the 📎 box, then <b>Photo Library</b>, and pick the screenshot.'],x:''},
+  android:{n:'Android',s:['Press <b>power</b> and <b>volume down</b> together.','In MyPopPro, tap <b>choose a file</b> on the 📎 box and pick the screenshot from your photos.'],x:''}};
+function shotHelp(){ var me=shotOS(), card=function(k,open){ var h=SHOT_HOW[k]; return '<div class="shot-how'+(open?' me':'')+'"><h4>'+h.n+(open?' <small>this computer</small>':'')+'</h4><ol>'+h.s.map(function(s){ return '<li>'+s+'</li>'; }).join('')+'</ol>'+(h.x?'<p>'+h.x+'</p>':'')+'</div>'; };
+  var others=Object.keys(SHOT_HOW).filter(function(k){ return k!==me; });
+  var m=ppModal('shotHelpCard','<div class="ppm-head"><b>Add a screenshot in two steps</b><button type="button" class="ppm-x" aria-label="Close">×</button></div><div class="ppm-body">'
+    +card(me,true)
+    +'<details class="shot-others"><summary>Show other devices</summary>'+others.map(function(k){ return card(k,false); }).join('')+'</details>'
+    +'<p class="shot-priv"><b>Before you add it:</b> crop out Social Security numbers. Screenshots stay on this computer and in the client’s file when you save it. They never go to the client.</p></div>'
+    +'<div class="ppm-foot"><span style="flex:1"></span><button type="button" class="ppm-btn primary" data-ok="1">Got it</button></div>');
+  m.querySelector('.ppm-x').onclick=m.querySelector('[data-ok]').onclick=function(){ m.remove(); }; }
+
+/* --- recent clients (this browser) --- */
+function recentSave(){ clearTimeout(RECENT_T); RECENT_T=setTimeout(recentWrite,1200); }
+function recentKey(){ var c=S.client||{}, n=(c.pname||'').trim().toLowerCase(); return n?n+'|'+(c.dob||'').trim():''; }
+function recentWrite(){ clearTimeout(RECENT_T); var c=S.client||{}, nm=[c.pname,c.sname].map(function(x){ return (x||'').trim(); }).filter(Boolean).join(' & ');
+  if(!nm) return Promise.resolve();   /* a blank draft isn't kept */
+  var rec={cid:cidOf(),key:recentKey(),name:nm,state:c.state||'',step:S.step||'',at:Date.now(),shots:SHOTS.length,fileAt:S.fileSavedAt||'',data:JSON.stringify(S)};
+  return ppPut('clients',rec.cid,rec).then(function(){ return ppAll('clients'); }).then(function(L){
+    L.sort(function(a,b){ return b.at-a.at; }); L.slice(RECENT_MAX).forEach(function(x){ ppPut('clients',x.cid,null); ppPut('shots',x.cid,null); }); }); }
+var STEP_NAME={call:'Discovery call',intake:'Intake',tree:'Decision tree',quote:'Quote',present:'Present',enroll:'Enroll',review:'Benefits Review'};
+function recentOpen(){ recentWrite().then(function(){ return ppAll('clients'); }).then(function(L){ L.sort(function(a,b){ return b.at-a.at; });
+  var m=ppModal('recentModal','<div class="ppm-head"><b>Recent clients</b><small>on this computer · the last '+RECENT_MAX+'</small><button type="button" class="ppm-x" aria-label="Close">×</button></div>'
+    +'<div class="ppm-body"><input type="search" class="rc-search" placeholder="Search by name or state" aria-label="Search recent clients">'
+    +'<div class="rc-list">'+(L.length?L.map(function(r){ var cur=r.cid===S.cid;
+      return '<div class="rc-row'+(cur?' cur':'')+'" data-q="'+esc((r.name+' '+r.state).toLowerCase())+'"><button type="button" class="rc-open" data-cid="'+r.cid+'"><b>'+esc(r.name)+'</b>'+(cur?' <em>open now</em>':'')
+        +'<span>'+[r.state,STEP_NAME[r.step]||'',r.shots?'📎 '+r.shots:''].filter(Boolean).map(esc).join(' · ')+'</span>'
+        +'<small>Worked on '+esc(ppWhen(new Date(r.at).toISOString()))+' · '+(r.fileAt?'saved to a file '+esc(ppWhen(r.fileAt)):'<i>never saved to a file</i>')+'</small></button>'
+        +'<button type="button" class="rc-del" data-del="'+r.cid+'" title="Remove from this list" aria-label="Remove '+esc(r.name)+' from this list">×</button></div>'; }).join('')
+      :'<p class="rc-empty">No clients yet. Anyone you work on in MyPopPro shows up here, newest first.</p>')+'</div>'
+    +'<p class="rc-note">Kept in this browser only. A different computer or a cleared browser won’t have them, so still save the file at the big steps.</p></div>',true);
+  m.querySelector('.ppm-x').onclick=function(){ m.remove(); };
+  var q=m.querySelector('.rc-search'); q.oninput=function(){ var v=q.value.trim().toLowerCase(); m.querySelectorAll('.rc-row').forEach(function(r){ r.style.display=!v||r.dataset.q.indexOf(v)>=0?'':'none'; }); }; setTimeout(function(){ q.focus(); },30);
+  m.querySelectorAll('.rc-open').forEach(function(b){ b.onclick=function(){ m.remove(); recentLoad(b.dataset.cid); }; });
+  m.querySelectorAll('.rc-del').forEach(function(b){ b.onclick=function(){ var r=L.filter(function(x){ return x.cid===b.dataset.del; })[0]; if(!r) return;
+    if(!confirm('Remove '+r.name+' from Recent clients on this computer?\n\nTheir saved client file isn’t touched.')) return;
+    ppPut('clients',r.cid,null); if(r.cid!==S.cid) ppPut('shots',r.cid,null); b.closest('.rc-row').remove(); }; }); }); }
+function recentLoad(cid){ if(cid===S.cid) return; recentWrite().then(function(){ return ppGet('clients',cid); }).then(function(r){ if(!r) return;
+  var obj=JSON.parse(r.data); delete obj.shots; loadQuoteObject(obj); S.cid=cid;
+  GATE_QUIET=1; try{ fill(); compute(); goStep(obj.step||'quote'); } finally{ GATE_QUIET=0; }
+  SHOTS=[]; shotsPaint(); shotsLoad(); autosave(); fileSavedPaint(); }); }
+
+/* --- save prompts at Quote, Present and Enroll; "saved to a file" note --- */
+var GATE_WHY={quote:'The Intake is done',present:'You’re about to present',enroll:'You’re moving to Enroll'};
+function gateAsk(s,prev){ if(GATE_QUIET||!GATE_WHY[s]||prev===s||document.body.classList.contains('client')) return;
+  var c=S.client||{}, nm=(c.pname||'').trim(); if(!nm) return; S.fileAsk=S.fileAsk||{}; if(S.fileAsk[s]) return; S.fileAsk[s]=new Date().toISOString(); autosave();
+  var first=nm.split(' ')[0];
+  setTimeout(function(){ var m=ppModal('gateSave','<div class="ppm-head"><b>Save '+esc(first)+'’s file?</b><button type="button" class="ppm-x" aria-label="Close">×</button></div>'
+    +'<div class="ppm-body"><p>'+GATE_WHY[s]+'. Save their file to this computer now to lock in what you have so far. MyPopPro keeps your work in this browser as you go, but a saved file is the copy that survives a cleared browser or a different computer.</p>'
+    +'<p class="gs-last">'+(S.fileSavedAt?'Last saved to a file '+esc(ppWhen(S.fileSavedAt))+'.':'Not saved to a file yet.')+'</p></div>'
+    +'<div class="ppm-foot"><span style="flex:1"></span><button type="button" class="ppm-btn" data-no="1">Not now</button><button type="button" class="ppm-btn primary" data-yes="1">💾 Save the file</button></div>');
+    m.querySelector('.ppm-x').onclick=m.querySelector('[data-no]').onclick=function(){ m.remove(); };
+    m.querySelector('[data-yes]').onclick=function(){ m.remove(); saveQuote(); }; },350); }
+function fileSavedPaint(){ var fs=$('fabSaved'); if(!fs) return; var named=!!((S.client||{}).pname||'').trim();
+  fs.textContent=S.fileSavedAt?'✓ Saved to a file '+ppWhen(S.fileSavedAt):(named?'Not saved to a file yet':'');
+  var b=$('fabSave'); if(b) b.classList.toggle('saved',!!S.fileSavedAt); }
+setTimeout(function(){ try{ shotsLoad(); fileSavedPaint(); }catch(e){} },0);
+
 restore();
 fill();
 bindInputs();
 compute();
-goStep(S.step||'call'); ppUpdatedToast();
+GATE_QUIET=1; goStep(S.step||'call'); GATE_QUIET=0; ppUpdatedToast();
 loadPortalRates();
 loadBaseRates();
 </script>
