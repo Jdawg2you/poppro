@@ -7525,7 +7525,7 @@ var NEWS=[
  {d:'2026-12-04',t:'Screenshots in the client file, recent clients, and save reminders',h:[
   ['Screenshots','The Intake has 📎 boxes under Prescriptions, Preferred Doctors and ACA status, and above Build Quote. Take a screenshot, click the box and paste, or drag a file in. Up to 8 per client, kept with the client and in their file when you save it. The <b>?</b> shows how to take a screenshot on a Mac, a Windows PC, a Chromebook or a phone.'],
   ['Screenshots on the client screen','When you present, the client screen shows them as small pictures in the corner of the page: doctors, prescriptions and anything else on the Coverage page, the marketplace quote on the Today page. Nothing shows when there’s no screenshot. Tap one to see it full size on the window you’re sharing, or click its thumbnail in your Client screen bar to open it big on their screen. Prescription screenshots go on the Coverage page but start unticked: tick one under <b>What to show</b> to put it on their screen. Untick anything you don’t want shown. Never in an email or a printout.'],
-   ['What to show is a pop-up','In the Client screen bar, <b>☑ What to show</b> opens one box with the examples, the real claims and the screenshots, each picture with its own tickbox. Tick what you want, click <b>Done</b>, and your script is right where you left it. The line beside the button counts what’s on, like “2 of 2 examples · 6 of 6 claims · 3 of 4 screenshots”.'],
+   ['What to show is a pop-up','In the Client screen bar, <b>☑ What to show</b> opens one box with every page of their screen (untick a page to leave it off), the examples, the real claims and the screenshots, each picture with its own tickbox. Tick what you want, click <b>Done</b>, and your script is right where you left it. The line beside the button counts what’s on, like “9 of 9 pages · 2 of 2 examples · 3 of 4 screenshots”.'],
   ['Recent clients','The last 20 clients you worked on are kept on this computer. <b>Recent clients</b> opens the list; search by name or state and click to reopen. Starting a new client no longer loses the last one.'],
   ['Save reminders','The first time a client reaches Quote, Present and Enroll, MyPopPro asks whether to save their file, so each stage is locked in. The Save button shows when the file was last saved.']]},
  {d:'2026-11-30',t:'Dental, Vision & Hearing Select: families with more than three children',h:[
@@ -9245,11 +9245,13 @@ function showOff(k){ var o=((S.present||{}).showOff)||{}; return Object.prototyp
    and the Quote and the presentation change with it (evApplyPreset), change it on the Quote and it shows here */
 function showPickHTML(t){ var ex=[0,1].map(function(i){ var sc=(S.ev||[])[i]; if(!sc) return ''; var on=!showOff('ev'+i);
       return '<div class="sh-ex"><label><input type="checkbox" data-shpick="ev'+i+'"'+(on?' checked':'')+'> Example '+(i+1)+'</label><select data-shev="'+i+'" aria-label="Example '+(i+1)+'">'+evPresetOpts(sc.preset||'')+'</select></div>'; }).join('');
+  var pg=showPlanAll(t).filter(function(x){ return x.id!=='hello'; }).map(function(x){ return '<label><input type="checkbox" data-shpick="pg:'+x.id+'"'+(showOff('pg:'+x.id)?'':' checked')+'> '+showE(x.s)+'</label>'; }).join('');
   var cl=showAfcRows(t)?showClaims(t,true).map(function(c){ return '<label><input type="checkbox" data-shpick="claim:'+esc(c.id)+'"'+(showOff('claim:'+c.id)?'':' checked')+'> '+esc(c.t)+'</label>'; }).join(''):'';
-  return (ex?'<div class="sh-grp"><b>Examples</b><span>Same picker as the Quote</span>'+ex+'</div>':'')+(cl?'<div class="sh-grp"><b>Real claims</b>'+cl+'</div>':''); }
+  return (pg?'<div class="sh-grp"><b>Pages</b><span>Untick a page to leave it off their screen · Hello always shows</span>'+pg+'</div>':'')+(ex?'<div class="sh-grp"><b>Examples</b><span>Same picker as the Quote</span>'+ex+'</div>':'')+(cl?'<div class="sh-grp"><b>Real claims</b>'+cl+'</div>':''); }
 /* Jesse, 4 Dec: "What to show" is a pop-up - tick everything, close it, and the script below stays where it was */
 function showPickCount(t){ var n=function(a){ return a.filter(Boolean).length; }, ev=[0,1].filter(function(i){ return (S.ev||[])[i]; }),
     cl=showAfcRows(t)?showClaims(t,true):[], sh=SHOTS||[], parts=[];
+  var pa=showPlanAll(t).filter(function(x){ return x.id!=='hello'; }); if(pa.length) parts.push(n(pa.map(function(x){ return !showOff('pg:'+x.id); }))+' of '+pa.length+' pages');
   if(ev.length) parts.push(n(ev.map(function(i){ return !showOff('ev'+i); }))+' of '+ev.length+' examples');
   if(cl.length) parts.push(n(cl.map(function(c){ return !showOff('claim:'+c.id); }))+' of '+cl.length+' claims');
   if(sh.length) parts.push(n(sh.map(shotShown))+' of '+sh.length+' screenshots');
@@ -9330,7 +9332,9 @@ function showShotSec(x){ return x.sec==='aca'?(anchorBase()?'now':'cost'):'plan'
 function showCorner(groups){ groups=groups.filter(function(g){ return g[1].length; }); if(!groups.length) return '';   /* nothing to show = nothing on the page */
   return '<div class="shc">'+groups.map(function(g){ return '<div class="shc-g"><b>'+showE(g[0])+'</b><div class="shz">'+g[1].map(function(x){ var nm=x.label||SHOT_SECS[x.sec]||'Screenshot';
     return '<button type="button" data-shz="'+x.id+'" title="'+showE(nm)+' — tap to enlarge"><img src="'+x.url+'" alt="'+showE(nm)+'"></button>'; }).join('')+'</div></div>'; }).join('')+'</div>'; }
-function showPlan(t){ var L=[{id:'hello',s:'Hello'}], ks=showProds(t).map(function(p){ return isLBk(p.k)?'lb':p.k; });
+/* Jesse, 4 Dec: every page of the client screen can be ticked off in What to show; Hello always stays */
+function showPlan(t){ return showPlanAll(t).filter(function(x){ return x.id==='hello'||!showOff('pg:'+x.id); }); }
+function showPlanAll(t){ var L=[{id:'hello',s:'Hello'}], ks=showProds(t).map(function(p){ return isLBk(p.k)?'lb':p.k; });
   if(presentWhy(S.intake||{})) L.push({id:'why',s:'What matters'});
   if(anchorBase()) L.push({id:'now',s:'Today'});
   if(showCarrier(t)) L.push({id:'carrier',s:'My pick'});
