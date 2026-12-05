@@ -1175,21 +1175,25 @@ hs_open:{s:"2",pf:"who",t:"Open",l:[
 {t:"say",x:"<i>Optional &mdash; (is this still a good time to connect?)</i>"}
 ],b:[{k:"Next",to:"hs_role",c:"go"}]},
 
-/* Kara DeNardo's Role & Purpose, 2 Nov - identity before the first question; the bio (hs_tone) stays the credibility
-   block after hs_qualify_first. Never mentions carrier count: the bio owns that. (Jesse approved, 3 Nov - sandbox.) */
+/* Kara DeNardo's Role & Purpose, 2 Nov - identity before the first question. Jesse, 5 Dec: the bio moved here from 2.3, so
+   who you are is said once - the intro (name, licensed field underwriter, the state, all the A-rated carriers), then the
+   agent's bio, then how the call works. The default bio no longer repeats the licence or the carriers. */
 hs_role:{s:"2",t:"Role & purpose",l:[
-{t:"say",x:"Let me tell you what I am first, because it decides what I'm able to do for you. I'm what's called a licensed underwriter &mdash; I'm licensed by the state of ___(client's state) to represent the insurance carriers. Not one of them. All of them."},
-{t:"say",x:"So here's how this goes. I'll ask you some questions &mdash; a few about your health, a few about your household, and a few about money, and I'll tell you why before I ask those. Then we look at what actually fits."},
+{t:"say",x:"So, a quick introduction to who I am, so you know who you're working with."},
+{t:"say",x:"As you've probably seen from everything I've sent you, my name is ___(your name), and I'm what they call a <b>licensed field underwriter</b>. I'm licensed by the state of ___(client's state) to represent insurance carriers &mdash; not one of them, but all of the A-rated carriers in ___(client's state)."},
+{t:"say",x:"___(your bio)"},
+{t:"do",x:"That's <b>your bio</b>, from Setup &mdash; one or two sentences, in your own words. Keep it to what the line above didn't say: what else you help with, and that you work for them. Empty means the default."},
+{t:"say",x:"And here's how I work, because it'll help you to understand the process. I'll ask you some questions &mdash; a few about your health, a few about your household, and a few about money &mdash; and I'll tell you why before we get into each of those areas. Then we'll look at what actually fits for you and your situation."},
 {t:"say",x:"Sound fair?"},
-{t:"do",x:"Fifteen seconds, and it is the only thing a self-booked client has to go on. They clicked a calendar link and now a stranger is on the phone &mdash; <b>say who you are before you ask them anything.</b> <b>Type their state into the sentence from the lead card before you dial</b> &mdash; it fills State on their profile; the ZIP in Part 4 confirms it."},
-{t:"tip",x:"<b>How much to read, by call type.</b> <b>They booked it themselves:</b> all of it. <b>Your setter booked it:</b> all of it &mdash; they heard this in someone else's voice, not yours. <b>You booked it yourself:</b> you already said it, so skip to &ldquo;Sound fair?&rdquo; or skip the card. <b>Warm call:</b> first paragraph only &mdash; you have not earned more yet."},
-{t:"train",x:"<b>&ldquo;Licensed underwriter&rdquo; is doing work that &ldquo;agent&rdquo; does not.</b> It says you are permitted to represent all of them, which is the premise the whole call rests on. The phrase already exists further down the script, but only as an SSN objection-handler &mdash; by then it is a defence rather than a frame."}
+{t:"do",x:"Wait for the yes. Thirty seconds, and it is the only thing a self-booked client has to go on &mdash; <b>say who you are before you ask them anything.</b> <b>Type their state into the sentence from the lead card before you dial</b> &mdash; it fills State on their profile; the ZIP in Part 4 confirms it."},
+{t:"tip",x:"<b>How much to read, by call type.</b> <b>They booked it themselves:</b> all of it. <b>Your setter booked it:</b> all of it &mdash; they heard this in someone else's voice, not yours. <b>You booked it yourself:</b> you already said it, so skip to &ldquo;And here's how I work&rdquo;. <b>Warm call:</b> drop &ldquo;as you've probably seen from everything I've sent you&rdquo; &mdash; they haven't had anything from you yet &mdash; and keep it short: the intro, then how you work."},
+{t:"train",x:"<b>&ldquo;Licensed field underwriter&rdquo; is doing work that &ldquo;agent&rdquo; does not.</b> It says you are permitted to represent all of them, which is the premise the whole call rests on. The phrase also comes back later as an SSN objection-handler &mdash; by then it is a defence; here it is the frame."}
 ],b:[{k:"Next",to:"hs_qualify_first",c:"go"}]},
 
 hs_qualify_first:{s:"2",t:"Qualify first",l:[
-{t:"say",x:"Before I get into who we are and the boring stuff &mdash; I need to see if we can even help you out."},
+{t:"say",x:"Before we get into the boring stuff &mdash; I need to see if we can even help you out."},
 {t:"ask",x:"Have you already found a really good plan that's affordable for you, or are you still looking?"},
-{t:"do",x:"Ask this before the credibility block. If they're already covered and happy, you've both saved twenty minutes."}
+{t:"do",x:"Ask this before you go any further. If they're already covered and happy, you've both saved twenty minutes."}
 ],bh:"What do they say?",b:[{k:"Still looking",to:"hs_tone",c:"go"},{k:"They found something great",to:"hs_found",c:"alert"}]},
 
 
@@ -1216,12 +1220,10 @@ hs_found_end:{s:"2",t:"Ending it well",l:[
 ],b:[{k:"Back to the start",to:"hs_start",c:"go"}]},
 
 hs_tone:{s:"2",t:"Set the tone",l:[
-{t:"say",x:"Now &mdash; one thing about how I work, because it explains a couple of the questions coming."},
-{t:"say",x:"___(your bio)"},
-{t:"do",x:"That's <b>your bio</b>, from Set up. Say it in your own words &mdash; what matters is that they hear you're not tied to one company, so you can be trusted to compare. Change it any time; empty means the default."},
-{t:"say",x:"So most agents will try to sell you a policy right away. We look at your whole situation and put together a <b>Package of Protection</b>."},
+{t:"say",x:"Now &mdash; one more thing about how I work, because it explains a couple of the questions coming."},
+{t:"say",x:"Most agents will try to sell you a policy right away. We look at your whole situation and put together a <b>Package of Protection</b>."},
 {t:"say",x:"That doesn't mean more insurance. It means making sure there are no financial risks sitting right in front of you that could hurt you or your family."},
-{t:"say",x:"Which is why a few of my questions will be about money, not only your health &mdash; and I'll tell you exactly why when we get there."},
+{t:"say",x:"That's why I said some of my questions would be about money, not only your health &mdash; and I'll tell you exactly why when we get there."},
 {t:"train",x:"<b>The full reason comes right before the money questions, in Part 4.</b> Said here it is forgotten ten minutes later and the 401(k) question sounds nosy; said there it is fresh when they answer. (Team call, 3 Nov.)"}
 ],b:[{k:"Next",to:"hs_why",c:"go"}]},
 
@@ -2597,12 +2599,12 @@ function pBlank(lab){
 
 /* Same agent details as MyPOP Pro's Agent Information (Jesse, 9 Oct): set them once here and they ride
    over with every client - website and booking link go into the client emails and the post-call text. */
-/* The agent's "who I am", read at 2.3 (Jesse, 17 Oct). Empty = this default, so clearing storage never leaves a
+/* The agent's "who I am", read at 2.1a Role & purpose (moved from 2.3, Jesse 5 Dec). Empty = this default, so clearing storage never leaves a
    blank on the call. Built from Jesse's bootcamp framing (Health Insurance/_training/financial-framing/, block A),
    health first because they called about health. MyPopPro (tool/index.html) and the Script Navigator carry the same text - tools/why-check.mjs compares
    MyPopPro with the navigator only, so change this copy by hand with the other two. */
 /* Jesse rewrote the default in his own words, 17 Oct. */
-var DEFAULT_BIO="I'm a licensed health insurance agent, and I also help families with life insurance and retirement planning. I'm not tied to any one company. I work with over 40 carriers, so my job is to compare them, starting with the A-rated ones, and find the best fit for you. First I'll find out what matters most to you, then we'll look at the options together and you'll pick. We'll get into that in a moment.";
+var DEFAULT_BIO="Health insurance is most of what I do, and I also help families with life insurance and retirement planning. I work for you, not the carrier, and you'll always be the one who picks.";
 function agentBio(){ var b=String(A.a_bio||"").trim(); return b||DEFAULT_BIO; }
 /* "Life insurance now" for MyPopPro's notes: the Yes/No and its follow-ups as one line (Jesse, 17 Oct) */
 function lifeNowLine(){ if(P.life_has==="No") return "None"; if(P.life_has!=="Yes") return P.life_now||"";
