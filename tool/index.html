@@ -7537,6 +7537,7 @@ var NEWS=[
   ['Screenshots','The Intake has 📎 boxes under Prescriptions, Preferred Doctors and ACA status, and above Build Quote. Take a screenshot, click the box and paste, or drag a file in. Up to 8 per client, kept with the client and in their file when you save it. The <b>?</b> shows how to take a screenshot on a Mac, a Windows PC, a Chromebook or a phone.'],
   ['Screenshots on the client screen','When you present, the client screen shows them as small pictures in the corner of the page: doctors, prescriptions and anything else on the Coverage page, the marketplace quote on the Today page. Nothing shows when there’s no screenshot. Tap one to see it full size on the window you’re sharing, or click its thumbnail in your Client screen bar to open it big on their screen. Prescription screenshots go on the Coverage page but start unticked: tick one under <b>What to show</b> to put it on their screen. Untick anything you don’t want shown. Never in an email or a printout.'],
    ['Discovery call: who you are, said once','<b>2.1a Role &amp; purpose</b> now carries the whole introduction: your name, licensed field underwriter, licensed by their state for all the A-rated carriers, then why health, life insurance and retirement planning connect, then how the call works and “Sound fair?”. It’s the same for every agent; your bio is no longer read on the call. <b>2.3 Set the tone</b> goes straight to “most agents will try to sell you a policy right away”.'],
+   ['Your packages stay as you built them','Remove living benefits, change a level, add a product — it stays that way. <b>Build Quote</b> on the Intake no longer rebuilds packages you already built: it reprices them for anything you changed (an age, the state) and keeps your edits. Each lineup also keeps its own: flip to Bright Life · Manhattan · Cigna to compare and back, and nothing has moved. <b>↺ Reload our recommendation</b> is the one button that rebuilds them from the Intake.'],
    ['Switching clients keeps every edit','Each client is saved on this computer as you work, so you can switch with <b>Recent clients</b>, <b>Load client</b> or <b>New client</b> and come back to everything you typed, without downloading. Fixed: typing on the Intake and switching within a moment could copy that client’s Intake boxes onto the next one. A downloaded file is still the only copy that survives another computer or a cleared browser.'],
    ['Your bio is on the client screen','Your bio from ⚙ Setup now shows under your name on the first page of the client screen, there for them to read while you talk. Keep it to two short sentences (300 characters at most). Leave it empty and a default shows.'],
    ['Build Quote keeps your lineup','Clicking <b>Build Quote</b> on the Intake again while you were on <b>Bright Life · Manhattan · Cigna</b> (or ACA, Virtual Basic or a custom plan) turned every column into ManhattanLife, while the lineup button still said Bright Life. Now it rebuilds the columns for the lineup you’re on, and a client already stuck that way is put right the moment you open them.'],
@@ -8175,10 +8176,16 @@ function recommendBundles(){
    flag) - hold the click and run it the moment the rates are in (code review, 10 Oct). */
 var BUILD_PENDING=false;
 function buildAfterRates(){ if(!BUILD_PENDING) return; BUILD_PENDING=false; var b=$('buildQuoteBtn'); if(b) b.innerHTML='Build Quote &rarr;'; buildQuote(); }
+/* Jesse, 5 Dec: "if I construct a package, nothing changes it". Once the packages are built, Build Quote on the Intake
+   reprices them for whatever changed (ages, state, the ACA) and keeps every edit; ↺ Reload our recommendation rebuilds. */
+var BQ_KEPT=false;
+function pkBuilt(){ return !!(S.cfgVersion&&S.packages&&['good','better','best'].some(function(t){ return ((S.packages[t]||{}).products||[]).length; })); }
 function buildQuote(){ if(PR_STATE==='loading'){ BUILD_PENDING=true; var bq=$('buildQuoteBtn'); if(bq) bq.textContent='Loading rates… one moment'; return; }
   captureIntake();
   syncRateBasis();
   acaSync();
+  if(pkBuilt()){ BQ_KEPT=true; autoPriceTiers(); goStep('quote'); fill(); compute(); autosave(); return; }
+  S.lineupKeep={};
   var picks={}; if(S.lineup==='custom') ['good','better','best'].forEach(function(t){ var c=(S.cfg||{})[t]; if(c&&c.pick) picks[t]=JSON.parse(JSON.stringify(c.pick)); });
   recommendBundles();
   csRouteQuote();
@@ -10134,7 +10141,7 @@ function ppUpdatedToast(){ var u=null; try{ u=sessionStorage.getItem('pp_updated
   document.body.appendChild(t); setTimeout(function(){ t.remove(); },3500); }
 function goStep(s){
   if(s!=='enroll'&&typeof EN_EDIT!=='undefined'&&EN_EDIT){ var z=EN_EDIT; EN_EDIT=null; enSnapRestore(z); }   /* leaving Enroll mid-edit drops the unconfirmed edits */
-  var prevStep=S.step; S.step=s; setTimeout(ppUpdateCheck,0); setTimeout(sentPaint,0);
+  var prevStep=S.step; S.step=s; if(s!=='quote') BQ_KEPT=false; setTimeout(ppUpdateCheck,0); setTimeout(sentPaint,0);
   document.querySelectorAll('.step').forEach(function(el){el.classList.toggle('on',el.id==='step-'+s);});
   document.querySelectorAll('#stepper button').forEach(function(b){b.classList.toggle('on',b.dataset.step===s);});
   var cs=$('clientStrip'); if(cs) cs.style.display=(s==='intake'||s==='call')?'none':'';
@@ -11105,6 +11112,7 @@ function renderBuilder(){
     +'<button type="button" data-act="reload" title="Put all three packages back to MyPopPro’s recommendation" style="font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer;border:1.5px solid var(--gold);background:#fffdf7;color:#8a6a1f;margin-right:6px">↺ Reload our recommendation</button>'
     +LINEUPS.map(function(L){ var on=(S.lineup||'mh')===L[0]; return '<button type="button" data-lineup="'+L[0]+'" style="font:inherit;font-size:13px;font-weight:600;border-radius:999px;padding:7px 14px;cursor:pointer;border:1px solid '+(on?'var(--navy)':'#d6cdb4')+';background:'+(on?'var(--navy)':'#fff')+';color:'+(on?'#fff':'var(--ink)')+'">'+L[1]+'</button>'; }).join('')+'</div>';
   lineupBar=lineupBar.replace(/<\/div>$/,presentBtn+'</div>');
+  if(BQ_KEPT) lineupBar+='<div class="hidein-client noprint" style="margin:-4px 0 12px;padding:8px 12px;border:1px solid #b7dfc6;background:#effaf3;border-radius:9px;font-size:13px">✓ Your packages are as you built them, repriced for any Intake changes. <b>↺ Reload our recommendation</b> rebuilds them from the Intake.</div>';
   var CH=S.chosen; if(CH&&CH.tier&&CH.lineup&&CH.lineup!==(S.lineup||'mh')) lineupBar+='<div class="hidein-client noprint" style="margin:-4px 0 12px;padding:8px 12px;border:1px solid #b7dfc6;background:#effaf3;border-radius:9px;font-size:13px">✓ <b>Presenting: '+esc(CH.name||TIER_NAME[CH.tier]||'')+'</b> on the <b>'+esc(lineupLabel(CH.lineup))+'</b> lineup — this lineup is for comparing. <button type="button" data-lineup="'+esc(CH.lineup)+'" style="font:inherit;font-size:12.5px;font-weight:700;margin-left:6px;padding:4px 10px;border-radius:999px;border:1px solid #17824a;background:#fff;color:#17824a;cursor:pointer">Back to it</button></div>';
   var RC=S.rec; if(RC&&RC.by==='presented') lineupBar+='<div class="hidein-client noprint" id="pbPresentedNote" style="margin:-4px 0 12px;padding:8px 12px;border:1px solid #e6cf8f;background:#fff8e6;border-radius:9px;font-size:13px">You presented <b>'+esc((planBase(RC.cfg)==='afc'?'Manhattan ':(BASE_NAME[planBase(RC.cfg)]||'')+' — ')+(RC.name||''))+'</b>. Changes here change what you’d present. To change what they’re buying, use <b>Enroll → ✎ Need to make edits?</b></div>';
   var html=(PR_STATE==='failed'?'<div class="hidein-client noprint" style="margin:0 0 10px;padding:10px 14px;border:1px solid #f1b4ad;background:#fdecea;color:#b42318;border-radius:10px;font-weight:700">The full ManhattanLife rate file didn’t load, so some products (Out-of-Pocket, dental, Cancer/Heart/Stroke) can’t be priced in many states. <a href="#" onclick="location.reload();return false" style="color:#b42318">Refresh the page</a> before you quote.</div>':'')
@@ -11143,7 +11151,7 @@ function renderBuilder(){
   host.querySelectorAll('[data-blinfo]').forEach(function(b){ b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); blAddonOpen(b.closest('.pbcol').dataset.t,b.dataset.blinfo); }; });
   host.querySelectorAll('[data-act="blx"]').forEach(function(cb){ cb.onchange=function(){ var c=effCfg(cb.closest('.pbcol').dataset.t); c[cb.dataset.x]=cb.checked; pbReprice(); }; });
   var pb=host.querySelector('[data-act="present"]'); if(pb) pb.onclick=function(){ presentOpen(); };
-  var rl=host.querySelector('[data-act="reload"]'); if(rl) rl.onclick=function(){ ['good','better','best'].forEach(pbResetTier); pbReprice(); };
+  var rl=host.querySelector('[data-act="reload"]'); if(rl) rl.onclick=function(){ BQ_KEPT=false; ['good','better','best'].forEach(pbResetTier); pbReprice(); };
   host.querySelectorAll('[data-act="reset1"]').forEach(function(b){ b.onclick=function(){ pbResetTier(b.closest('.pbcol').dataset.t); pbReprice(); }; });
   host.querySelectorAll('[data-lineup]').forEach(function(b){ b.onclick=function(){ pbApplyLineup(b.dataset.lineup); }; });
   var dco=host.querySelector('[data-act="dentalco"]'); if(dco) dco.onchange=function(){ S.dentalCo=dco.value; pbReprice(); autosave(); };
@@ -11217,7 +11225,11 @@ function pbApplyLineup(id){
      carry over to Bright Life · Manhattan · Cigna. Each lineup keeps its own; a lineup not visited yet shows all three. */
   S.includeBy=S.includeBy||{}; S.includeBy[S.lineup||'mh']=Object.assign({},S.include||{});
   S.include=Object.assign({good:true,better:true,best:true},S.includeBy[id]||{});
+  /* Jesse, 5 Dec: every lineup keeps the packages as the agent left them - flipping to compare and back changes nothing */
+  var was=S.lineup||'mh', P={}, C={}; ['good','better','best'].forEach(function(t){ if(S.packages[t]) P[t]=cfgClone(S.packages[t]); if(S.cfg&&S.cfg[t]) C[t]=cfgClone(S.cfg[t]); });
+  S.lineupKeep=S.lineupKeep||{}; if(was!=='custom') S.lineupKeep[was]={packages:P,cfg:C};
   chosenKeep(); S.lineup=id;
+  var LK=S.lineupKeep[id]; if(LK&&id!=='custom'){ S.cfg=S.cfg||{}; ['good','better','best'].forEach(function(t){ if(LK.packages[t]) S.packages[t]=cfgClone(LK.packages[t]); if(LK.cfg[t]) S.cfg[t]=cfgClone(LK.cfg[t]); }); pbReprice(); return; }
   if(chosenRestore(id)){ pbReprice(); return; }
   if(id==='custom'){ pbReprice(); return; }            // keep what's there; the Base pickers appear on each package
   ['good','better','best'].forEach(pbResetTier); pbReprice();
