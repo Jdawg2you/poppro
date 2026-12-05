@@ -99,7 +99,7 @@ const TEST = `(async function(){
   ok(/^Presenting the Comprehensive plan to Pat$/.test(document.querySelector('.pr-top h3').innerText)&&!!document.querySelector('.pr-top h3 .pr-plan'),'title: Presenting the *Comprehensive* plan to Pat'); var d=fr.contentDocument;
   /* screens */
   var pages=presentPages(), shown=function(){ return Array.prototype.filter.call(d.body.children,function(e){ return e.style.display!=='none'&&e.dataset.pg!=null; }); };
-  ok(presentNav().length>=15,'script cut into screens ('+presentNav().length+')');
+  ok(presentNav().length>=13,'script cut into screens ('+presentNav().length+')');
   ok(shown().every(function(e){ return e.dataset.pg==='0'||fr.contentWindow.getComputedStyle(e).display==='none'; })&&/BEFORE YOU DIAL/i.test(d.body.innerText),'screen 1 is Before you dial only');
   ok(/Next: The opening — your first words on the call/.test(document.getElementById('prNav').innerText),'Next says what opens: '+document.getElementById('prNav').innerText);
   var cut=pages.map(function(p,i){ return Array.prototype.filter.call(d.body.children,function(e){ return e.dataset.pg===String(i); }).length; });
@@ -260,13 +260,15 @@ const TEST = `(async function(){
   S.intake.medList=[{name:'Lipitor (Atorvastatin)',disc:12,cur:40,forP:true}]; presentWire(d,'best'); ok(!d.querySelector('.pp-medlist')&&!d.querySelector('.pp-medclone'),'one medication: just the sentence');
   /* prescriptions, closes */
   ok(d.querySelector('[data-rx="none"]').classList.contains('pp-off')&&!d.querySelector('[data-rx="has"]').classList.contains('pp-off'),'Rx: the has-prescriptions version is served');
-  var closeIx=presentPageIx('Pick your close'); presentGo(closeIx); await wait(30);
+  var closeIx=presentPageIx('The close'); presentGo(closeIx); await wait(30);
   var cl=d.querySelectorAll('[data-close]'), or=Array.prototype.filter.call(d.querySelectorAll('[data-closes] > *'),function(x){ return !x.hasAttribute('data-close')&&/^\s*OR\s*$/i.test(x.textContent); })[0]||d.querySelector('.pp-or');
-  ok(d.querySelectorAll('.pp-or').length+(d.querySelector('[data-closes]')?1:0)===1,'exactly one OR');
-  ok(cl.length===2&&Array.prototype.every.call(cl,function(x){ return x.offsetParent!==null; })&&!!or&&cl[0].getBoundingClientRect().left<or.getBoundingClientRect().left&&or.getBoundingClientRect().left<cl[1].getBoundingClientRect().left,'Assumptive | OR | Bold side by side: '+Array.prototype.map.call(cl,function(x){ return x.getAttribute('data-close')+'@'+Math.round(x.getBoundingClientRect().left)+(x.offsetParent?'':'(hidden)'); }).join(' ')+' or='+(or?Math.round(or.getBoundingClientRect().left):'none')+' pg='+S.present.pg);
+  /* one close since 5 Dec (Jesse): Kyle's next-step line, ending on the benefits review and the start date */
+  var vis=function(x){ return x&&x.offsetParent!==null; };
+  ok(!vis(d.querySelector('[data-close="assumptive"]'))&&vis(d.querySelector('[data-close="bold"]'))&&!vis(or),'one close: the assumptive path and the OR are hidden');
+  ok(/do your benefits review/.test(d.querySelector('[data-close="bold"] .say').textContent)&&/when would you like your coverage to start\?/.test(d.querySelector('[data-close="bold"] .say').textContent)&&!/Ready to get that started/.test(d.querySelector('[data-close="bold"] .say').textContent),'the close ends on the benefits review and the start date');
   ok(!d.querySelector('.pp-pick'),'no "use this close" buttons');
   /* LB in the script writes back to the builder */
-  presentGo(presentPageIx('Living benefits — price it & do the numbers')); await wait(30);
+  presentGo(presentPageIx('Your savings & living benefits')); await wait(30);
   var sel=d.querySelector('[data-lb="lb.p.face"]'); sel.value='25000'; sel.dispatchEvent(new Event('change')); await wait(80);
   ok(effCfg('best').lb.p.face==='25000','LB in the script writes back to the package');
   sel=d.querySelector('[data-lb="lb.p.face"]'); sel.value='50000'; sel.dispatchEvent(new Event('change')); await wait(80);
@@ -288,7 +290,7 @@ const TEST = `(async function(){
   var fz=d.querySelector('[data-lb="lb.p.face"]'); fz.value='50000'; fz.dispatchEvent(new Event('change')); await wait(60);
   /* Present ends at the close: Enroll or send the quote */
   var nav=presentNav(); presentGo(nav[nav.length-1]); await wait(30);
-  ok(pages[nav[nav.length-1]].t==='Pick your close','Present ends on Pick your close');
+  ok(pages[nav[nav.length-1]].t==='The close','Present ends on The close');
   ok(/Enrolling as presented/.test(document.getElementById('prNav').innerText)&&/plan edits/.test(document.getElementById('prNav').innerText)&&/send the quote/.test(document.getElementById('prNav').innerText),'last screen offers Enrolling as presented, with plan edits, or Send the quote');
   ok(!nav.some(function(i){ return pages[i].en; }),'application screens are not in Present');
   /* Show them / Back */

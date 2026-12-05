@@ -6764,7 +6764,7 @@ function prDocsPage(net,outSay,todos){ var I=S.intake||{}, inn=[], out=[], unk=[
   if(out.length) h+=triadSay('“I did check '+prJoin(out)+', and they’re not in the '+net+' network. That doesn’t mean you can’t keep seeing them. '+outSay+'”');
   if(unk.length) h+=triadSay('“You mentioned '+prJoin(unk)+'. Let’s check them on the '+net+' list together.”')+triadDo('<b>Not checked yet:</b> '+prJoin(unk)+'. Check before the call if you can — then you can say “I already found them”.');
   if(inn.length||out.length) h+=triadDo('These come from the Intake’s network ticks — make sure they were checked on the <b>'+net+'</b> list, not First Health.');
-  h+=triadDo('<b>Not spoken:</b> send the search screenshot with the doctor’s name and street address, the way they chose at the top of the call. Showing it is what earns the trust.');
+  h+=triadDo('<b>Not spoken:</b> send the search screenshot with the doctor’s name and street address, the way they chose at the top of the call. Showing it is what earns the trust.')+prShotsHTML('docs','Their doctors — the screenshots from the Intake');
   return {t:'Your doctors',h:h+(todos||'')}; }
 /* the deductible buster - "part of what we do for our clients" (Jesse, 24 Nov) */
 function prBusterPage(t,bus,hospTxt,doneTodo,noneTodo){
@@ -6800,7 +6800,7 @@ function prWarm(t,o){ var I=S.intake||{}, C=S.client||{}, first=triadFirst(), ag
   if(o.anchor){ var A=prAnchor(), E=anchorEff(), a=S.aca||{}, typed=+a.prem>0&&!acaEstFlags().prem, cur=A&&A.k==='cur', cob=cur&&curAnchorFig().kind==='cobra', h='';
     if(cur){ h=say('“'+A.say+'.'+(typed?(acaNetPrem()>A.mo?' I also checked healthcare.gov. The plan that came back for you was <b>'+m0(acaNetPrem())+' a month</b>'+(+a.ded>0?' with a <b>'+m0(a.ded)+'</b> deductible':'')+(cob?' — more than COBRA would cost you. ':' — more than you’re paying now. ')+'So neither of those is where I’d leave you.':' I also checked healthcare.gov. The plan that came back was <b>'+m0(acaNetPrem())+' a month</b> — '+(cob?'less than COBRA':'less than you pay now')+' — but the deductible on it is <b>'+m0(a.ded)+'</b>. In a year you actually use it, that’s the number that decides what you pay. So neither of those is where I’d leave you.'):' I did look at healthcare.gov, but for your situation it isn’t a great way to go — so let’s start from what you have today.')+'”')
         +todo('<b>NOT SPOKEN.</b> Put '+(cob?'the COBRA figure':'their current plan’s numbers')+' on the client screen. Let the number sit for a second before you say anything else.'); }
-    else if(A){ h=say('“'+A.say+'.”')+todo('<b>NOT SPOKEN.</b> Share the marketplace screenshot. Let the number sit for a second before you say anything else.'); }
+    else if(A){ h=say('“'+A.say+'.”')+todo('<b>NOT SPOKEN.</b> Share the marketplace screenshot. Let the number sit for a second before you say anything else.')+prShotsHTML('aca','The marketplace — the screenshots from the Intake'); }
     else h=todo('<b>No real anchor yet.</b> Type the marketplace price from healthcare.gov on the Intake (ACA / Marketplace), or their current premium if they pay for a plan now — never read an estimate out as a quote.')+say('“I did look at healthcare.gov, but for your situation it isn’t the way I’d go.”');
     pages.push({t:cob?'Anchor: COBRA':cur?'Anchor: what they pay today':'Anchor: the marketplace',long:cob?'Keeping their plan on COBRA — the anchor':cur?'What they pay today — the anchor':'Price the marketplace — the anchor',h:(E.why?todo(esc(E.why)):'')+h
       +(o.note?todo(o.note):'')+todo('The anchor switch at the top of this page sets which one you say. Every “you were at” on the price page uses it.')
@@ -7533,6 +7533,13 @@ function glp1FromSuite(h){ var one=function(pre){ var k=function(f){ return h[pr
    items the agent hasn't opened yet (localStorage pp_news_seen = newest date they've seen). */
 var NEWS_DAYS=30;
 var NEWS=[
+ {d:'2026-12-05',t:'The presentation script, tidied',h:[
+  ['Before you dial','Now the first thing on the script, with no link buttons. It says what to do on the Intake before the call (drug prices, their doctors, the marketplace plan) and shows a green tick or a red “to do” beside each one, with a link straight to it. Screenshot what you find and paste it into that section’s 📎 box.'],
+  ['Screenshots in the script','The screenshots you pasted on the Intake now sit under the line that talks about them: doctors on Networks &amp; providers, prescriptions on Prescriptions, the marketplace plan on the anchor page. Click one to copy it and open a text to the client, then paste it in with ⌘V.'],
+  ['Their reason','If the why box on the Intake is empty, the page shows one red box: <b>Their reason is missing — click here to add it</b>. It takes you to the box and straight back.'],
+  ['Bonus benefits, continued','The Rx Valet tip box is gone, and the Direction Rx note sits at the bottom of the page.'],
+  ['Your savings &amp; living benefits','The two living-benefits pages are now one. It opens with what they save against today’s plan and the marketplace plan you looked up. It shows only when living benefits are on the package, or when the saving is $100 a month or more (so there’s room to offer them). Otherwise Present goes straight to the close.'],
+  ['One close','<b>The close</b> is Kyle’s next-step line, ending: “If approved, we set your start date, send your welcome packet and do your benefits review. I’ll pull that up now and we’ll see if we can get you qualified. If we’re approved, when would you like your coverage to start?”']]},
  {d:'2026-12-04',t:'Screenshots in the client file, recent clients, and save reminders',h:[
   ['Screenshots','The Intake has 📎 boxes under Prescriptions, Preferred Doctors and ACA status, and above Build Quote. Take a screenshot, click the box and paste, or drag a file in. Up to 8 per client, kept with the client and in their file when you save it. The <b>?</b> shows how to take a screenshot on a Mac, a Windows PC, a Chromebook or a phone.'],
   ['Screenshots on the client screen','When you present, the client screen shows them as small pictures in the corner of the page: doctors, prescriptions and anything else on the Coverage page, the marketplace quote on the Today page. Nothing shows when there’s no screenshot. Tap one to see it full size on the window you’re sharing, or click its thumbnail in your Client screen bar to open it big on their screen. Prescription screenshots go on the Coverage page but start unticked: tick one under <b>What to show</b> to put it on their screen. Untick anything you don’t want shown. Never in an email or a printout.'],
@@ -7817,7 +7824,7 @@ var TOUR=[null,
    'Customize any package with ManhattanLife, Cigna or Bright Life plans, or build on their own ACA plan. The Decision Tree, between Intake and Quote, points you to the right plans from what the Intake knows.']},
  {t:'Present',d:['Click <b>▶ Present</b>. The script plays screen by screen with their name, numbers, doctors and medications filled in.',
    '<b>Back</b> / <b>Next</b> move through it; objections and stories sit at the side.',
-   'It ends at <b>Pick your close</b>. Enrolling → Enroll. Not today → Send the quote.',
+   'It ends at <b>The close</b>. Enrolling → Enroll. Not today → Send the quote.',
    'MyPopPro <b>remembers what you presented</b> &mdash; the package, every product and its level &mdash; so it can be checked against what they actually buy.']},
  {t:'Enroll',d:['Life application first: the carrier links, then each person&rsquo;s details to copy in.',
    'Then the health carriers: ManhattanLife, Cigna and LifeX.',
@@ -8913,10 +8920,9 @@ var PRESENT_PAGES=[
  {t:'Catastrophic — walk it as layers',sc:'catastrophic'},
  {t:'Bonus benefits',sc:'bonus'},
  {t:'Bonus benefits, continued',sc:'bonus-rx'},
- {t:'The close',sc:'close'},
- {t:'Pivot to living benefits',sc:'lb-pivot'},
- {t:'Living benefits — price it & do the numbers',sc:'lb-price'},
- {t:'Pick your close',sc:'boldstep'},
+ {t:'The package & the price',sc:'close'},
+ {t:'Your savings & living benefits',sc:'lb-pivot'},   /* one page since 5 Dec: the price module folds in, and it only shows when it belongs (presentLbState) */
+ {t:'The close',sc:'boldstep'},
  {t:'The application',sc:'lifeapp',en:true},
  {t:'Security question & finish',sc:'wrapup',en:true},
  {t:'Wrap-up — text them',sc:'posttext',en:true},
@@ -8943,7 +8949,7 @@ function presentShowPage(doc,pg){ var set=[].concat(pg); if(!doc||!doc.body) ret
   Array.prototype.forEach.call(doc.body.children,function(el){ if(el.dataset.pg==null) return; var on=set.indexOf(+el.dataset.pg)>=0; el.style.display=on?'':'none';
     if(on&&first&&!el.classList.contains('pp-off')){ el.style.marginTop='0'; first=false; } else if(on) el.style.marginTop=''; }); }
 /* the screens Present walks through; the application screens are shown on Enroll instead */
-function presentNav(){ var out=[]; presentPages().forEach(function(p,i){ if(!p.en) out.push(i); }); return out; }
+function presentNav(){ var out=[], lbSkip=presentLbState().mode==='skip'; presentPages().forEach(function(p,i){ if(!p.en&&!(lbSkip&&p.sc==='lb-pivot')) out.push(i); }); return out; }
 function presentPageIx(title){ var P=presentPages(), i=P.map(function(p){ return p.t; }).indexOf(title); if(i<0&&/anchor/i.test(title)) i=P.map(function(p){ return p.sc; }).indexOf('price'); return i; }   /* step 4's name follows the anchor (24 Nov) */
 /* the rail's objections and stories come from the script itself, so there is one source */
 /* Jesse's objection rewordings (10 Oct) - applied before the rail reads the answers, and again on every wire */
@@ -9562,7 +9568,7 @@ function agImgLoad(kind,file){ var err=$('agImgErr'); if(err) err.innerHTML=''; 
 document.addEventListener('change',function(e){ var id=e.target&&e.target.id; if(id==='in_aphoto'||id==='in_alogo'){ agImgLoad(id==='in_aphoto'?'photo':'logo',e.target.files&&e.target.files[0]); e.target.value=''; } });
 document.addEventListener('click',function(e){ var a=e.target&&e.target.closest&&e.target.closest('[data-agadj]'); if(a&&S.agentPhoto){ agCropOpen(S.agentPhoto); return; } var b=e.target&&e.target.closest&&e.target.closest('[data-agx]'); if(!b) return; if(b.dataset.agx==='photo') S.agentPhoto=''; else S.agentLogo=''; autosave(); agImgPaint(); });
 function presentGo(pg){ var pages=presentPages(), nav=presentNav(), t=presentTier(); if(nav.indexOf(pg)<0) pg=nav[0]; S.present.pg=pg; if(SHOW_ON&&pages[pg]) showFollow(pages[pg].sc);
-  if(pages[pg]&&pages[pg].sc==='lb-price'&&S.rec&&!S.rec.lbOffered){ S.rec.lbOffered=true; } autosave();
+  if(pages[pg]&&pages[pg].sc==='lb-pivot'&&presentLbState(t).mode==='offer'&&S.rec&&!S.rec.lbOffered){ S.rec.lbOffered=true; } autosave();
   var fr=$('prFrame'), doc=fr&&fr.contentDocument, pos=nav.indexOf(pg);
   presentShowPage(doc,pg); try{ presentWire(doc,t); }catch(e){}
   fr.style.height='60px'; fr.style.height=(doc.documentElement.scrollHeight+8)+'px';
@@ -9814,7 +9820,8 @@ var PRESENT_FIX={'aca.premium':'[data-ov="prem"]','aca.deductible':'[data-ov="de
   'cur.premium':'#in_cur_prem','cur.deductible':'#in_cur_ded','cur.copay':'#in_cur_copay','cur.oop':'#in_cur_oop',
   'client.why':'#in_whymatters','client.why_quote':'#in_whymatters','client.first':'#in_pname','client.name':'#in_pname','client.state':'#in_state',
   'agent.name':'#in_agent','agency':'#in_agency','agent.phone':'#in_aphone','agent.email':'#in_aemail','agent.website':'#in_aweb','agent.booking':'#in_abook',
-  'client.doctor':'#in_docs1','client.doctors':'#in_docs1','doctor.name':'#in_docs1_net'};
+  'client.doctor':'#in_docs1','client.doctors':'#in_docs1','doctor.name':'#in_docs1_net',
+  'prep.rx':'#sec_meds','prep.docs':'#sec_docs','prep.aca':'#sec_aca'};
 function presentJump(k){ var sel=PRESENT_FIX[k]; if(!sel) return; S.present=S.present||{}; var back=+S.present.pg||0;
   goStep('intake'); setTimeout(function(){ var el=document.querySelector(sel); if(!el) return;
     for(var p=el.parentElement;p;p=p.parentElement){ if(p.tagName==='DETAILS') p.open=true; }
@@ -9852,6 +9859,116 @@ function presentLbCue(doc,T,t){
   var cue=doc.querySelector('.pp-lbcue'); if(!cue){ cue=doc.createElement('div'); cue.className='do pp-lbcue'; if(say.dataset.pg!=null) cue.dataset.pg=say.dataset.pg; say.parentNode.insertBefore(cue,say.nextSibling);
     cue.innerHTML='<span class="lab">NOT SPOKEN · HOW THIS LINE WORKS</span>Add their living benefits in the box just above first. Their monthly price, who it covers and the new total fill into this line, and the plan picks them up. Not taking them today? Leave the middle out: “You were at …, I’ve got you at …, and you’re still saving … a month.”'; }
   cue.classList.toggle('pp-off',!!String(T['lb.addback']||'').trim()); }
+/* ===== Present script, Jesse's notes of 5 Dec 2026 =====
+   On screen only (the script file is the Health Insurance folder's; the request is in PENDING_FROM_MYPOPPRO.txt).
+   1. Before you dial moves to the top, loses the link buttons, and says the work happens on the Intake: look it up
+      there, paste the screenshot there, and it shows up in this script and on the client screen.
+   2. Their reason, when the why box is empty: one red "missing - click to add" box instead of a sentence with a hole.
+   3. The screenshots from the Intake sit under the line that talks about them - doctors (5), prescriptions, the
+      marketplace (4) - and clicking one copies it and opens a text to the client.
+   4. Bonus benefits, continued: the Rx Valet tip box goes; the Direction Rx note moves to the bottom of the page.
+   5. Living benefits: one page, shown only when they are on the package or the saving is big enough to pay for them.
+   6. One close: Kyle's next-step line, ending on the benefits review and when they want coverage to start. */
+var PR_LB_OFFER_MIN=100;   /* a saving this size or more earns the living-benefits pivot when none are on the package */
+function presentLbState(t){ t=t||presentTier(); var pk=(S.packages||{})[t]||{}, I=S.intake||{};
+  var lbMo=(pk.products||[]).filter(function(p){ return isLBk(p.k); }).reduce(function(s2,p){ return s2+(+p.monthly||0); },0)+(+pk.lb||0);
+  var tot=0; try{ tot=tierTotals(t).mo; }catch(e){} var plan=tot-lbMo;
+  var cur=0; try{ cur=(+curIn().prem>0)?curAnchorFig().mo:0; }catch(e){}
+  var R=S.acaRes||{}, acaReal=+(S.aca||{}).prem>0&&!(R.prem&&R.prem.src==='est'), aca=acaReal?acaNetPrem():0;
+  var ak=presentAnchor(), anc=ak==='aca'?aca:(ak==='cur'||ak==='employer')?cur:0, save=anc>0?anc-plan:0;
+  return {lb:lbMo,plan:plan,total:plan+lbMo,cur:cur,aca:aca,save:save,mode:lbMo>0?'in':save>=PR_LB_OFFER_MIN?'offer':'skip'}; }
+/* the screenshots of one Intake section, as a strip the agent clicks to text one to the client */
+var PR_SHOT_TXT={docs:'I checked your doctors — here they are.',rx:'Here’s what I found on your prescriptions.',aca:'Here’s the marketplace plan I looked up for you.',other:'Here’s what I mentioned.'};
+function prShotsHTML(sec,title){ var L=(SHOTS||[]).filter(function(x){ return x.sec===sec; }); if(!L.length) return '';
+  return '<div class="pp-shbox" data-shsec="'+sec+'"><div class="pp-shh"><b>'+esc(title)+'</b> <span>click one to text it to them — it’s copied, then Messages opens; paste it in with ⌘V</span></div><div class="pp-shrow">'
+    +L.map(function(x){ return '<button type="button" class="pp-shot" data-shsend="'+x.id+'" title="Copy this and open a text to them"><img src="'+x.url+'" alt=""><span>'+esc(x.label||SHOT_SECS[x.sec]||'Screenshot')+'</span></button>'; }).join('')
+    +'</div><div class="pp-shmsg" aria-live="polite"></div></div>'; }
+function prShotSend(id,win,msgEl){ var x=(SHOTS||[]).filter(function(s){ return s.id===id; })[0]; if(!x) return; win=win||window;
+  var first=String(((S.client||{}).pname||'').trim().split(/\s+/)[0]||''), ph=String((S.intake&&S.intake.phone)||'').replace(/[^\d+]/g,'');
+  var body=(first?'Hi '+first+'! ':'')+(PR_SHOT_TXT[x.sec]||PR_SHOT_TXT.other);
+  var say=function(h){ if(msgEl) msgEl.innerHTML=h; };
+  var open=function(ok){ say(ok?'✓ Picture copied — paste it into the text with <b>⌘V</b>.':'Couldn’t copy the picture here — the text opens anyway; drag the screenshot in from the Intake.');
+    try{ window.location.href='sms:'+ph+'?&body='+encodeURIComponent(body); }catch(e){} };
+  /* the ClipboardItem is made inside the click with the picture still being drawn - Safari needs that (as copyPicture) */
+  var png=new Promise(function(res,rej){ var im=new Image(); im.onload=function(){ try{ var cv=document.createElement('canvas'); cv.width=im.naturalWidth; cv.height=im.naturalHeight; cv.getContext('2d').drawImage(im,0,0); cv.toBlob(function(b){ b?res(b):rej(); },'image/png'); }catch(e){ rej(e); } }; im.onerror=rej; im.src=x.url; });
+  try{ if(!(navigator.clipboard&&window.ClipboardItem)) throw 0; navigator.clipboard.write([new ClipboardItem({'image/png':png})]).then(function(){ open(true); },function(){ open(false); }); }catch(e){ open(false); } }
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-shsend]'); if(!b) return; e.preventDefault(); var box=b.closest('.pp-shbox'); prShotSend(b.dataset.shsend,window,box&&box.querySelector('.pp-shmsg')); });
+var PR5_CSS='.pp-shbox{border:1px solid #cfe0d6;background:#f6fbf8;border-radius:8px;padding:8px 10px;margin:4px 0 12px}.pp-shh{font-size:13px;margin-bottom:6px}.pp-shh span{color:#4b6b57;font-size:12px}'
+ +'.pp-shrow{display:flex;gap:8px;flex-wrap:wrap}.pp-shot{border:1px solid #b9d3c3;background:#fff;border-radius:6px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;max-width:150px;font:inherit;font-size:11.5px;color:#2f5f42}'
+ +'.pp-shot:hover{border-color:#2f7d4a;box-shadow:0 0 0 2px #cfe9d8}.pp-shot img{max-width:140px;max-height:95px;object-fit:contain;display:block}.pp-shmsg{font-size:12.5px;color:#2f5f42;margin-top:5px}'
+ +'.pp-whymiss{display:block;width:100%;text-align:left;border:2px dashed #c62828;background:#fdecea;color:#b71c1c;border-radius:8px;padding:12px 14px;margin:0 0 12px;font:inherit;font-size:15px;cursor:pointer}.pp-whymiss b{font-size:16px}.pp-whymiss small{display:block;color:#7f1d1d;font-size:12.5px;margin-top:3px;font-weight:500}.pp-whymiss:hover{background:#fbd9d5}'
+ +'.prep .pp-st{display:inline-block;font-size:11.5px;font-weight:700;border-radius:10px;padding:1px 8px;margin-left:6px}.prep .pp-st.ok{background:#e3f4e8;color:#1f6b3a}.prep .pp-st.no{background:#fdecea;color:#b42318}.prep .pp-go{font-size:12.5px;margin-left:6px;color:#1d4e79;cursor:pointer;text-decoration:underline}'
+ +'.pp-datecue{display:block;font-size:13px;font-style:italic;color:#6b7280;margin-top:6px}.pp-recap{font-size:inherit}';
+(function(){ var st=document.createElement('style'); st.textContent=PR5_CSS; document.head.appendChild(st); })();
+function presentDec5(doc,T,t){ if(!doc||!doc.body) return; var I=S.intake||{};
+  if(!doc.getElementById('ppcss5')){ var st=doc.createElement('style'); st.id='ppcss5'; st.textContent=PR5_CSS; doc.head.appendChild(st);
+    doc.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-shsend]'); if(b){ e.preventDefault(); var box=b.closest('.pp-shbox'); prShotSend(b.dataset.shsend,doc.defaultView,box&&box.querySelector('.pp-shmsg')); return; }
+      var g=e.target.closest&&e.target.closest('[data-prgo]'); if(g){ e.preventDefault(); presentJump(g.dataset.prgo); } }); }
+  var mk=function(html,after,before){ var d=doc.createElement('div'); d.innerHTML=html; var el=d.firstChild, ref=after||before; if(ref&&ref.dataset.pg!=null) el.dataset.pg=ref.dataset.pg; if(ref){ el.style.display=ref.style.display; ref.parentNode.insertBefore(el,after?after.nextSibling:before); } return el; };
+  var top=function(el){ while(el&&el.parentNode&&el.parentNode!==doc.body) el=el.parentNode; return el; };
+  /* 1. Before you dial */
+  var br=doc.querySelector('.btnrow'); if(br) br.classList.add('pp-off');
+  var pr=doc.querySelector('.prep'), lg=doc.querySelector('p.legend');
+  if(pr&&lg&&!pr.dataset.pp5){ pr.dataset.pp5='1'; lg.parentNode.insertBefore(pr,lg); }
+  if(pr){ var meds=(T['_meds']||[]), priced=meds.filter(function(m){ return m.cash&&m.coupon; }).length, nShot=function(k){ return (SHOTS||[]).filter(function(x){ return x.sec===k; }).length; };
+    var docs=[1,2,3].filter(function(n){ return String(I['docs'+n]||'').trim(); }), checked=docs.filter(function(n){ return docNetRead(n)!==''; }).length;
+    var R=S.acaRes||{}, acaReal=+(S.aca||{}).prem>0&&!(R.prem&&R.prem.src==='est');
+    var pill=function(ok,txt){ return '<span class="pp-st '+(ok?'ok':'no')+'">'+txt+'</span>'; }, go=function(k){ return '<a class="pp-go" data-prgo="'+k+'">open it on the Intake</a>'; };
+    var sh=function(k){ var n=nShot(k); return n?' · '+n+' screenshot'+(n>1?'s':''):''; };
+    pr.innerHTML='<h4>Before you dial</h4>'
+      +'<p style="margin:0 0 8px;font-size:14px">Do all of this <b>on the Intake, before the call</b> — the link for every look-up is right there on the Intake, next to the box it fills. Take a <b>screenshot</b> of each thing you find and paste it into that section’s <b>📎 screenshots</b> box.</p>'
+      +'<ul>'
+      +'<li><b>Drug pricing</b> — under Prescriptions, look up each drug’s cash price and coupon price and type them in. Screenshot it and paste it into 📎 Prescriptions.'+(meds.length?pill(priced===meds.length,priced+' of '+meds.length+' priced'+sh('rx')):pill(true,'no prescriptions listed'))+(meds.length&&priced<meds.length?go('prep.rx'):'')+'</li>'
+      +'<li><b>Their doctors</b> — under Preferred Doctors, look each one up in First Health, mark them in or out of network, and paste a screenshot with the name and street address into 📎 Doctors. Note their two nearest hospitals while you’re there.'+(docs.length?pill(checked===docs.length,checked+' of '+docs.length+' checked'+sh('docs')):pill(false,'no doctors listed'))+(checked<docs.length||!docs.length?go('prep.docs'):'')+'</li>'
+      +'<li><b>The marketplace</b> — under ACA / Marketplace, look up their real plan on HealthSherpa, type the premium, deductible and subsidy, and paste a screenshot into 📎 ACA quote.'+pill(acaReal,acaReal?'real price typed'+sh('aca'):'still the estimate')+(acaReal?'':go('prep.aca'))+'</li>'
+      +'<li><b>Anything else</b> you want in front of you goes in 📎 Other screenshots, just above Build Quote.</li>'
+      +'</ul>'
+      +'<p style="margin:8px 0 0;font-size:13.5px;color:#374151"><b>Why the screenshots:</b> they show up in this script right where you talk about them, so you have them in front of you during the conversation — click one to text it to the client. They’re also on the <b>client screen</b> (the presentation window, above) if you choose to share it: tick which ones in ☑ What to show.</p>'
+      +'<p style="margin:6px 0 0;font-size:13px;color:#555">All of it built <i>before</i> the call. The point is that it looks effortless because none of it is being done live.</p>'; }
+  /* 2. their reason, missing */
+  var wq=doc.querySelector('var[data-k="client.why_quote"]'), ws=wq&&top(wq), wm=doc.querySelector('.pp-whymiss');
+  if(ws){ var miss=wq.classList.contains('pp-miss');
+    if(!wm) wm=mk('<button type="button" class="pp-whymiss" data-prgo="client.why_quote"><b>⚠ Their reason is missing — click here to add it.</b><small>This is where you quote their own words back to them. It takes you to the box on the Intake, then straight back here.</small></button>',null,ws);
+    ws.classList.toggle('pp-off',miss); wm.classList.toggle('pp-off',!miss); }
+  /* 3. screenshots under the lines that talk about them */
+  var place=function(sec,title,anchor){ var old=doc.querySelector('.pp-shbox[data-shsec="'+sec+'"]'); if(old) old.remove(); if(!anchor) return; var h=prShotsHTML(sec,title); if(h) mk(h,anchor); };
+  var dsend=null; Array.prototype.forEach.call(doc.querySelectorAll('body > .do'),function(x){ if(!dsend&&/Send the locator screenshot/.test(x.textContent||'')) dsend=x; });
+  place('docs','Their doctors — the screenshots from the Intake',dsend||top(doc.querySelector('[data-docnet]')));
+  var rxs=doc.querySelectorAll('body > [data-rx]'); place('rx','Their prescriptions — the screenshots from the Intake',rxs.length?rxs[rxs.length-1]:null);
+  place('aca','The marketplace — the screenshots from the Intake',top(doc.querySelector('[data-anchor-say="cur"]')));
+  /* 4. bonus benefits, continued */
+  var rv=doc.querySelector('[data-screen="bonus-rx"]'), rvs=rv&&top(rv);
+  if(rvs){ var nx=rvs.nextElementSibling; while(nx&&nx.getAttribute('data-author')==='note') nx=nx.nextElementSibling; if(nx&&nx.classList.contains('tip')&&/Where the two bonus benefits actually live/.test(nx.textContent||'')) nx.classList.add('pp-off'); }
+  var drx=null; Array.prototype.forEach.call(doc.querySelectorAll('body > .do'),function(x){ if(/Direction Rx is a mention/.test(x.textContent||'')) drx=x; });
+  if(drx&&!drx.dataset.pp5){ drx.dataset.pp5='1'; var end=doc.querySelector('[data-screen="close"]'); end=end&&top(end); if(end) end.parentNode.insertBefore(drx,end); }
+  /* 5. living benefits: one page, and only when it belongs */
+  var L=presentLbState(t), money=function(n){ return fmt2(Math.round(n*100)/100); };
+  var pv=doc.querySelector('[data-screen="lb-pivot"]'), pvt=pv&&top(pv);
+  if(pvt){ pv.textContent='Your savings & living benefits';
+    var pg=pvt.dataset.pg; Array.prototype.forEach.call(doc.body.children,function(x){ if(x.dataset.pg!==pg) return;
+      if(x.classList.contains('tip')||x.classList.contains('aside')||x.classList.contains('flag')||x.classList.contains('pp-lbnote')||x.classList.contains('pp-lbhead')) x.classList.add('pp-off');
+      if(x.classList.contains('do')&&/Tie the cover to their family history/.test(x.textContent||'')) x.classList.add('pp-off'); });
+    var save=[]; if(L.cur>0&&L.cur-L.total>=1) save.push('<var class="pp-ok">'+money(L.cur-L.total)+'</var> a month less than you’re paying today');
+    if(L.aca>0&&L.aca-L.total>=1) save.push('<var class="pp-ok">'+money(L.aca-L.total)+'</var> a month less than the marketplace plan I looked up');
+    var rc=doc.querySelector('.pp-recap'); if(!rc) rc=mk('<div class="say pp-recap"></div>',pvt);
+    /* offer: the saving opens the page, then the pivot spends part of it. In the package: say what living benefits do
+       first (Kyle's line), then the total that already includes them - after the price box */
+    var lbBox=doc.querySelector('[data-mount="lb"]'); lbBox=lbBox&&top(lbBox); var want=L.mode==='in'&&lbBox?lbBox:pvt;
+    if(rc.previousElementSibling!==want) want.parentNode.insertBefore(rc,want.nextSibling);
+    rc.innerHTML='So here’s where that leaves you. Everything we just went through comes to <var class="pp-ok">'+money(L.total)+'</var> a month'
+      +(L.mode==='in'?' — and that already includes <var class="pp-ok">'+money(L.lb)+'</var> a month of living benefits'+(T['lb.who']?' for <var class="pp-ok">'+esc(T['lb.who'])+'</var>':'')+', so if cancer, a heart attack or a stroke takes your income, the company pays you directly':'')
+      +'.'+(save.length?' That’s '+save.join(', and ')+'.':'');
+    var hideIn=function(sel){ var el=doc.querySelector(sel), b=el&&top(el); if(b) b.classList.toggle('pp-off',L.mode==='in'); return b; };
+    hideIn('var[data-k="lb.suggested"]'); hideIn('var[data-k="new.total"]'); var lpr=doc.querySelector('body > [data-screen="lb-price"]'); if(lpr) lpr.classList.toggle('pp-off',L.mode==='in'); }
+  /* 6. one close */
+  var bs=doc.querySelector('h2[data-screen="boldstep"]');
+  if(bs&&!bs.dataset.pp5){ bs.dataset.pp5='1'; Array.prototype.forEach.call(bs.childNodes,function(nd){ if(nd.nodeType===3&&/bold step/i.test(nd.nodeValue)) nd.nodeValue='The close'; });
+    var A=doc.querySelector('[data-close="assumptive"]'); if(A){ A.classList.add('pp-off'); var or=A.nextElementSibling; if(or&&!or.hasAttribute('data-close')) or.classList.add('pp-off'); }
+    var B=doc.querySelector('[data-close="bold"]'); if(B){ var h4=B.querySelector('h4'); if(h4) h4.classList.add('pp-off'); B.style.flex='1 1 100%';
+      var sy=B.querySelector('.say'); if(sy) Array.prototype.forEach.call(sy.childNodes,function(nd){ if(nd.nodeType===3&&/If approved, we set your start date/.test(nd.nodeValue))
+        nd.nodeValue=nd.nodeValue.replace(/If approved, we set your start date and send your welcome packet\.\s*Ready to get that started\?/,'If approved, we set your start date, send your welcome packet and do your benefits review. I’ll pull that up now and we’ll see if we can get you qualified. If we’re approved, when would you like your coverage to start?'); });
+      if(sy&&!sy.querySelector('.pp-datecue')){ var dc=doc.createElement('span'); dc.className='pp-datecue'; sy.insertBefore(dc,sy.querySelector('.who')); } } }
+  var dcu=doc.querySelector('.pp-datecue'); if(dcu){ var ed=String(I.effDate||'').trim(); dcu.textContent='(Not spoken: offer the start date that makes sense — usually the 1st of next month'+(ed?', or '+ed+', the date that came up earlier':', or the one they mentioned earlier in the call')+'.)'; } }
 function presentWire(doc,t){ scriptClean(doc); if(!doc||!doc.body) return 0;
   /* Jesse, 21 Nov: the anchor is picked once, at the top of Present - the script's own PICK THE ANCHOR table is hidden here (the script file is the Health Insurance folder's, untouched) */
   (function(){ var tr=doc.querySelector('tr[data-anchor]'), box=tr&&tr.closest('table')&&tr.closest('table').closest('div'); if(box&&/PICK THE ANCHOR/i.test(box.textContent||'')) box.style.display='none'; })(); var T=presentScriptTokens(t), n=0; presentShared(doc); presentLbCue(doc,T,t);
@@ -10016,6 +10133,7 @@ function presentWire(doc,t){ scriptClean(doc); if(!doc||!doc.body) return 0;
       cpy.onclick=function(e){ e.preventDefault(); if(need.length) return; copy(textFromHTML(postTextHTML(t))); cpy.textContent='✓ Copied'; }; }
     if(needs){ needs.classList.toggle('pp-off',!need.length); var nl=needs.querySelector('[data-needs-list]');
       if(nl&&need.length){ nl.textContent=''; need.forEach(function(x,i){ if(i) nl.appendChild(doc.createTextNode(i===need.length-1?' and ':', ')); var bb=doc.createElement('b'); bb.textContent=x; nl.appendChild(bb); }); } } }
+  try{ presentDec5(doc,T,t); }catch(e){ console.warn('presentDec5',e); }
   return n; }
 /* The text sent the moment they hang up (Jesse, 9 Oct): the enrollment email's points, compressed for a phone -
    congratulations, what underwriting means and how long, the partner benefits in one line, who actually holds the
