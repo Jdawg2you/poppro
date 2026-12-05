@@ -29,7 +29,14 @@ const TEST = `(async function(){
   /* identical controls */
   var ctl=function(i){ return Array.prototype.map.call(document.querySelectorAll('#ev'+i+'_editor [data-f]'),function(e){ return e.dataset.f; }).sort().join(','); };
   ok(ctl(0)&&ctl(0)===ctl(1), 'both cards carry the same controls');
-  ok(document.querySelectorAll('#ev0_editor [data-f=preset] option').length===13&&document.querySelectorAll('#ev1_editor [data-f=preset] option').length===13, 'both dropdowns: 12 scenarios + Custom');
+  ok(document.querySelectorAll('#ev0_editor [data-f=preset] option').length===14&&document.querySelectorAll('#ev1_editor [data-f=preset] option').length===14, 'both dropdowns: 13 scenarios + Custom');
+  /* Specified Disease Rider against ManhattanLife's own example (AFC7010-BR_1025 p.3): $127,000 charges, $25,000
+     deductible, $250,000 max -> base plan + rider pay $102,000 and the insured pays the $25,000 deductible */
+  (function(){ var A={daily:2000,adm:1000,er:0,amb:0}, r=evEvent(evScn('sdcancer'),{afc:A,sdr:{max:250000,ded:25000}});
+    ok(r.bill===127000&&Math.round(r.pays)===102000&&Math.round(r.owe0-r.pays)===25000,'SDR: brochure example pays $102,000, insured owes the $25,000 deductible ('+r.pays+')');
+    var n=evEvent(evScn('sdcancer'),{afc:A}); ok(!n.parts.some(function(q){ return q.sdr; }),'SDR: nothing paid without the rider');
+    var h=evEvent(evScn('heart'),{afc:A,sdr:{max:250000,ded:50000}}); ok(!h.parts.some(function(q){ return q.sdr; })&&/under the [$]50,000 deductible/.test(h.sdrNote),'SDR: a bill under the deductible pays nothing and says why');
+    var cap=evEvent(evScn('sdcancer'),{afc:A,sdr:{max:50000,ded:25000}}); ok(cap.parts.filter(function(q){ return q.sdr; })[0].v===50000,'SDR: capped at the calendar-year max'); })();
 
   /* every scenario in both cards */
   var n=0;
@@ -133,7 +140,7 @@ try {
   await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/tool/` }); await sleep(4000);
   const r = await ev(TEST);
   const bad = r.fails.concat(errs.map(e => 'page error: ' + String(e).slice(0, 160)));
-  console.log(bad.length ? `EVENTS UI FAILED ${bad.length}:\n  ` + bad.join('\n  ') : `EVENTS UI ok scenarios=${r.n} (12 per card)`);
+  console.log(bad.length ? `EVENTS UI FAILED ${bad.length}:\n  ` + bad.join('\n  ') : `EVENTS UI ok scenarios=${r.n} (13 per card)`);
   process.exitCode = bad.length ? 1 : 0;
 } catch (e) { console.log('EVENTS UI FAILED ' + e.message); process.exitCode = 1; }
 finally { try { ws && ws.close(); } catch {} chrome.kill(); await sleep(300); fs.rmSync(prof, { recursive: true, force: true }); }
