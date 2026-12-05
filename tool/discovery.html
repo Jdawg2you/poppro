@@ -1175,14 +1175,13 @@ hs_open:{s:"2",pf:"who",t:"Open",l:[
 {t:"say",x:"<i>Optional &mdash; (is this still a good time to connect?)</i>"}
 ],b:[{k:"Next",to:"hs_role",c:"go"}]},
 
-/* Kara DeNardo's Role & Purpose, 2 Nov - identity before the first question. Jesse, 5 Dec: the bio moved here from 2.3, so
-   who you are is said once - the intro (name, licensed field underwriter, the state, all the A-rated carriers), then the
-   agent's bio, then how the call works. The default bio no longer repeats the licence or the carriers. */
+/* Kara DeNardo's Role & Purpose, 2 Nov - identity before the first question. Jesse, 5 Dec: who you are is said once, here -
+   the intro (name, licensed field underwriter, the state, all the A-rated carriers), the set health / life / retirement
+   paragraph, then how the call works. The agent's bio is not read on the call: it shows on the client screen's first page. */
 hs_role:{s:"2",t:"Role & purpose",l:[
 {t:"say",x:"So, a quick introduction to who I am, so you know who you're working with."},
 {t:"say",x:"As you've probably seen from everything I've sent you, my name is ___(your name), and I'm what they call a <b>licensed field underwriter</b>. I'm licensed by the state of ___(client's state) to represent insurance carriers &mdash; not one of them, but all of the A-rated carriers in ___(client's state)."},
-{t:"say",x:"___(your bio)"},
-{t:"do",x:"That's <b>your bio</b>, from Setup, in your own words. Keep it to what the line above didn't say: health insurance is your focus, what else you help with, and why it connects. Empty means the default."},
+{t:"say",x:"Now, of course, we're talking about your health insurance, and that's where I focus a lot of my time. However, I also help people with life insurance and retirement planning, because what we've seen is that all of those things really connect together from a financial perspective. If you're spending way too much on health insurance, then you're limiting the resources for other things that could build for your family's future."},
 {t:"say",x:"And here's how I work, because it'll help you to understand the process. I'll ask you some questions &mdash; a few about your health, a few about your household, and a few about money &mdash; and I'll tell you why before we get into each of those areas. Then we'll look at what actually fits for you and your situation."},
 {t:"say",x:"Sound fair?"},
 {t:"do",x:"Wait for the yes. Thirty seconds, and it is the only thing a self-booked client has to go on &mdash; <b>say who you are before you ask them anything.</b> <b>Type their state into the sentence from the lead card before you dial</b> &mdash; it fills State on their profile; the ZIP in Part 4 confirms it."},
@@ -2604,7 +2603,7 @@ function pBlank(lab){
    health first because they called about health. MyPopPro (tool/index.html) and the Script Navigator carry the same text - tools/why-check.mjs compares
    MyPopPro with the navigator only, so change this copy by hand with the other two. */
 /* Jesse rewrote the default in his own words, 17 Oct. */
-var DEFAULT_BIO="Now, of course, we're talking about your health insurance, and that's where I focus a lot of my time. However, I also help people with life insurance and retirement planning, because what we've seen is that all of those things really connect together from a financial perspective. If you're spending way too much on health insurance, then you're limiting the resources for other things that could build for your family's future.";
+var DEFAULT_BIO="I'm a licensed field underwriter, and I help families with health insurance, life insurance and retirement planning. My job is to make sure your coverage protects you without draining what you're building for the future.";
 function agentBio(){ var b=String(A.a_bio||"").trim(); return b||DEFAULT_BIO; }
 /* "Life insurance now" for MyPopPro's notes: the Yes/No and its follow-ups as one line (Jesse, 17 Oct) */
 function lifeNowLine(){ if(P.life_has==="No") return "None"; if(P.life_has!=="Yes") return P.life_now||"";
