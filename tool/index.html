@@ -7257,7 +7257,10 @@ function csRouteQuote(){ var was=S.csRouted; S.csRouted=false; if(!CARRIER_STRIP
   if(v.ml.lvl==='red'&&v.cg.lvl!=='red'&&v.cg.lvl!=='none'){ chosenKeep(); S.lineup='cg'; ['good','better','best'].forEach(pbResetTier); S.csRouted=true; }
   else if(was&&S.lineup==='cg'){ chosenKeep(); S.lineup='mh'; ['good','better','best'].forEach(pbResetTier); } }
 (function(){ var host=$('step-intake'), tmr=null; if(!host||!CARRIER_STRIP_ON) return;
-  var go=function(){ clearTimeout(tmr); tmr=setTimeout(function(){ try{ readIntake(); ['state','page','pname','sname'].forEach(function(k){ var el=$('in_'+k); if(el) S.client[k]=el.value; }); }catch(e){} renderCarrierStrip(); },250); };
+  /* Jesse, 5 Dec: the Intake boxes belong to the client they were typed for. A switch inside the quarter second (Recent
+     clients, Load client, New client) left this reading client A's boxes into client B - only read into the same client. */
+  var go=function(){ clearTimeout(tmr); var s0=S; tmr=setTimeout(function(){ if(S!==s0||S.step!=='intake'){ try{ renderCarrierStrip(); }catch(e){} return; }
+    try{ readIntake(); ['state','page','pname','sname'].forEach(function(k){ var el=$('in_'+k); if(el) S.client[k]=el.value; }); }catch(e){} renderCarrierStrip(); },250); };
   ['input','change','click'].forEach(function(ev){ host.addEventListener(ev,go,true); }); })();
 (function(){ var _u=uwWatch; uwWatch=function(){ var r=_u.apply(this,arguments); try{ renderCarrierStrip(); }catch(e){} return r; }; })();
 (function(){ var _c=compute; compute=function(){ var out=_c.apply(this,arguments); try{ renderCarrierStrip(); }catch(e){} return out; }; })();
@@ -7534,6 +7537,7 @@ var NEWS=[
   ['Screenshots','The Intake has 📎 boxes under Prescriptions, Preferred Doctors and ACA status, and above Build Quote. Take a screenshot, click the box and paste, or drag a file in. Up to 8 per client, kept with the client and in their file when you save it. The <b>?</b> shows how to take a screenshot on a Mac, a Windows PC, a Chromebook or a phone.'],
   ['Screenshots on the client screen','When you present, the client screen shows them as small pictures in the corner of the page: doctors, prescriptions and anything else on the Coverage page, the marketplace quote on the Today page. Nothing shows when there’s no screenshot. Tap one to see it full size on the window you’re sharing, or click its thumbnail in your Client screen bar to open it big on their screen. Prescription screenshots go on the Coverage page but start unticked: tick one under <b>What to show</b> to put it on their screen. Untick anything you don’t want shown. Never in an email or a printout.'],
    ['Discovery call: who you are, said once','<b>2.1a Role &amp; purpose</b> now carries the whole introduction: your name, licensed field underwriter, licensed by their state for all the A-rated carriers, then why health, life insurance and retirement planning connect, then how the call works and “Sound fair?”. It’s the same for every agent; your bio is no longer read on the call. <b>2.3 Set the tone</b> goes straight to “most agents will try to sell you a policy right away”.'],
+   ['Switching clients keeps every edit','Each client is saved on this computer as you work, so you can switch with <b>Recent clients</b>, <b>Load client</b> or <b>New client</b> and come back to everything you typed, without downloading. Fixed: typing on the Intake and switching within a moment could copy that client’s Intake boxes onto the next one. A downloaded file is still the only copy that survives another computer or a cleared browser.'],
    ['Your bio is on the client screen','Your bio from ⚙ Setup now shows under your name on the first page of the client screen, there for them to read while you talk. Keep it to two short sentences (300 characters at most). Leave it empty and a default shows.'],
    ['Build Quote keeps your lineup','Clicking <b>Build Quote</b> on the Intake again while you were on <b>Bright Life · Manhattan · Cigna</b> (or ACA, Virtual Basic or a custom plan) turned every column into ManhattanLife, while the lineup button still said Bright Life. Now it rebuilds the columns for the lineup you’re on, and a client already stuck that way is put right the moment you open them.'],
    ['What to show is a pop-up','In the Client screen bar, <b>☑ What to show</b> opens one box with every page of their screen (untick a page to leave it off), the examples, the real claims and the screenshots, each picture with its own tickbox. Tick what you want, click <b>Done</b>, and your script is right where you left it. The line beside the button counts what’s on, like “9 of 9 pages · 2 of 2 examples · 3 of 4 screenshots”.'],
@@ -7933,6 +7937,7 @@ function loadFile(file){
     try{ var obj=JSON.parse(rd.result);
       if(isSetupFile(obj)){ applySetupFile(obj); alert('Your Setup is loaded'+(obj.agent.agent?': '+obj.agent.agent:'')+'. Your client is unchanged.'); return; }
       var shots=Array.isArray(obj.shots)?obj.shots:null; delete obj.shots; var noCid=!obj.cid;
+      clientLeave();   /* Jesse, 5 Dec: the client on screen is saved to Recent clients before the file replaces it */
       var nav=isNavProfile(obj), where=loadQuoteObject(obj);
       var go=function(){ try{ cidOf();
         GATE_QUIET=1; try{ fill(); compute(); goStep(where); } finally{ GATE_QUIET=0; }
@@ -10430,7 +10435,7 @@ function bindInputs(){
   $('loadBtn').onclick=function(){ $('fileInput').click(); };
   $('fileInput').onchange=function(e){ if(e.target.files[0]) loadFile(e.target.files[0]); e.target.value=''; };
   if($('callDone')) $('callDone').onclick=function(){ goStep('intake'); };
-  $('newBtn').onclick=function(){ var cur=((S.client||{}).pname||'').trim(); if(confirm(cur?'Start a new client? '+cur+' stays in Recent clients on this computer.':'Start a new blank client?')){ recentWrite(); var ag=agentOf(S); S=blankState(); keepAgent(ag); SHOTS=[]; shotsPaint(); fileSavedPaint(); var cf=$('callFrame'); if(cf) cf.removeAttribute('src'); fill(); compute(); goStep('call'); } };
+  $('newBtn').onclick=function(){ var cur=((S.client||{}).pname||'').trim(); if(confirm(cur?'Start a new client? '+cur+' stays in Recent clients on this computer.':'Start a new blank client?')){ clientLeave(); var ag=agentOf(S); S=blankState(); keepAgent(ag); SHOTS=[]; shotsPaint(); fileSavedPaint(); var cf=$('callFrame'); if(cf) cf.removeAttribute('src'); fill(); compute(); goStep('call'); } };
   $('reloadBase').onclick=function(){ read(); reloadBaseTier(S.activeTab); renderProducts(); compute(); };
   $('resetTab').onclick=function(){ read(); pbResetTier(S.activeTab); autoPriceTiers(); renderProducts(); compute(); if(typeof renderBuilder==='function') renderBuilder(); autosave(); };   // same as the builder's ↺ Reset
   $('nmhClose').onclick=function(){ $('nmhModal').classList.remove('open'); };
@@ -11594,7 +11599,11 @@ function recentOpen(){ recentWrite().then(function(){ return ppAll('clients'); }
   m.querySelectorAll('.rc-del').forEach(function(b){ b.onclick=function(){ var r=L.filter(function(x){ return x.cid===b.dataset.del; })[0]; if(!r) return;
     if(!confirm('Remove '+r.name+' from Recent clients on this computer?\n\nTheir saved client file isn’t touched.')) return;
     ppPut('clients',r.cid,null); if(r.cid!==S.cid) ppPut('shots',r.cid,null); b.closest('.rc-row').remove(); }; }); }); }
-function recentLoad(cid){ if(cid===S.cid) return; recentWrite().then(function(){ return ppGet('clients',cid); }).then(function(r){ if(!r) return;
+/* Leaving a client (Recent clients, Load client): finish the field the cursor is in, so its last edit lands on THIS
+   client and not the next one, then write this client to Recent clients now rather than in a second. */
+function clientLeave(){ var a=document.activeElement; if(a&&a!==document.body&&a.blur&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ try{ a.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){} a.blur(); }
+  try{ autosave(); }catch(e){} return recentWrite(); }
+function recentLoad(cid){ if(cid===S.cid) return; clientLeave().then(function(){ return ppGet('clients',cid); }).then(function(r){ if(!r) return;
   var obj=JSON.parse(r.data); delete obj.shots; loadQuoteObject(obj); S.cid=cid;
   GATE_QUIET=1; try{ fill(); compute(); goStep(obj.step||'quote'); } finally{ GATE_QUIET=0; }
   SHOTS=[]; shotsPaint(); shotsLoad(); autosave(); fileSavedPaint(); }); }
