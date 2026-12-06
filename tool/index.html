@@ -1975,6 +1975,7 @@ if(location.port==='8766'){ var vb=document.getElementById('verBanner'); vb.styl
     <div class="note" style="padding-top:2px">In call order: the life application first (it has the health questions), each person’s details, the finish — then the health carriers after the call.</div>
     <div id="enGate" class="hidein-client noprint"></div>
     <div id="enKeyDates"></div>
+    <div id="enCutoffs" class="hidein-client noprint"></div>
     <div id="enDiff" class="hidein-client"></div>
     <div id="enrollSummary" style="margin:14px 0"></div>
     <div class="enroll-card hidein-client" id="enTriad" style="display:none"></div>
@@ -6968,6 +6969,7 @@ function blPresentHTML(t){ var first=triadFirst(), c=effCfg(t), prem=triadPremiu
       +(br?todo('<a href="'+esc(br.url)+'" target="_blank" rel="noopener">📄 The Health Shield PPO 1250 brochure ↗</a> — the plan’s benefits and prices on these pages are from it.'):'')},
    {t:'Next steps',h:say('“Here’s how it goes: we fill in your application together — it has a lot of signatures on purpose, so take your time on each one. Everything has to be signed by <b>'+d.sign+'</b>, and your start date is <b>'+d.start+'</b>'+(d.alt?' — or <b>'+d.alt+'</b> if that suits you better':'')+'. If they accept you, you’ll get the Employee Wellness Hub the day before you start, and your cards 10–14 days later.”')
       +todo('<b>“Approved” isn’t final:</b> Bright Life can still decline up to <b>3 days before the start date</b>. Don’t tell them they’re covered before then.')
+      +cutoffNoteHTML(t)
       +todo('Use <b>Chrome</b> — the Bright Life links don’t work in Safari. The <b>I-9</b> has to be done within 3 days of the hire date or they’re non-compliant.')
       +todo('Back office: <b>Profiles → Member Pre-Qualification → Add a Member</b> to apply with them, or <b>Sites → Member Enroll</b> to send a self-enroll link.')
       +'<button type="button" class="btn-gold" onclick="enrollAsPresented()">Go to Enroll →</button>'}];
@@ -7545,7 +7547,7 @@ function glp1FromSuite(h){ var one=function(pre){ var k=function(f){ return h[pr
    items the agent hasn't opened yet (localStorage pp_news_seen = newest date they've seen). */
 var NEWS_DAYS=30;
 var NEWS=[
- {d:'2026-12-05',t:'The presentation script, tidied',h:[
+ {d:'2026-12-05',t:'The presentation script, tidied',h:['<b>Submission cutoffs:</b> the close page and Enroll now show, for the agent only, when each carrier needs the application in. ManhattanLife has no fixed cutoff (approval sets the date) and a December 29 year-end; Bright Life’s 20th is marked “training only — confirm”.',
   ['Client screen: first page fits','The first page of the client screen fits on one screen: who it’s for and who’s helping them on the left, your photo and logo together in the bottom-right corner. Lots of doctor or prescription screenshots now wrap onto a second row under their heading.'],
   ['How to send a screenshot','Every screenshot strip in the script has <b>ⓘ How to send it</b>: click the picture to copy it and start a text, then paste with ⌘ Cmd + V on a Mac or Ctrl + V on Windows. Right-click → Copy image works too.'],
   ['Their reason','When their own words are missing, the red box says so, and under it shows the general reasons ticked on the Intake (too expensive, losing coverage…), so you still have something to say back.'],
@@ -8531,6 +8533,31 @@ function renderFlags(){
    Cigna: application in by the 15th, signed by the 25th, first draft on the 20th. Bright Life: signed by the 20th, first
    draft on the 15th, and they can still back out up to 3 days before the start date. The draft date is never filled in:
    it shows UNCONFIRMED until the carrier's confirmed date is entered on the Benefits Review setup. */
+/* ===== Carrier submission cutoffs (Jesse via Health ZONE, 5 Dec 2026): agent-only note on Present's close and on Enroll.
+   Source: _reference/RAS-HUB-LIBRARY/carrier-deadlines.json (Rise Above Solutions carrier hub, built 2026-11-18, hash-checked 5 Dec).
+   Another agency's reference, not carrier authority - the carrier's own guide wins. Triad/Cigna is NOT in it: Key dates (USA Health material) covers it. */
+var CUTOFFS={
+  ml:{car:'ManhattanLife',cut:'No fixed cutoff — approval sets the date',
+    how:'Send a complete application. You request a draft and start date, but the issued policy sets it. Aim for week 3 of the month to leave about a week for underwriting, and don’t promise a next-day start.',
+    q:'Agent guide, October 2026',until:null,
+    yearEnd:{until:'2026-12-29',t:'Year-end: <b>December 29</b> is ManhattanLife’s last processing day for new business this year (3 Nov notice). Submit well before it.'}},
+  brightlife:{car:'Bright Life',cut:'the 20th',how:'Application and every signature done by the end of the 20th for the 1st of next month — still subject to approval.',
+    q:'Training only — confirm',weak:1,qn:'Time zone and payment deadline not confirmed.'},
+  lifex:{car:'LifeX',cut:'the 22nd',how:'Application and signatures by the 22nd; the first payment drafted by the 23rd.',q:'Written rule — confirm the exact time with support'},
+  triad:{car:'Cigna PPO (USA Health / Triad)',cut:'the 15th',how:'Signed by the 25th. Triad isn’t in the Rise Above reference — these dates come from your USA Health material (Key dates above).',q:'Your USA Health material'}
+};
+function cutoffKeys(pt){ var c=effCfg(pt)||{}, pk=(S.packages||{})[pt]||{}, k=[], add=function(x){ if(k.indexOf(x)<0) k.push(x); };
+  if(c.base==='brightlife') add('brightlife'); else if(c.base==='lifex') add('lifex'); else if(c.base==='triad') add('triad'); else if(!c.base||c.base==='afc') add('ml');
+  (pk.products||[]).forEach(function(p){ if(!(+p.monthly>0)||p.k==='base'||p.k==='lbx'||isLBk(p.k)||p.k==='mec'||p.k==='amz') return; if(p.k==='dvh'&&/Sparkle/.test(String(p.name||''))) return; add('ml'); });
+  return k; }
+function cutoffNoteHTML(pt){ var ks=cutoffKeys(pt); if(!ks.length) return ''; var today=new Date().toISOString().slice(0,10);
+  var rows=ks.map(function(k){ var x=CUTOFFS[k], ye=x.yearEnd&&today<=x.yearEnd.until?'<div style="margin-top:4px;color:#9a3412">⚠ '+x.yearEnd.t+'</div>':'';
+    return '<div style="padding:7px 0;border-top:1px solid #e5e7eb"><b>'+esc(x.car)+':</b> '+(k==='ml'?'<b>'+esc(x.cut)+'</b>':'in by <b>'+esc(x.cut)+'</b>')
+      +' <span style="font-size:11.5px;padding:1px 7px;border-radius:9px;white-space:nowrap;'+(x.weak?'background:#fef3c7;color:#92400e;font-weight:700':'background:#f3f4f6;color:#4b5563')+'">'+esc(x.q)+'</span>'
+      +'<div style="color:#4b5563">'+x.how+(x.qn?' '+esc(x.qn):'')+'</div>'+ye+'</div>'; }).join('');
+  return '<div class="co-note" style="border:1px solid #d1d5db;border-left:4px solid #64748b;background:#f8fafc;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:13.5px;line-height:1.45;color:#111827">'
+    +'<div style="font-weight:800;margin-bottom:4px">⏱ Submission cutoffs <span style="font-weight:600;font-size:12px;color:#6b7280">— agent only, not for the client</span></div>'+rows
+    +'<div style="border-top:1px solid #e5e7eb;padding-top:6px;font-size:12px;color:#6b7280">A cutoff is when the application has to be in. It is not a promised start date — every start is requested, and the carrier confirms it. From the Rise Above Solutions carrier hub (another agency’s reference, reviewed Oct–Nov 2026); the carrier’s own guide wins.</div></div>'; }
 function keyDatesHTML(t){ if(!t) return ''; var c=effCfg(t), b=c&&c.base; if(b!=='triad'&&b!=='brightlife') return '';
   var R=reviewState(), row=function(l,v,n){ return '<div class="kd-row"><span>'+l+'</span><div><b>'+v+'</b>'+(n?'<small>'+n+'</small>':'')+'</div></div>'; };
   var draft=R.draft?row('First draft','<span>'+esc(reviewDate(R.draft))+'</span><i class="kd-ok">CONFIRMED</i>','from the carrier'):null;
@@ -8550,6 +8577,7 @@ function renderEnroll(){
   if($('enKeyDates')) $('enKeyDates').innerHTML=keyDatesHTML(t);   /* the column's base: plan edits never change the carrier */
   /* the plan they're actually enrolling in: the card from the end of Present (as presented, or with plan edits) */
   var useA=actualOn()&&S.actual.from===t, pt=useA?'actual':t, pk=S.packages[pt]||{products:[]}, c=effCfg(pt);
+  if($('enCutoffs')) $('enCutoffs').innerHTML=cutoffNoteHTML(pt);
   var name=S.client.pname||'Client'; if(S.client.sname) name+=' & '+S.client.sname;
   var carrierOf=function(p){ if(p.k==='base') return c.base==='lifex'?'LifeX (E123 site)':c.base==='brightlife'?'Bright Life (hired as a Wellness Associate)':c.base==='aca'?'The marketplace — you send the application from HealthSherpa':c.base==='amaze'?'Amaze — care access, not insurance':'Cigna — USA Health / Triad (1Enrollment)';
     if(p.k==='lbx'){ var cs=lbxList(c).map(lbCarName).filter(function(v,i,a){ return a.indexOf(v)===i; }); return cs.length===1?cs[0]:'Additional living benefits — '+cs.join(', '); }
@@ -10005,6 +10033,7 @@ function presentDec5(doc,T,t){ if(!doc||!doc.body) return; var I=S.intake||{};
       var sy=B.querySelector('.say'); if(sy) Array.prototype.forEach.call(sy.childNodes,function(nd){ if(nd.nodeType===3&&/If approved, we set your start date/.test(nd.nodeValue))
         nd.nodeValue=nd.nodeValue.replace(/If approved, we set your start date and send your welcome packet\.\s*Ready to get that started\?/,'If approved, we set your start date, send your welcome packet and do your benefits review. I’ll pull that up now and we’ll see if we can get you qualified. If we’re approved, when would you like your coverage to start?'); });
       if(sy&&!sy.querySelector('.pp-datecue')){ var dc=doc.createElement('span'); dc.className='pp-datecue'; sy.insertBefore(dc,sy.querySelector('.who')); } } }
+  var cob=doc.querySelector('[data-close="bold"]'); if(cob){ var cn=doc.querySelector('.co-note'); if(cn) cn.remove(); var ch=cutoffNoteHTML(t); if(ch){ var cw=doc.createElement('div'); cw.innerHTML=ch; cob.appendChild(cw.firstChild); } }
   var dcu=doc.querySelector('.pp-datecue'); if(dcu){ var ed=String(I.effDate||'').trim(); dcu.textContent='(Not spoken: offer the start date that makes sense — usually the 1st of next month'+(ed?', or '+ed+', the date that came up earlier':', or the one they mentioned earlier in the call')+'.)'; } }
 function presentWire(doc,t){ scriptClean(doc); if(!doc||!doc.body) return 0;
   /* Jesse, 21 Nov: the anchor is picked once, at the top of Present - the script's own PICK THE ANCHOR table is hidden here (the script file is the Health Insurance folder's, untouched) */
