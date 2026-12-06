@@ -35,7 +35,9 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); for
  for(var p2=0;p2<pages.length;p2++){ presentGo(pages[p2]); await w(120); scan('Present p'+(p2+1),document.getElementById('prFrame').contentDocument); }
  for(var q2=0;q2<rp;q2++){ reviewGo(q2); await w(120); scan('Review p'+q2,document.getElementById('rvFrame').contentDocument); }
  ok(hits.length===0,'no working notes in what agents see ('+hits.length+'): '+hits.slice(0,25).join(' || '));
- return {n:3, fails:fails}; })()`;
+ var badNews=[]; NEWS.forEach(function(r){ (r.h||[]).forEach(function(x){ if(!Array.isArray(x)||x.length!==2||typeof x[0]!=='string'||typeof x[1]!=='string') badNews.push(r.d+' '+String(x).slice(0,40)); }); });
+ ok(badNews.length===0,'every What\u2019s new entry is a [title, text] pair ('+badNews.length+' bad): '+badNews.slice(0,5).join(' || '));
+ return {n:4, fails:fails}; })()`;
 try {
   let l; for (let i = 0; i < 60 && !l; i++) { await sleep(150); l = await fetch(`http://127.0.0.1:${DBG}/json/list`).then(r => r.json()).catch(() => null); }
   ws = new WebSocket(l.find(t => t.type === 'page').webSocketDebuggerUrl);
