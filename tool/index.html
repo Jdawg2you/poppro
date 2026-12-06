@@ -6903,7 +6903,7 @@ function triadPresentHTML(t){ var first=triadFirst(), plan=triadPlanOf(t), ded=t
     stage:'“To review, I specialize in helping small business owners, 1099 employees — (their situation) — find affordable private health coverage. Marketplace plans are good for families who qualify for big subsidies, but they have to include ten government-mandated benefits, even ones you may never use. A private plan lets you pay for what you need and skip what you don’t. Make sense?”',
     reveal:'Here’s what I found for you instead — real major medical, on the Cigna network.',base:'The <b>Cigna plan</b> is your real major medical — it picks up the big things, and it caps what you can spend in a year at <b>'+esc(oop)+'</b>.',
     order:['Why this plan','Your doctors','How it works','Prescriptions','Everyday care — Amaze','Your deductible buster','_together','Price overview','_lb','Quick answers','Next steps'],price:''});
-  return '<div class="pr-top"><div><h3>Presenting the <em class="pr-plan">Cigna PPO '+esc(plan)+'</em> to '+esc(first)+'</h3><small>Agent-only. Figures come from the 2027 rate and benefit guide for the '+esc(plan)+' plan.</small></div>'
+  return '<div class="pr-top"><div><h3>Presenting the <em class="pr-plan">Triad-Cigna '+esc(plan)+'</em> to '+esc(first)+'</h3><small>Agent-only. Figures come from the 2027 rate and benefit guide for the '+esc(plan)+' plan.</small></div>'
     +presentBubbles(t)+'<button type="button" data-pr="quote" style="font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 13px;cursor:pointer">← Back to the Quote</button></div>'
     +'<div class="trd">'+triadSteps(pages,'prpg',1)+'</div>'; }
 
@@ -9068,7 +9068,7 @@ var PR_FOLLOWUP=[
    Their facts come only from what their own Present pages already source (BL brochure V1.110226, Triad's 2027 guide);
    anything not sourced is left out rather than guessed - e.g. when Bright Life's deductible resets. */
 function presentProd(t){ var b=(effCfg(t)||{}).base; return b==='brightlife'?'bl':b==='triad'?'cg':b==='aca'?'aca':(!b||b==='afc')?'mh':null; }   /* Virtual Basic: explained on its own pages (Jesse, 7 Nov) */
-var PROD_TAG={mh:'MH',bl:'BL',cg:'Cigna',aca:'ACA'};
+var PROD_TAG={mh:'MH',bl:'BL',cg:'Triad-Cigna',aca:'ACA'};   /* Jesse 19 Nov: the plan is Triad-Cigna, never bare Cigna */
 function blDeductible(t){ var c=effCfg(t)||{}, bp=(typeof BLR!=='undefined'&&BLR&&BLR.plans[c.blPlan||BL_DEFAULT])||{}; return parseFloat(bp.deductible)||1250; }
 /* "That sounds expensive" compares with whatever the Quote is anchored against (Jesse, 7 Nov). */
 function objUsd(x){ return '$'+Math.round(+x||0).toLocaleString('en-US'); }
