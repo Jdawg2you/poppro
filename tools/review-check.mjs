@@ -345,7 +345,7 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); awa
    /* 24 Nov: the warm-up (open, where we are, their reason, the anchor) now comes first - read the whole script */
    var allPr=ph; for(var k=0;k<25;k++){ var nx0=document.querySelector('#presentHost .trd-nav .next'); if(!nx0) break; nx0.click(); await w(40); allPr+=document.getElementById('presentHost').textContent; } S.triad.prpg=0; renderPresent(); await w(40);
    ok(/^1\. Open/.test((document.querySelector('#presentHost .trd-chips button')||{}).textContent||'')&&/Their reason/.test(allPr),'Cigna opens with the warm-up: Open, then their reason');
-   ok(/Cigna PPO 2500/.test(ph)&&/Cigna is the network/.test(allPr)&&!document.getElementById('prFrame'),'Present shows the Triad presentation, not the ManhattanLife script');
+   ok(/Triad-Cigna 2500/.test(ph)&&/Cigna is the network/.test(allPr)&&!document.getElementById('prFrame'),'Present shows the Triad presentation, not the ManhattanLife script');
    ok(triadDedNum('best')===2500&&String(triadVal('best',/^Calendar-year deductible/)).indexOf('$2,500/individual')===0,'…with the 2500 plan’s own deductible from the SBC');
    /* 19 Nov: Amaze rides with every Cigna package and has its own page before the busters - walk to the busters page by name */
    var sawAmaze=false; for(var i=0;i<20;i++){ var cur=document.getElementById('presentHost').textContent; if(/Everyday care — Amaze/.test(cur)&&/we include Amaze/.test(cur)&&/1,100 medications/.test(cur)) sawAmaze=true; if(/what we call a deductible buster/.test(cur)) break; var nx=document.querySelector('#presentHost .trd-nav .next'); if(nx) nx.click(); await w(60); }
