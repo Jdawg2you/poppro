@@ -426,7 +426,7 @@ const TEST = `(async function(){
   ok(planBase(S.rec.cfg)==='brightlife'&&S.rec.lineup==='lx-mh-cg'&&recGap().length===0&&/exactly what you presented/.test($('enDiff').innerText),'Comprehensive then Bright Life presented, Bright Life enrolled: the record is Bright Life, no gap');
   await presentIt('lx-mh-cg','best'); await enrChip();
   ok(planBase(S.rec.cfg)==='triad'&&recGap().length===0,'Cigna presented and enrolled: no gap');
-  ok(reviewTokens('best')['tier.recommended']==='Cigna','the Benefits Review says "I recommended the Cigna plan", not "Comprehensive"');
+  ok(/^Triad-Cigna [0-9]+$/.test(reviewTokens('best')['tier.recommended']),'the Benefits Review says "I recommended the Triad-Cigna 7350 plan" - never bare Cigna, not "Comprehensive" (got '+reviewTokens('best')['tier.recommended']+')');
   presentOpen(); await wait(800); ok(planBase(S.rec.cfg)==='triad','re-opening Present on the enrolled plan leaves the record alone');
   await presentIt('custom','best'); await enrChip(); ok(S.rec.lineup==='custom'&&recGap().length===0,'a custom column presented and enrolled: no gap');
   /* Jesse, 9 Nov: Enroll names the whole plan, and Bright Life / Amaze get an Enroll card like Cigna's */
