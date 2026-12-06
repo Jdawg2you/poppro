@@ -6706,7 +6706,10 @@ function triadBusters(t){ var c=effCfg(t), ded=triadDedNum(t), out=[];
 /* Next submit-by-15th and sign-by-25th dates from today */
 function triadDates(){ var n=new Date(), y=n.getFullYear(), mo=n.getMonth(); if(n.getDate()>15){ mo++; if(mo>11){ mo=0; y++; } }
   var f=function(d){ return MONTHS[d.getMonth()]+' '+d.getDate(); }, s=new Date(y,mo,15), g=new Date(y,mo,25), e=new Date(y,mo+1,1);
-  return {submit:f(s), sign:f(g), start:MONTHS[e.getMonth()]+' 1'}; }
+  var dr=new Date(y,mo,27), wk=dr.getDay(), xmas=dr.getMonth()===11, dn='around '+f(dr);
+  /* first draft: the 27th of the month BEFORE the start, on/around (USAHP email, Jesse 13 Nov 2026 - supersedes Kyle's 20th) */
+  var dnote=xmas&&wk===0?'the 27th is a Sunday and the 25th is Christmas, so expect around December 24 or 28 — money moves in Christmas week':(wk===0||wk===6)?'the 27th is a '+(wk===0?'Sunday':'Saturday')+', so it may land a day or two either side':'the exact day moves with the weekday and their bank';
+  return {submit:f(s), sign:f(g), start:MONTHS[e.getMonth()]+' 1', draft:dn, draftNote:dnote}; }
 function triadDoc(label,id,priv){ return '<a class="trd-doc'+(priv?' priv':'')+'" href="'+triadDrive(id)+'" target="_blank" rel="noopener">'+esc(label)+' ↗</a>'; }
 function triadDocs(t,agent){ var p=triadPlanOf(t), h=triadDoc('Plan summary (SBC) — '+p,TRIAD_SBC[p]||TRIAD_SBC['3500'])+triadDoc('Formulary summary',TRIAD_FORMULARY_SUM)+triadDoc('Full formulary',TRIAD_FORMULARY);
   if(agent) h+=triadDoc('Underwriting guide (agent)',TRIAD_AGENT.uw,1)+triadDoc('Health questions (agent)',TRIAD_AGENT.hq,1)+triadDoc('2027 rate guide (agent)',TRIAD_AGENT.rates27,1)+triadDoc('2026 rate sheet (agent)',TRIAD_AGENT.rates,1);
@@ -6890,6 +6893,7 @@ function triadPresentHTML(t){ var first=triadFirst(), plan=triadPlanOf(t), ded=t
        +qa('We’re starting partway through the year — do we get a break on the deductible?','No. The deductible and the cap reset every January 1, whatever month you start.')
        +qa('Is this real coverage?','Yes — it’s Minimum Essential Coverage and meets Minimum Value. It isn’t a marketplace plan, so there’s no subsidy on it.'); })()},
    {t:'Next steps',h:(function(){ var d=triadDates(); return triadSay('“Here’s how it goes: we apply by <b>'+d.submit+'</b>, they review your health, and if you’re approved you’ll get a final offer that has to be signed by <b>'+d.sign+'</b> — miss that and there’s no coverage. Your start date is usually the 1st of the next month — <b>'+d.start+'</b> — and the offer confirms it.”')
+      +cutoffNoteHTML(t)
       +triadDo('Before you apply: <b>they must be self-employed with their own EIN</b> — no EIN, no Cigna plan. If they don’t have one, it’s free and instant on the <a href="'+TRIAD_EIN_URL+'" target="_blank" rel="noopener">IRS site ↗</a>.')
       +'<button type="button" class="btn-gold" onclick="enrollAsPresented()">Go to Enroll →</button>'; })()}].filter(Boolean);
   pages=prFlow(t,pages,{anchor:true,looked:'I looked at the marketplace, at what you have today, and at the private plans I work with in '+esc(S.client.state||'your state'),
@@ -7547,7 +7551,7 @@ function glp1FromSuite(h){ var one=function(pre){ var k=function(f){ return h[pr
    items the agent hasn't opened yet (localStorage pp_news_seen = newest date they've seen). */
 var NEWS_DAYS=30;
 var NEWS=[
- {d:'2026-12-05',t:'The presentation script, tidied',h:['<b>Submission cutoffs:</b> the close page and Enroll now show, for the agent only, when each carrier needs the application in. ManhattanLife has no fixed cutoff (approval sets the date) and a December 29 year-end; Bright Life’s 20th is marked “training only — confirm”.',
+ {d:'2026-12-05',t:'The presentation script, tidied',h:['<b>Submission cutoffs:</b> the close page and Enroll now show, for the agent only, when each carrier needs the application in. ManhattanLife has no fixed cutoff (approval sets the date) and a December 29 year-end; Bright Life’s 20th is marked “training only — confirm”.','<b>Cigna first draft:</b> Key dates and the cutoff note now say the first draft is around the 27th of the month <b>before</b> coverage starts (it was showing the old “20th”) — and this month, with the 27th on a Sunday after Christmas, around December 24 or 28.',
   ['Client screen: first page fits','The first page of the client screen fits on one screen: who it’s for and who’s helping them on the left, your photo and logo together in the bottom-right corner. Lots of doctor or prescription screenshots now wrap onto a second row under their heading.'],
   ['How to send a screenshot','Every screenshot strip in the script has <b>ⓘ How to send it</b>: click the picture to copy it and start a text, then paste with ⌘ Cmd + V on a Mac or Ctrl + V on Windows. Right-click → Copy image works too.'],
   ['Their reason','When their own words are missing, the red box says so, and under it shows the general reasons ticked on the Intake (too expensive, losing coverage…), so you still have something to say back.'],
@@ -8530,7 +8534,7 @@ function renderFlags(){
   el.innerHTML=f.length? f.map(function(t){return '<div class="flagbox">⚠ '+esc(t)+'</div>';}).join('') : '';
 }
 /* Key dates (Jesse, 5 Nov; Health ZONE's rule): at the top of Enroll, highlighted, for the plans that live or die on a date.
-   Cigna: application in by the 15th, signed by the 25th, first draft on the 20th. Bright Life: signed by the 20th, first
+   Cigna: application in by the 15th, signed by the 25th, first draft around the 27th of the month before the start. Bright Life: signed by the 20th, first
    draft on the 15th, and they can still back out up to 3 days before the start date. The draft date is never filled in:
    it shows UNCONFIRMED until the carrier's confirmed date is entered on the Benefits Review setup. */
 /* ===== Carrier submission cutoffs (Jesse via Health ZONE, 5 Dec 2026): agent-only note on Present's close and on Enroll.
@@ -8544,7 +8548,7 @@ var CUTOFFS={
   brightlife:{car:'Bright Life',cut:'the 20th',how:'Application and every signature done by the end of the 20th for the 1st of next month — still subject to approval.',
     q:'Training only — confirm',weak:1,qn:'Time zone and payment deadline not confirmed.'},
   lifex:{car:'LifeX',cut:'the 22nd',how:'Application and signatures by the 22nd; the first payment drafted by the 23rd.',q:'Written rule — confirm the exact time with support'},
-  triad:{car:'Cigna PPO (USA Health / Triad)',cut:'the 15th',how:'Signed by the 25th. Triad isn’t in the Rise Above reference — these dates come from your USA Health material (Key dates above).',q:'Your USA Health material'}
+  triad:{car:'Cigna PPO (USA Health / Triad)',cut:'the 15th',how:'The client has to sign the acceptance email by the 25th — tell them to watch for it; if they sit on it past the 25th the 1st-of-month start is gone, even though you filed on time. <b>The first draft is around the 27th of the month BEFORE coverage starts</b> — never say nothing comes out until the start date.',q:'Your USA Health material',triad:1}
 };
 function cutoffKeys(pt){ var c=effCfg(pt)||{}, pk=(S.packages||{})[pt]||{}, k=[], add=function(x){ if(k.indexOf(x)<0) k.push(x); };
   if(c.base==='brightlife') add('brightlife'); else if(c.base==='lifex') add('lifex'); else if(c.base==='triad') add('triad'); else if(!c.base||c.base==='afc') add('ml');
@@ -8554,16 +8558,16 @@ function cutoffNoteHTML(pt){ var ks=cutoffKeys(pt); if(!ks.length) return ''; va
   var rows=ks.map(function(k){ var x=CUTOFFS[k], ye=x.yearEnd&&today<=x.yearEnd.until?'<div style="margin-top:4px;color:#9a3412">⚠ '+x.yearEnd.t+'</div>':'';
     return '<div style="padding:7px 0;border-top:1px solid #e5e7eb"><b>'+esc(x.car)+':</b> '+(k==='ml'?'<b>'+esc(x.cut)+'</b>':'in by <b>'+esc(x.cut)+'</b>')
       +' <span style="font-size:11.5px;padding:1px 7px;border-radius:9px;white-space:nowrap;'+(x.weak?'background:#fef3c7;color:#92400e;font-weight:700':'background:#f3f4f6;color:#4b5563')+'">'+esc(x.q)+'</span>'
-      +'<div style="color:#4b5563">'+x.how+(x.qn?' '+esc(x.qn):'')+'</div>'+ye+'</div>'; }).join('');
+      +'<div style="color:#4b5563">'+x.how+(x.qn?' '+esc(x.qn):'')+(x.triad?(function(){ var d=triadDates(); return ' For a '+esc(d.start)+' start: '+esc(d.draft)+' — '+esc(d.draftNote)+'.'; })():'')+'</div>'+ye+'</div>'; }).join('');
   return '<div class="co-note" style="border:1px solid #d1d5db;border-left:4px solid #64748b;background:#f8fafc;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:13.5px;line-height:1.45;color:#111827">'
     +'<div style="font-weight:800;margin-bottom:4px">⏱ Submission cutoffs <span style="font-weight:600;font-size:12px;color:#6b7280">— agent only, not for the client</span></div>'+rows
-    +'<div style="border-top:1px solid #e5e7eb;padding-top:6px;font-size:12px;color:#6b7280">A cutoff is when the application has to be in. It is not a promised start date — every start is requested, and the carrier confirms it. From the Rise Above Solutions carrier hub (another agency’s reference, reviewed Oct–Nov 2026); the carrier’s own guide wins.</div></div>'; }
+    +'<div style="border-top:1px solid #e5e7eb;padding-top:6px;font-size:12px;color:#6b7280">A cutoff is when the application has to be in. It is not a promised start date — every start is requested, and the carrier confirms it. '+(ks.some(function(k){ return k!=='triad'; })?'The '+ks.filter(function(k){ return k!=='triad'; }).map(function(k){ return CUTOFFS[k].car; }).join(' and ')+' line'+(ks.filter(function(k){ return k!=='triad'; }).length>1?'s come':' comes')+' from the Rise Above Solutions carrier hub (another agency’s reference, reviewed Oct–Nov 2026); the carrier’s own guide wins.':'')+(ks.indexOf('triad')>=0?' The Cigna dates are from your USA Health material.':'')+'</div></div>'; }
 function keyDatesHTML(t){ if(!t) return ''; var c=effCfg(t), b=c&&c.base; if(b!=='triad'&&b!=='brightlife') return '';
   var R=reviewState(), row=function(l,v,n){ return '<div class="kd-row"><span>'+l+'</span><div><b>'+v+'</b>'+(n?'<small>'+n+'</small>':'')+'</div></div>'; };
   var draft=R.draft?row('First draft','<span>'+esc(reviewDate(R.draft))+'</span><i class="kd-ok">CONFIRMED</i>','from the carrier'):null;
   if(b==='triad'){ var d=triadDates();
-    return '<div class="kd"><h4>📅 Key dates — Cigna PPO</h4>'+row('Application in by',esc(d.submit),'the 15th')+row('Signed by',esc(d.sign),'the 25th — no signature, no coverage')
-      +row('Coverage starts',esc(d.start))+(draft||row('First draft','the 20th<i class="kd-un">UNCONFIRMED</i>','until the carrier confirms it'))+'</div>'; }
+    return '<div class="kd"><h4>📅 Key dates — Cigna PPO</h4>'+row('Application in by',esc(d.submit),'the 15th')+row('Signed by',esc(d.sign),'the 25th — the client signs the acceptance email; tell them to watch for it. Late = no 1st-of-month start')
+      +row('Coverage starts',esc(d.start))+(draft||row('First draft',esc(d.draft),'BEFORE coverage starts — '+esc(d.draftNote)+'. Then around the 27th every month. Never say nothing comes out until the start date'))+'</div>'; }
   var n=new Date(), y=n.getFullYear(), mo=n.getMonth(); if(n.getDate()>20){ mo++; if(mo>11){ mo=0; y++; } }
   var st=new Date(y,mo+1,1), out=new Date(y,mo+1,1-3), f=function(x){ return x.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}); }, D=blDates();
   return '<div class="kd"><h4>📅 Key dates — Bright Life</h4>'+row('Signed by',esc(D.sign),'the 20th')+row('Coverage starts',esc(D.start),D.alt?'or '+esc(D.alt)+' if they choose':'')
