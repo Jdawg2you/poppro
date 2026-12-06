@@ -1995,7 +1995,7 @@ if(location.port==='8766'){ var vb=document.getElementById('verBanner'); vb.styl
       <div class="en-step"><span>4</span> Health carriers — after the call</div>
       <div>
         <a class="portalbtn" id="lnkManhattan" href="#" target="_blank" rel="noopener">Manhattan Life Producer Portal &#8599;</a>
-        <a class="portalbtn cigna" id="lnkCigna" href="#" target="_blank" rel="noopener">Cigna PPO (USA Health / Triad) — 1Enrollment &#8599;</a>
+        <a class="portalbtn cigna" id="lnkCigna" href="#" target="_blank" rel="noopener">Triad-Cigna PPO (USA Health) — 1Enrollment &#8599;</a>
         <a class="portalbtn cigna" id="lnkSparkle" href="#" target="_blank" rel="noopener" style="display:none">Sparkle Care Dental — 1Enrollment &#8599;</a>
         <a class="portalbtn" id="lnkBrightlife" href="#" target="_blank" rel="noopener" style="display:none">Bright Life — client application &#8599;</a>
         <!-- Bright Life agent contracting left Enroll (Jesse, 7 Nov): this section is the client's carriers only -->
@@ -2061,7 +2061,7 @@ if(location.port==='8766'){ var vb=document.getElementById('verBanner'); vb.styl
     <div class="wl-arrow">→</div>
     <div class="wl-step" data-tour="2"><span class="wl-n">2</span><b>Intake</b><span>Check and fill in their details: doctors in network, medications, health, current plan.</span></div>
     <div class="wl-arrow">→</div>
-    <div class="wl-step" data-tour="3"><span class="wl-n">3</span><b>Quote</b><span>Build and customize the packages: ManhattanLife, Cigna, Bright Life and more. Set the follow-up time.</span></div>
+    <div class="wl-step" data-tour="3"><span class="wl-n">3</span><b>Quote</b><span>Build and customize the packages: ManhattanLife, Triad-Cigna, Bright Life and more. Set the follow-up time.</span></div>
     <div class="wl-arrow">→</div>
     <div class="wl-step" data-tour="4"><span class="wl-n">4</span><b>Present</b><span>Walk the client through it on screen. MyPopPro remembers what you presented.</span></div>
     <div class="wl-arrow">→</div>
@@ -2339,9 +2339,9 @@ function pBL(age,hh,plan){
   var x=blExtras(arguments[3]||{},hh); return {price:Math.round((pl.rates[b][BASE_TIER[hh]]+x.add)*100)/100,note:'Bright Life’s own underwriting decides — nothing is guaranteed until they hire the client.'+(x.add?' Includes Humana '+x.names.join(', ')+'.':'')};
 }
 function pTRIAD(age,hh,plan){
-  if(!TRI) return {price:null,note:'Cigna rates loading'};
-  var bk=triadBook(), pl=bk.plans['Triad Cigna '+plan]; if(!pl) return {price:null,note:'Cigna plan '+plan+' not found'};
-  var b=bandOf(TRI.bands,age); if(!b) return {price:null,note:'Cigna (Triad) is ages 18–64'};
+  if(!TRI) return {price:null,note:'Triad-Cigna rates loading'};
+  var bk=triadBook(), pl=bk.plans['Triad Cigna '+plan]; if(!pl) return {price:null,note:'Triad-Cigna plan '+plan+' not found'};
+  var b=bandOf(TRI.bands,age); if(!b) return {price:null,note:'Triad-Cigna is ages 18–64'};
   var adj=({EE:100,ES:200,EC:200,FAM:300})[BASE_TIER[hh]]||100;   /* 2027 guide, pp. 3-4: underwriting adjustments, higher or lower */
   return {price:pl.rates[b][BASE_TIER[hh]],note:'Pre-underwritten estimate — after underwriting the approved rate can move up or down, typically by about $'+adj+'/mo.'};
 }
@@ -2919,7 +2919,7 @@ function benCompare(a,b){ var rows=[], idx={};
 /* ---- Event gut checks: pure (tested by tools/aca-check.mjs events) ----
    What each package pays on a major event / an everyday event, from its options and the state's
    brochure numbers. Indemnity plans pay fixed amounts whatever the bill; a major-medical base
-   (Cigna) caps the client's share at its out-of-pocket max. */
+   (Triad-Cigna) caps the client's share at its out-of-pocket max. */
 function evMoney(s){ var m=String(s||'').replace(/,/g,'').match(/\$\s*(\d+(?:\.\d+)?)/); return m?+m[1]:0; }
 function evMoneyAll(s){ return (String(s||'').replace(/,/g,'').match(/\$\s*\d+(?:\.\d+)?/g)||[]).map(function(x){ return +x.replace(/[^\d.]/g,''); }); }
 function evCount(s){ var m=String(s||'').match(/\/\s*(\d+)\s*(?:days|CY|visits)/i); return m?+m[1]:null; }
@@ -3073,7 +3073,7 @@ function evAnchorOweEv(sc,A){ if(!A) return null; var b=evScnBill(sc), add=(sc&&
    Every piece is graded against the BEST build available in the client's state (x.best): the
    strongest Affordable Choice level, HI Select $10K + $1,500 outpatient, Out-of-Pocket at its top
    options, 2-unit accident, $50K living benefits per adult. A package with every piece at its
-   strongest scores 100 on that piece; a major-medical base (Cigna) scores against the same yardstick,
+   strongest scores 100 on that piece; a major-medical base (Triad-Cigna) scores against the same yardstick,
    through what the client would actually owe. Pieces the state doesn't sell (x.avail) carry no
    weight, so nobody is marked down for them. */
 var POP_SCN={moderate:{bal:20000,days:3,er:1,amb:0},severe:{bal:120000,days:10,er:1,amb:1},visitCharge:150,urgentCharge:250,osurg:7595};
@@ -3105,7 +3105,7 @@ function popStrengthsFrom(x){ x=x||{}; var major=!!x.major, av=x.avail||{};
   var sdr=(x.sdr||major)?100:0;
   /* Hospital cash: a hospital stay costs more than the bill - lost income, the other plans' deductibles,
      travel, childcare. HI Select pays a guaranteed sum on admission for exactly that, and on a major-
-     medical plan it is what covers the deductible. Full marks at $10,000 a stay (or, on Cigna, at the
+     medical plan it is what covers the deductible. Full marks at $10,000 a stay (or, on Triad-Cigna, at the
      deductible it is sized to). */
   var hcash=x.his?Math.round(100*Math.min(1,(+x.his.ben||0)/(major&&x.major&&x.major.ded?Math.min(10000,x.major.ded):10000))):0;
   var accident=(+x.accU>=2)?100:(+x.accU===1?60:(major?80:0));
@@ -3216,7 +3216,7 @@ function anchorBase(force){ var k=force||(S.intake&&S.intake.anchor)||'aca';
   if(k==='cur'){ var c1=cur(); if(c1) return c1; var a1=aca(); return a1?Object.assign(a1,{fell:'cur'}):null; }
   return null; }
 /* The package's side of 'premium vs premium': its premiums plus any doctor copays it charges (a
-   Cigna copay x visits / 12). Medications are left out on both sides - a separate bucket. */
+   Triad-Cigna copay x visits / 12). Medications are left out on both sides - a separate bucket. */
 function pkgPremMo(t){ return pkgPremMo0(t)-glp1SaveFor(t); }   /* net of the GLP-1 saving through Direction Rx (Jesse, 2 Nov) */
 function pkgPremMo0(t){ var pk=S.packages[t]||{}, m=tierTotals(t).mo, x=null;
   if(popIsMajor(t)){ x=popInputsFor(effCfg(t),pk.products); m+=(+((S.intake||{}).visits)||0)*((x.major&&x.major.visit)||0)/12; }
@@ -3334,7 +3334,7 @@ brochLoad();   /* fetch once at start, so the email and the drawer have the link
 var BL_BROCHURE={'PPO 1250':{id:'1Y33ehroKRCJhO_oN3_jswXybOeUVVihf',form:'Health Shield PPO 1250 · V1.110226'}};
 function brochFor(f,c,agentGeneral){ var st=(S.client.state||'').toUpperCase(); if(f==='sdr') f='afc';   /* the rider is described in the Affordable Choice brochure */
   if(f==='amaze') return {name:'Amaze',form:'Welcome to Amaze — everything it includes',url:amazeDoc('welcome')};   /* Amaze's own 7-page welcome sheet (Jesse, 19 Nov), hosted here */
-  if(f==='triad'){ var tp=String((c&&c.triadPlan)||'7350'); return {name:'Cigna — Triad Cigna PPO '+tp,form:'Summary of Benefits — Triad Cigna '+tp,url:triadDrive(TRIAD_SBC[tp]||TRIAD_SBC['7350'])}; }   /* Jesse, 20 Nov: the Cigna slide-out's document is the plan's Summary of Benefits (7350 by default) */
+  if(f==='triad'){ var tp=String((c&&c.triadPlan)||'7350'); return {name:'Triad-Cigna PPO '+tp,form:'Summary of Benefits — Triad-Cigna '+tp,url:triadDrive(TRIAD_SBC[tp]||TRIAD_SBC['7350'])}; }   /* Jesse, 20 Nov: the Cigna slide-out's document is the plan's Summary of Benefits (7350 by default) */
   if(f==='brightlife'){ var bl=BL_BROCHURE[(c&&c.blPlan)||BL_DEFAULT]; return bl&&bl.id?{name:'Bright Life — Health Shield PPO 1250',form:bl.form,url:'https://drive.google.com/file/d/'+bl.id+'/view'}:null; }
   var own=(BROCH&&BROCH[st]&&BROCH[st][f])||null; if(own||!agentGeneral||!BROCH||!mlLikely(f,st)) return own;
   var gf=ML_GEN_FORM[mlLikelyKey(f)]; for(var s2 in BROCH){ var x=BROCH[s2][f]; if(x&&x.form===gf) return {name:x.name,form:x.form+' — general brochure; the '+st+' version isn’t posted yet',url:x.url,general:true}; }
@@ -3492,7 +3492,7 @@ function enrollTextPlain(t){ t=t||chosenTier()||S.activeTab||'best'; var c=effCf
     if(p.k==='afc') lines.push('Affordable Choice (your core health plan)');
     else if(p.k==='base'&&c.base==='aca') return;   /* they apply for the marketplace plan themselves - it's its own line below */
     else if((p.k==='base'&&c.base==='amaze')||p.k==='amz') lines.push('Amaze telehealth (your everyday care)'+(amazeLink()?' — sign up: '+amazeLink():''));
-    else if(p.k==='base') lines.push((c.base==='triad'?'Cigna PPO '+(c.triadPlan||'7350'):c.base==='lifex'?'LifeX PPO':c.base==='brightlife'?blPlanName(c):'Health plan')+' (your core health plan)');
+    else if(p.k==='base') lines.push((c.base==='triad'?'Triad-Cigna PPO '+(c.triadPlan||'7350'):c.base==='lifex'?'LifeX PPO':c.base==='brightlife'?blPlanName(c):'Health plan')+' (your core health plan)');
     else lines.push(sl?sl.name:String(p.name||'').split(' — ')[0]); });
   LB.forEach(function(x){ lines.push((x.face?'$'+x.face.toLocaleString('en-US')+' ':'')+'Living Benefits'+(both?' for '+x.who:'')+' ('+x.carrier+')'); });
   var P=[];
@@ -3501,6 +3501,7 @@ function enrollTextPlain(t){ t=t||chosenTier()||S.activeTab||'best'; var c=effCf
   if(lines.length) P.push((c.base==='aca'?'And here’s what I set up for you:\n':'Quick recap of what we applied for:\n')+lines.map(function(x){ return '✅ '+x; }).join('\n')+(tierAfc(t)?'\n💊 Plus Rx Valet prescription discounts, '+RXVALET_HOW+': '+RXVALET_URL:''));   /* Rx Valet comes with Affordable Choice (PGBR 1126, Jesse 30 Nov), not with Cigna, Bright Life or the add-ons alone */
   P.push(N?'I’m emailing you the full details of your plan so you have everything in one place.':'I just emailed you the full details plus a brochure for every part of your plan. Look for “'+(acaFlowOn(t)?acaEnrollEmail(t).subject:'Your new coverage!')+'” in your inbox.');
   P.push(N&&c.base==='triad'?'The plan reviews your application next, and I’ll send you the final offer the moment it’s in — it has to be signed by the 25th, so keep an eye out.':'Approval typically takes 3–5 business days, but it can take up to 14 days depending on where you are. I’ll send your ID card the moment it comes through.');
+  if((c.base==='triad'||c.base==='brightlife')&&planBenLink(t)) P.push('Your plan, explained on one page — bookmark it: '+planBenLink(t));   /* Jesse, 6 Dec: the agent's own Triad-Cigna / Bright Life page goes in the text too */
   if(String(S.agentCard||'').trim()) P.push('Here’s my digital business card so you have me saved: '+String(S.agentCard).trim());
   P.push('Any questions, just text me. I’m your agent for life!');
   return P.join('\n\n'); }
@@ -3684,9 +3685,9 @@ var LEGACY_PLACEHOLDERS=(function(){ var n={}; ['good','better','best'].forEach(
 function manualExtras(prev){ return (prev||[]).filter(function(p){ return !p.k && (p.other || (!isRateDriven(p.name) && !LEGACY_PLACEHOLDERS[p.name])); }); }
 function effCfg(t){ S.cfg=S.cfg||{}; if(!S.cfg[t]) S.cfg[t]=cfgClone(TIERCFG[t]); mecAutoCA(S.cfg[t]); amzAutoCigna(S.cfg[t]); return S.cfg[t]; }
 /* Cigna has no telehealth in its plan documents (none of the 14 SBCs or the 2027 rate guides mentions it), so Amaze comes
-   pre-added to every Cigna column (Jesse, 19 Nov) - its own line, $99, the (i) with its benefits. Removing it still works
-   (dropped list). Only Cigna: a ManhattanLife client already has Rx Valet through EasyCare2go, and Bright Life has its own
-   telemedicine. Switching the column off Cigna takes back only the Amaze that was added automatically. */
+   pre-added to every Triad-Cigna column (Jesse, 19 Nov) - its own line, $99, the (i) with its benefits. Removing it still works
+   (dropped list). Only Triad-Cigna: a ManhattanLife client already has Rx Valet through EasyCare2go, and Bright Life has its own
+   telemedicine. Switching the column off Triad-Cigna takes back only the Amaze that was added automatically. */
 function amzAutoCigna(c){ if(!c) return; var cg=c.base==='triad';
   if(cg&&c.amz==null){ c.amz=1; c.amzAuto=1; }
   else if(c.amzAuto&&!cg){ delete c.amz; delete c.amzAuto; } }
@@ -3710,7 +3711,7 @@ function buildTierProducts(c,byKey,extras){
   else if(c.base==='brightlife') add('base','Health Plan — '+blPlanName(c), pBL(age,hh,c.blPlan||BL_DEFAULT,c));
   else if(c.base==='aca') add('base','ACA marketplace plan — theirs, after subsidy (not sold by us)', {price:acaNetPrem()>0?Math.round(acaNetPrem()*100)/100:null,note:acaNetPrem()>0?'':'Add the marketplace premium on the ACA panel'});
   else if(c.base==='amaze') add('base','Amaze telehealth — care access, not insurance', {price:AMAZE_MO,note:''});   /* Virtual Basic (Jesse, 2 Nov): Amaze's $99 counts in the package price */
-  else if(c.base==='triad') add('base','Health Plan — Cigna (Triad) $'+Number(c.triadPlan||'7350').toLocaleString('en-US')+' deductible', pTRIAD(age,hh,c.triadPlan||'7350'));
+  else if(c.base==='triad') add('base','Health Plan — Triad-Cigna $'+Number(c.triadPlan||'7350').toLocaleString('en-US')+' deductible', pTRIAD(age,hh,c.triadPlan||'7350'));
   else {
   add('afc','Core Health Plan — AFC '+LVLNAME[c.afc], pAFC(R,st,age,hh,c.afc));
   if(c.sdr){ var sd=pSDR(R,st,age,hh,c.sdr,false);
@@ -3893,7 +3894,7 @@ function popInputsFor(c,prods){ c=c||{}; prods=prods||[];
   return x; }
 function popStrengths(tier){ return popStrengthsFrom(popInputsFor(effCfg(tier),(S.packages[tier]||{}).products)); }
 /* A package's own true cost. Manhattan pays fixed benefits (no deductible), so it is the premium.
-   A Cigna package has a deductible and copays like the ACA does, counted the same way (same
+   A Triad-Cigna package has a deductible and copays like the ACA does, counted the same way (same
    "meets the deductible" switch, capped at its out-of-pocket max). LifeX's deductible isn't on file. */
 /* Prescriptions are never part of the premium (Jesse, 19 Oct). They sit under the total: what the meds cost a year, what
    Affordable Choice's Rx benefit pays back, and what's left. Jesse, 19 Oct: compare the year's prescriptions with the
@@ -3924,7 +3925,7 @@ function tierTrue0(t){ var pm=tierTotals(t).mo, med=+((S.packages[t]||{}).med)||
   if(effCfg(t).base==='aca'){ var ap=acaTrueParts(), cs=Math.max(0,ap.mo-ap.net); r.extra=med+cs; r.mo=pm+r.extra; r.note='True cost includes their ACA plan’s deductible and copays.'; return r; }
   if(!popIsMajor(t)) return r; return trueOf(effCfg(t),(S.packages[t]||{}).products,pm,med); }
 /* True cost of a major-medical package from its settings and products - shared by the Quote and the decision tree so the
-   two always agree. Bright Life now counts its own deductible (it used to fall through to Cigna's book and count $0). */
+   two always agree. Bright Life now counts its own deductible (it used to fall through to Triad-Cigna's book and count $0). */
 function trueOf(c,products,pm,med){ var r={mo:pm+med,note:'',extra:med}, fam=acaPeople().length>1;
   if(c.base==='lifex'){ var ld=(LIFEX_PPO.ded[c.lifexPlan||'$500 PPO']||500)*(fam?2:1),
       lx=popInputsFor(c,products), lv=(+((S.intake||{}).visits)||0)*LIFEX_PPO.visit,
@@ -5991,7 +5992,7 @@ function enEditGo(){ if(!actualOn()) return; chosenSet(S.actual.from); S.actual.
 function enEditCancel(){ var z=EN_EDIT; EN_EDIT=null; if(z) enSnapRestore(z); autosave(); goStep('enroll'); }
 /* every plan the edit panel can switch to: the base plan, then the level (Jesse, 9 Nov) */
 function enBaseOpts(){ var G=[['ManhattanLife',[['mh','good','Essential'],['mh','better','Complete'],['mh','best','Comprehensive']]],
-    [blOn()?'Bright Life':'LifeX',[['lx-mh-cg','good',blOn()?'Bright Life':'LifeX']]],['Cigna',[['lx-mh-cg','best','Cigna PPO']]]];
+    [blOn()?'Bright Life':'LifeX',[['lx-mh-cg','good',blOn()?'Bright Life':'LifeX']]],['Triad-Cigna',[['lx-mh-cg','best','Triad-Cigna PPO']]]];
   if(DT_ON){ var AN=LINEUP_NAMES.aca, VN=LINEUP_NAMES.vb; G.push(['Amaze (Virtual Basic)',[['vb','better',VN.better[0]],['vb','best',VN.best[0]]]]);
     G.push(['ACA + protection',[['aca','good',AN.good[0]],['aca','better',AN.better[0]],['aca','best',AN.best[0]]]]); }
   var ln=(S.actual&&S.actual.lineup)||S.lineup||'mh';
@@ -6027,7 +6028,7 @@ function recGap(){ return gapOf(S.rec,S.elected); }
 function prodName(p){ var C=S.client||{}, f=function(n){ n=String(n||'').trim().split(/\s+/)[0]; return n?' ('+n+')':''; };
   if(p&&p.k==='lbp') return 'Living benefits — primary'+f(C.pname); if(p&&p.k==='lbs') return 'Living benefits — spouse'+f(C.sname); if(p&&p.k==='lbx') return 'Living benefits — additional';
   var sl=p&&p.k&&p.k!=='base'&&typeof PB_SLOTS!=='undefined'?PB_SLOTS.filter(function(x){ return x.k===p.k; })[0]:null; return sl?sl.name:((p&&p.name)||''); }   /* the card's own names */
-var BASE_NAME={afc:'ManhattanLife',triad:'Cigna',brightlife:'Bright Life',lifex:'LifeX',aca:'ACA',amaze:'Amaze'};
+var BASE_NAME={afc:'ManhattanLife',triad:'Triad-Cigna',brightlife:'Bright Life',lifex:'LifeX',aca:'ACA',amaze:'Amaze'};
 function gapOf(R,E,miss){ var out=[]; if(!R||!E) return out; miss=miss||'Declined';
   /* Jesse, 9 Nov: a different base plan from the one presented is always on the page, whatever the price */
   var xb=R.cfg&&E.cfg&&planBase(R.cfg)!==planBase(E.cfg);
@@ -6124,14 +6125,14 @@ function actualSeed(t){ if(!t||!S.packages[t]) return; S.cfg=S.cfg||{}; S.cfg.ac
   S.packages.actual=JSON.parse(JSON.stringify(S.packages[t])); S.actual={tier:t,from:t,lineup:S.lineup||'mh',at:new Date().toISOString().slice(0,10)};
   Object.keys(PB_OPEN).forEach(function(k){ if(k.indexOf('actual|')===0) delete PB_OPEN[k]; }); priceTier('actual'); }
 function actualSnap(){ var s=pkSnap('actual')||{products:[]}, b=effCfg('actual').base; s.tier=S.actual.tier; if(S.actual.lineup) s.lineup=S.actual.lineup;
-  s.name=b==='lifex'?'LifeX':b==='triad'?'Cigna':b==='brightlife'?'Bright Life':(tierDisp(s.tier)||''); return s; }
+  s.name=b==='lifex'?'LifeX':b==='triad'?'Triad-Cigna':b==='brightlife'?'Bright Life':(tierDisp(s.tier)||''); return s; }
 /* the plan's full name on screen: Manhattan plans say so ("Manhattan Complete"), the others already name their carrier */
 /* Jesse, 9 Nov: a Cigna, Bright Life, Amaze or ACA plan names what rides with it - "Cigna PPO 7350 + Manhattan Hospital Indemnity" */
 var ADDON_SHORT={his:'Hospital Indemnity',gap:'Out-of-Pocket',acc:'Accident',chas:'Cancer / Heart / Stroke',dvh:'Dental',hhc:'Home Health Care'};
 function planLabel(X){ var n=String((X&&X.name)||''), b=X&&X.cfg?planBase(X.cfg):'afc';
   if(b==='afc') return (!/^Manhattan/.test(n)&&!(X&&X.lineup&&LINEUP_NAMES[X.lineup]))?'Manhattan '+n:n;
   var P=(X&&X.products)||[], ml=P.filter(function(p){ return ADDON_SHORT[p.k]; }).map(function(p){ return ADDON_SHORT[p.k]; }), lb=P.some(function(p){ return isLBk(p.k); });
-  var head=b==='triad'?'Cigna PPO '+String(X.cfg.triadPlan||'7350'):b==='brightlife'?'Bright Life '+String(X.cfg.blPlan||BL_DEFAULT):(BASE_NAME[b]||n);
+  var head=b==='triad'?'Triad-Cigna PPO '+String(X.cfg.triadPlan||'7350'):b==='brightlife'?'Bright Life '+String(X.cfg.blPlan||BL_DEFAULT):(BASE_NAME[b]||n);
   if(X.lineup&&LINEUP_NAMES[X.lineup]&&b!=='amaze'&&b!=='aca') head=n||head;
   return head+(ml.length?' + Manhattan '+ml.join(', '):'')+(lb?' + Living Benefits':''); }
 /* Recommended vs what they have, side by side (Jesse, 17 Oct): every product's level, then what the plan pays on a few
@@ -6438,7 +6439,7 @@ function carePlan(t){ var c=t&&S.cfg&&S.cfg[t==='actual'?(S.actual||{}).from:t],
   /* Affordable Choice dropped from a ManhattanLife plan (27 Nov): not the Affordable Choice card - no First Health front-desk line,
      no CareGuide, no EasyCare2go telehealth (PGBR 1126); the add-on services (Rx Valet, Careington) come through o.m / o.md */
   if((!b||b==='afc')&&t){ var pk=S.packages&&S.packages[t]; if(pk&&(pk.products||[]).some(function(p){ return (+p.monthly||0)>0; })&&!afcInPk({products:(pk.products||[]).filter(function(p){ return (+p.monthly||0)>0; })})) return 'ManhattanLife'; }
-  return !b||b==='afc'?'ml':({triad:'Cigna (USA Health Triad)',brightlife:'Bright Life',lifex:'LifeX',aca:'ACA marketplace plan',amaze:'Amaze'})[b]||'ml'; }
+  return !b||b==='afc'?'ml':({triad:'Triad-Cigna (USA Health)',brightlife:'Bright Life',lifex:'LifeX',aca:'ACA marketplace plan',amaze:'Amaze'})[b]||'ml'; }
 function careCardData(){ var I=S.intake||{}, C=S.client||{}, R=reviewState(), slot={me:'md',sp:'sd',kid:'kd'};
   if(!R.cardId){ R.cardId=Math.random().toString(36).slice(2,10); autosave(); }   /* this client's card: its own saved copy on any device */
   var o={i:R.cardId}, et0=enrolledTier();
@@ -6540,7 +6541,8 @@ function reviewEmail(){ var t=reviewT()||chosenTier(), R=reviewState(), C=S.clie
 function approvedMsgs(){ var R=reviewState(), C=S.client||{}, first=((C.pname||'').trim().split(/\s+/)[0])||'there', me=((C.agent||'').trim().split(/\s+/)[0])||'';
   var eff=R.eff?reviewDate(R.eff):'', prem=reviewPrem(), book=reviewUrl(S.agentBooking), chg=R.appr==='chg';
   var sms='Hi '+first+(me?', it’s '+me:'')+'! Great news — ManhattanLife approved your plan'+(chg?' (with one change I’ll walk you through)':'')+'.'+(eff?' Your coverage starts '+eff+'.':'')
-    +' Let’s set up a quick 15-minute call before then so you know exactly how to use it'+(book?': '+book:' — what day works for you?')+' I’m also sending you an email with the details.';
+    +' Let’s set up a quick 15-minute call before then so you know exactly how to use it'+(book?': '+book:' — what day works for you?')+' I’m also sending you an email with the details.'
+    +(reviewLink()?'\n\nHow to use your plan, all on one page — bookmark it: '+reviewLink():'');   /* Jesse, 6 Dec: texts carry the benefits page too */
   var L=['Hi '+first+',','','Great news — ManhattanLife has approved your plan'+(chg?', with one change from what we applied for. I’ll walk you through it on our call so you know exactly what it means':'')+'.',''];
   if(eff) L.push('Your coverage starts: '+eff); if(prem>0) L.push('Your monthly premium: '+fmt2(prem)+(R.draft?', drafted on '+reviewDate(R.draft):''));
   var res=reviewLink(); if(res) L.push('','How to use your new health plan: '+res,'That’s your home base for everything — what to do now, how to find a doctor, who to call. Bookmark it; we’ll open it together on our call.');   /* the link the Benefits Review's screen 3 asks them to click (Jesse, 23 Oct) */
@@ -6647,7 +6649,7 @@ function reviewConfFold(pg){ approvedFold(pg); var cf=document.querySelector('#r
   bar.innerHTML='<span class="car">'+(min?'▸':'▾')+'</span> <b>Setup</b> '+esc([A?A.name+' · '+fmt2(reviewPrem())+'/mo':'',R.eff?'effective '+reviewDate(R.eff):'',R.draft?'drafts '+reviewDate(R.draft):'draft date not entered'].filter(Boolean).join(' · '))+' <small>'+(min?'click to open':'click to fold away')+'</small>';
   bar.onclick=bar.onkeydown=function(e){ if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ') return; RV_CONF_OPEN=!RV_CONF_OPEN; reviewConfFold(+reviewState().pg||0); }; }
 /* ===== TRIAD FLOW (sandbox only, Jesse 22 Oct) =====================================================================
-   When the plan they chose is the Cigna PPO through Triad (USA Health Plans, enrolled on 1Enrollment), Present, Enroll
+   When the plan they chose is the Triad-Cigna PPO through Triad (USA Health Plans, enrolled on 1Enrollment), Present, Enroll
    and Benefits Review run a Triad flow instead of the "present it in your own words" note. ManhattanLife add-ons in the
    same package are framed as the deductible busters. Everything here comes from the 2027 rate & benefit guide + 2026 SBCs (benefits/triad.json), the
    USA Health product page and rate sheet (data/triad/TRIAD-Cigna-PPO.md) and the EBA Cigna underwriting guide.
@@ -6704,10 +6706,10 @@ function triadBusters(t){ var c=effCfg(t), ded=triadDedNum(t), out=[];
     else if(p.k==='gap'&&c.gap) b='Pays <b>'+fmt(+c.gap.adm||0)+'</b> on admission and <b>$'+(c.gap.daily||0)+' a day</b> in hospital'+(+c.gap.outp?', and '+fmt(+c.gap.outp)+' for outpatient surgery':'')+' — cash toward the deductible and the 20% after it.';
     else if(p.k==='acc') b='Pays cash for an accident — the ER, a fracture, follow-up care — the visits that would otherwise come out of the deductible.';
     else if(p.k==='chas') b='A lump sum on a cancer, heart attack or stroke diagnosis — for the out-of-pocket maximum and the bills the plan never sees (income, travel).';
-    else if(p.k==='dvh') b='Dental and vision — the Cigna plan doesn’t cover adult dental.';
+    else if(p.k==='dvh') b='Dental and vision — the Triad-Cigna plan doesn’t cover adult dental.';
     else if(isLBk(p.k)) b='Living benefits — life insurance they can draw on during a serious illness.';
     else if(p.k==='hhc') b='Home health care cash after a hospital stay.';
-    else if(p.k==='amz') b='<b>Amaze</b> — everyday care. A doctor any time by phone, video or message, no fee per visit, for '+(householdKey()==='i'?'them':'the whole household')+'. The Cigna plan has no telehealth, so this is how they reach a doctor at 2 a.m. without an urgent-care copay or the deductible. A membership, not insurance; Rx Valet prescription discounts come with it.';
+    else if(p.k==='amz') b='<b>Amaze</b> — everyday care. A doctor any time by phone, video or message, no fee per visit, for '+(householdKey()==='i'?'them':'the whole household')+'. The Triad-Cigna plan has no telehealth, so this is how they reach a doctor at 2 a.m. without an urgent-care copay or the deductible. A membership, not insurance; Rx Valet prescription discounts come with it.';
     else return;
     out.push({k:p.k,name:p.name,m:m,b:b}); });
   return out; }
@@ -6760,7 +6762,7 @@ function triadRateNote(){ var t=chosenTier(), q=triadPremium(t), r=triadRange(),
 
 /* ---------- PRESENT ---------- */
 /* ---------- THE WARM-UP, every plan that isn't ManhattanLife (Jesse, 24 Nov) ----------
-   "with those other plans it's just like, here's the plan." Cigna, Bright Life, Virtual Basic and ACA + protection now
+   "with those other plans it's just like, here's the plan." Triad-Cigna, Bright Life, Virtual Basic and ACA + protection now
    open the way Health ZONE's ManhattanLife script does - open, where we are, their reason, what we compared it with -
    then the plan, in the ManhattanLife order, and the price against THEIR anchor. Living benefits appear only if sold. */
 function prAnchorCur(){ return presentAnchor()==='cur'&&presentHasCur(); }
@@ -6882,10 +6884,10 @@ function triadPresentHTML(t){ var first=triadFirst(), plan=triadPlanOf(t), ded=t
        +triadSay('“Amaze also has about <b>1,100 medications at no cost</b> through its pharmacy platform, Rx Valet. Before we count on one of yours, I’ll check it with Amaze.”')
        +triadDo('<b>Never promise a specific drug is free.</b> There’s no published list and nothing says every generic is free — check each one with Amaze support, <b>(720) 575-6614</b>, before you say it. Source: Bundle Village agent support, 24 Nov (“about 1,100 free medications on its RxValet platform”) — not an Amaze document.'+(meds.length?' Their medications to check: '+meds.map(esc).join(', ')+'.':''))
        +triadDo('<b>Show them:</b> <a href="'+amazeDoc('overview')+'" target="_blank" rel="noopener">What Amaze includes — one page ↗</a>. Share your screen, or text them the link.')
-       +triadDo('<b>Prescriptions:</b> Amaze’s doctors can prescribe and refill at no visit cost. A drug that isn’t on Rx Valet’s free list is still bought through the Cigna plan’s TrueScripts copays.')
+       +triadDo('<b>Prescriptions:</b> Amaze’s doctors can prescribe and refill at no visit cost. A drug that isn’t on Rx Valet’s free list is still bought through the Triad-Cigna plan’s TrueScripts copays.')
        +triadDo('<b>Don’t sell it as a copay saver.</b> '+fmt2(AMAZE_MO)+' a month is '+fmt2(AMAZE_MO*12)+' a year; it buys a doctor any time, not cheaper routine visits.'+(triadIsHsa(t)?' On this HSA plan every visit is deductible + 20%, so here it does replace real money.':'')+' Never call it insurance, and don’t repeat Amaze’s own usage or ER percentages.'); })()}:null),
    prBusterPage(t,bus,'paying the <b>'+esc(ded)+'</b> deductible first, then '+restTxt,
-      triadDo('These are ManhattanLife plans — they pay the client directly, on top of the Cigna plan, and they’re a separate application with their own underwriting.'),
+      triadDo('These are ManhattanLife plans — they pay the client directly, on top of the Triad-Cigna plan, and they’re a separate application with their own underwriting.'),
       triadDo('<b>No deductible buster in this package.</b> HI Select sized to the '+esc(ded)+' deductible is the usual pairing — add it on the Quote.')),
    prPriceOverview(t,dedNum,bus,triadSay('“The plan itself is <b>'+fmt2(prem)+' a month</b>'+(tot>prem?' — <b>'+fmt2(tot)+'</b> with everything in your package':'')+'. That’s the pre-underwriting rate: after they look at your health it can come back '+(triadWideRange(t)?'<b>at least '+fmt(r)+' a month either way — on this plan it can be more</b>':'up to <b>'+fmt(r)+' a month either way</b>')+'. I’ll tell you the real number before you sign anything. Once you’re approved, that rate is locked for 12 months from your start date.”')
       +triadDo('<b>Quote the range, never the point.</b> '+(triadWideRange(t)?'<b>On this '+esc(triadPlanOf(t))+' plan, say “at least”</b> — the rate sheet says the ranges hold best for the $3,500–$7,350 deductibles, so the low-deductible plans can move further.':'The ranges hold best on the $3,500–$7,350 deductibles, like this one.')+' There’s a one-time <b>$35</b> underwriting fee at checkout.')),
@@ -6905,11 +6907,11 @@ function triadPresentHTML(t){ var first=triadFirst(), plan=triadPlanOf(t), ded=t
       +triadSay('“Two things to watch for and then we’re done. The first is an email asking you to accept — that one is yours to click, and it needs to be back by the 25th. If it sits in your inbox past then, your <b>'+d.start+'</b> start moves, even though I filed everything on time. The second is the money: your first payment comes out <b>BEFORE</b> your coverage starts, not on day one. Expect it around <b>'+d.draftMD+'</b>. People get caught by that, so I would rather you hear it from me now than see it on your statement.'
         +(d.draftXmas?' And this year the timing is awkward: the 27th is a Sunday and the 25th is Christmas, so it could land anywhere from about the 24th to the 28th. Money moving in Christmas week is exactly the thing I do not want catching you out.':d.draftWknd?' It can land a day or two either side depending on your bank.':'')+'”')
       +cutoffNoteHTML(t)
-      +triadDo('Before you apply: <b>they must be self-employed with their own EIN</b> — no EIN, no Cigna plan. If they don’t have one, it’s free and instant on the <a href="'+TRIAD_EIN_URL+'" target="_blank" rel="noopener">IRS site ↗</a>.')
+      +triadDo('Before you apply: <b>they must be self-employed with their own EIN</b> — no EIN, no Triad-Cigna plan. If they don’t have one, it’s free and instant on the <a href="'+TRIAD_EIN_URL+'" target="_blank" rel="noopener">IRS site ↗</a>.')
       +'<button type="button" class="btn-gold" onclick="enrollAsPresented()">Go to Enroll →</button>'; })()}].filter(Boolean);
   pages=prFlow(t,pages,{anchor:true,looked:'I looked at the marketplace, at what you have today, and at the private plans I work with in '+esc(S.client.state||'your state'),
     stage:'“To review, I specialize in helping small business owners, 1099 employees — (their situation) — find affordable private health coverage. Marketplace plans are good for families who qualify for big subsidies, but they have to include ten government-mandated benefits, even ones you may never use. A private plan lets you pay for what you need and skip what you don’t. Make sense?”',
-    reveal:'Here’s what I found for you instead — real major medical, on the Cigna network.',base:'The <b>Cigna plan</b> is your real major medical — it picks up the big things, and it caps what you can spend in a year at <b>'+esc(oop)+'</b>.',
+    reveal:'Here’s what I found for you instead — real major medical, on the Cigna network.',base:'The <b>Triad-Cigna plan</b> is your real major medical — it picks up the big things, and it caps what you can spend in a year at <b>'+esc(oop)+'</b>.',
     order:['Why this plan','Your doctors','How it works','Prescriptions','Everyday care — Amaze','Your deductible buster','_together','Price overview','_lb','Quick answers','Next steps'],price:''});
   return '<div class="pr-top"><div><h3>Presenting the <em class="pr-plan">Triad-Cigna '+esc(plan)+'</em> to '+esc(first)+'</h3><small>Agent-only. Figures come from the 2027 rate and benefit guide for the '+esc(plan)+' plan.</small></div>'
     +presentBubbles(t)+'<button type="button" data-pr="quote" style="font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 13px;cursor:pointer">← Back to the Quote</button></div>'
@@ -7099,38 +7101,38 @@ function triadScreen(){ var I=S.intake||{}, C=S.client||{}, out=[], yr=new Date(
      Unanswered = amber with the question; the answer sets the colour. */
   (I.medList||[]).forEach(function(m,i){ var r=triadMedHit(m.name); if(!r) return; var o=typeof TRIAD_MED_OFTEN!=='undefined'&&TRIAD_MED_OFTEN[r[0]], src='med:'+String(m.name).toLowerCase(), w=whoOf(m)+': '+m.name;
     var ask={k:'med',i:i,v:m.cg||'',q:'Is it for '+r[2]+'?',o:[['y','Yes — '+r[2],1],['n','No — something else']]};
-    if(m.cg==='y') out.push({src:src,l:'bad',t:w+' for '+r[2]+' — on Cigna’s auto-decline drug list ('+r[0]+'). Don’t apply.',ask:ask});
-    else if(m.cg==='n') out.push({src:src,l:o?'ok':'warn',t:w+' — not for '+r[2]+(o?'. Fine for Cigna.':'. On the drug list, so the guide says it may or may not be insurable.'),s:o?'':'Attach what it’s prescribed for to the application.',ask:ask});
-    else out.push({src:src,l:'warn',t:w+' is on Cigna’s auto-decline drug list ('+r[0]+') when it’s for '+r[2]+(o?' — usually it’s prescribed for '+o:'')+'.',ask:ask}); });
+    if(m.cg==='y') out.push({src:src,l:'bad',t:w+' for '+r[2]+' — on Triad-Cigna’s auto-decline drug list ('+r[0]+'). Don’t apply.',ask:ask});
+    else if(m.cg==='n') out.push({src:src,l:o?'ok':'warn',t:w+' — not for '+r[2]+(o?'. Fine for Triad-Cigna.':'. On the drug list, so the guide says it may or may not be insurable.'),s:o?'':'Attach what it’s prescribed for to the application.',ask:ask});
+    else out.push({src:src,l:'warn',t:w+' is on Triad-Cigna’s auto-decline drug list ('+r[0]+') when it’s for '+r[2]+(o?' — usually it’s prescribed for '+o:'')+'.',ask:ask}); });
   (I.conds||[]).forEach(function(c,i){ var n=String(c.name||''), y=+c.yr||0, e=TRIAD_EVER.filter(function(r){ return r[1].test(n); })[0], src='cond:'+n.toLowerCase(), w=whoOf(c)+': '+n+(y?' ('+y+')':'');
-    if(e){ out.push({src:src,l:'bad',t:w+' — '+e[0]+' at any time is not insurable on Cigna.'}); return; }
+    if(e){ out.push({src:src,l:'bad',t:w+' — '+e[0]+' at any time is not insurable on Triad-Cigna.'}); return; }
     var k=TRIAD_2YR.filter(function(r){ return r[1].test(n); })[0]; if(!k) return;
     /* ManhattanLife's "More than 5 years ago" (5-year look-back) already answers Cigna's 2-year question */
     var mk=typeof afcCondMatch==='function'?(AFC_CK[n]||afcCondMatch(n)):null, inf=!c.cg&&c.afc==='n'&&mk&&mk[0]==='5y'&&!(typeof afcCondMeds==='function'&&afcCondMeds(c).length), cv=c.cg||(inf?'n':'');
     var ask={k:'cond',i:i,v:cv,q:'Treated, or advised to be, in the last two years?',o:[['n','No treatment in 2 years'],['y','Yes — treated or changed',1]].concat(k[2]?[]:[['x','Ongoing, unchanged for 2+ years']])};
-    if(cv==='n') out.push({src:src,l:'ok',t:w+(inf?' — not treated in 5 years (from the ManhattanLife answer). Fine for Cigna.':' — no treatment in the last two years. Fine for Cigna.'),ask:ask});
-    else if(c.cg==='y') out.push({src:src,l:'bad',t:w+' — '+k[0]+', treated in the last two years: typically not insurable on Cigna.',s:k[2]?'No exception for this one.':'',ask:ask});
+    if(cv==='n') out.push({src:src,l:'ok',t:w+(inf?' — not treated in 5 years (from the ManhattanLife answer). Fine for Triad-Cigna.':' — no treatment in the last two years. Fine for Triad-Cigna.'),ask:ask});
+    else if(c.cg==='y') out.push({src:src,l:'bad',t:w+' — '+k[0]+', treated in the last two years: typically not insurable on Triad-Cigna.',s:k[2]?'No exception for this one.':'',ask:ask});
     else if(c.cg==='x') out.push({src:src,l:'warn',t:w+' — '+k[0]+', long-standing with no change for 2+ years: the guide’s exception.',s:'Answer “Yes” on the application and attach how long, how it’s controlled, and every prescription with its dose.',ask:ask});
     else out.push({src:src,l:(y&&yr-y>=3)?'warn':'bad',t:w+' — '+k[0]+'. A decline if treated, or advised to be, in the last two years.',ask:ask}); });
   if(I.diabetic){ var dask={k:'diab',i:0,v:I.cgDiab||'',q:'Any of these within the past year?',o:[['n','None in the past year'],['y','Yes — within the past year',1]]};   /* EBA p.1: "If these factors existed more than one year ago but not within the past year the risk can be insurable." */
-    if(I.cgDiab==='n') out.push({src:'diab',l:'ok',t:'Diabetic, with none of Cigna’s diabetic declines in the past year (older ones don’t count). Insulin alone isn’t one.',ask:dask});
-    else if(I.cgDiab==='y') out.push({src:'diab',l:'bad',t:'Diabetic, with one of Cigna’s diabetic declines within the past year.',s:'If it clears and a year passes with none of them, the guide says the risk can be insurable again.',ask:dask});
-    else if((function(){ var v=hnumVals(); return (v.a1c!=null&&v.a1c>7)||(v.sys!=null&&(v.sys>150||v.dia>90)); })()) out.push({src:'diab',l:'warn',t:'Diabetic, not “controlled” by Cigna’s definition ('+(function(){ var v=hnumVals(), a=[]; if(v.a1c!=null) a.push('A1c '+v.a1c+' vs 7.0'); if(v.sys!=null) a.push('BP '+v.sys+'/'+v.dia+' vs 150/90'); return a.join(', '); })()+'). Expect underwriting to ask for records.',s:'Still check the six declines: '+TRIAD_DIABETIC.join(' · ')+' — within the past year.',ask:dask});
-    else out.push({src:'diab',l:'warn',t:'Diabetic: insulin alone isn’t a decline on Cigna. Any one of these is — '+TRIAD_DIABETIC.join(' · ')+'.',s:'Only the past year counts — any of these more than a year ago and not since can be insurable. Cigna’s “controlled”: A1C 7 or under and blood pressure 150/90 or below (ManhattanLife’s numbers differ).',ask:dask}); }
+    if(I.cgDiab==='n') out.push({src:'diab',l:'ok',t:'Diabetic, with none of Triad-Cigna’s diabetic declines in the past year (older ones don’t count). Insulin alone isn’t one.',ask:dask});
+    else if(I.cgDiab==='y') out.push({src:'diab',l:'bad',t:'Diabetic, with one of Triad-Cigna’s diabetic declines within the past year.',s:'If it clears and a year passes with none of them, the guide says the risk can be insurable again.',ask:dask});
+    else if((function(){ var v=hnumVals(); return (v.a1c!=null&&v.a1c>7)||(v.sys!=null&&(v.sys>150||v.dia>90)); })()) out.push({src:'diab',l:'warn',t:'Diabetic, not “controlled” by Triad-Cigna’s definition ('+(function(){ var v=hnumVals(), a=[]; if(v.a1c!=null) a.push('A1c '+v.a1c+' vs 7.0'); if(v.sys!=null) a.push('BP '+v.sys+'/'+v.dia+' vs 150/90'); return a.join(', '); })()+'). Expect underwriting to ask for records.',s:'Still check the six declines: '+TRIAD_DIABETIC.join(' · ')+' — within the past year.',ask:dask});
+    else out.push({src:'diab',l:'warn',t:'Diabetic: insulin alone isn’t a decline on Triad-Cigna. Any one of these is — '+TRIAD_DIABETIC.join(' · ')+'.',s:'Only the past year counts — any of these more than a year ago and not since can be insurable. Triad-Cigna’s “controlled”: A1C 7 or under and blood pressure 150/90 or below (ManhattanLife’s numbers differ).',ask:dask}); }
   return out; }
 function triadScreenHTML(){ var L=triadScreen(), bad=L.filter(function(x){ return x.l==='bad'; }).length, warn=L.filter(function(x){ return x.l==='warn'; }).length;
-  var head=bad?'<div class="trd-stop">✕ '+bad+' thing'+(bad>1?'s':'')+' on Cigna’s decline lists — sort '+(bad>1?'them':'it')+' out before the $35 application.</div>'
-    :(warn?'':'<div class="trd-note">✓ Nothing from the Intake is on Cigna’s decline lists'+(L.length?'':' (no height/weight, medications or conditions entered yet)')+'.</div>');
+  var head=bad?'<div class="trd-stop">✕ '+bad+' thing'+(bad>1?'s':'')+' on Triad-Cigna’s decline lists — sort '+(bad>1?'them':'it')+' out before the $35 application.</div>'
+    :(warn?'':'<div class="trd-note">✓ Nothing from the Intake is on Triad-Cigna’s decline lists'+(L.length?'':' (no height/weight, medications or conditions entered yet)')+'.</div>');
   return head+(L.length?'<ul class="trd-uw">'+L.map(function(x){ return '<li class="'+x.l+'">'+(x.l==='bad'?'✕ ':x.l==='warn'?'⚠ ':'✓ ')+esc(x.t)+(x.s?'<small>'+esc(x.s)+'</small>':'')+cgAskBtns(x)+'</li>'; }).join('')+'</ul>':'')
     +'<div class="trd-note"><b>Also ask</b> — any of these is a decline:</div><ul class="trd-ask">'+TRIAD_SITUATIONS.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'; }
 
 /* ===== CARRIER STRIP (sandbox only, Jesse 27 Oct) ====================================================================
    Decision tree v1: "would they take it?" per carrier, at the top of the Intake and the Quote. Green = nothing on file
    stops it, amber = a question to ask first, red = a decline on file. Reads only what the Intake holds, against
-   afc-rules.js (ManhattanLife Affordable Choice) and triad-rules.js (Cigna / EBA guide). ManhattanLife first: a Cigna
-   item ManhattanLife already flags at least as hard is listed once, under ManhattanLife; Cigna lists in full only what
-   is Cigna-only or what Cigna would take when ManhattanLife won't. Build Quote follows it: ManhattanLife red and Cigna
-   not red starts every package on the Cigna PPO. Shown only on port 8767 or with ?cs=1 until Jesse ships it. */
+   afc-rules.js (ManhattanLife Affordable Choice) and triad-rules.js (Triad-Cigna / EBA guide). ManhattanLife first: a Cigna
+   item ManhattanLife already flags at least as hard is listed once, under ManhattanLife; Triad-Cigna lists in full only what
+   is Triad-Cigna-only or what Triad-Cigna would take when ManhattanLife won't. Build Quote follows it: ManhattanLife red and Cigna
+   not red starts every package on the Triad-Cigna PPO. Shown only on port 8767 or with ?cs=1 until Jesse ships it. */
 var CARRIER_STRIP_ON=true   /* live from the 4 Nov ship (Jesse: everything but the Cigna flow) */;
 var CS_OPEN='';
 function csCfg(){ var c=cfgClone(TIERCFG.best); c.sdr=cfgClone(PB_DEFAULT.sdr); c.hhc=PB_DEFAULT.hhc; c.chas=cfgClone(PB_DEFAULT.chas); return c; }
@@ -7142,13 +7144,13 @@ function csVerdicts(){ var I=S.intake||{}, C=S.client||{}, st=String(C.state||''
   var nm=function(w){ return String((w==='s'?C.sname:C.pname)||'').trim().split(/\s+/)[0]||(w==='s'?'Spouse':'Applicant'); };
   var add=function(L,src,l,t,s){ L.push({src:src,l:l,t:t,s:s||''}); };
   if(st){ gaps=csStateGaps(st,age||40); if(gaps.indexOf('Affordable Choice')>=0) add(ml,'state','bad','Affordable Choice isn’t sold in '+st+'.');
-    if(typeof TRIAD_NO_STATES!=='undefined'&&TRIAD_NO_STATES.indexOf(st)>=0) add(cg,'state','bad','USA Health doesn’t offer the Cigna plan in '+st+'.'); }
-  if(age>=65){ add(ml,'age','bad','65 or older — Affordable Choice is built for under 65. Look at Medicare.'); add(cg,'age','bad','65 or older — the Cigna rate book stops at 64. Look at Medicare.'); }
+    if(typeof TRIAD_NO_STATES!=='undefined'&&TRIAD_NO_STATES.indexOf(st)>=0) add(cg,'state','bad','USA Health doesn’t offer the Triad-Cigna plan in '+st+'.'); }
+  if(age>=65){ add(ml,'age','bad','65 or older — Affordable Choice is built for under 65. Look at Medicare.'); add(cg,'age','bad','65 or older — the Triad-Cigna rate book stops at 64. Look at Medicare.'); }
   var preg=[I.pregNowP&&nm('p'),sp&&I.pregNowS&&nm('s')].filter(Boolean), mat=[I.maternityP&&nm('p'),sp&&I.maternityS&&nm('s')].filter(Boolean);
   if(preg.length){ add(ml,'preg','bad',preg.join(' & ')+' pregnant now — ManhattanLife declines every applicant in the household.');
-    add(cg,'preg','warn','Pregnant now — the Cigna underwriting guide doesn’t mention pregnancy.','Ask USA Health before applying.'); }
+    add(cg,'preg','warn','Pregnant now — the Triad-Cigna underwriting guide doesn’t mention pregnancy.','Ask USA Health before applying.'); }
   else if(mat.length){ add(ml,'preg','warn','Maternity needed ('+mat.join(' & ')+') — ManhattanLife doesn’t cover it, and declines the household during a pregnancy.');
-    add(cg,'preg','warn','Maternity needed — the Cigna underwriting guide doesn’t mention pregnancy.','Ask USA Health before applying.'); }
+    add(cg,'preg','warn','Maternity needed — the Triad-Cigna underwriting guide doesn’t mention pregnancy.','Ask USA Health before applying.'); }
   ['p'].concat(sp?['s']:[]).forEach(function(w){ var sx=I[w+'sex'], h=+I[w+'height']||0, lb=+I[w+'weight']||0; if(!h||!lb) return;
     var dm=DIABETES_MAX[h]; if(I.diabetic&&dm&&lb>dm){ add(ml,'build:'+w,'bad',nm(w)+': '+lb+' lb is over ManhattanLife’s diabetic maximum ('+dm+' lb at this height).'); return; }
     if(!sx){ add(ml,'build:'+w,'warn',nm(w)+': pick a sex — ManhattanLife’s build chart is different for men and women.'); return; }
@@ -7157,7 +7159,7 @@ function csVerdicts(){ var I=S.intake||{}, C=S.client||{}, st=String(C.state||''
     else if(lb<r[0]) add(ml,'build:'+w,'warn',nm(w)+': '+lb+' lb is under ManhattanLife’s build chart (min '+r[0]+' lb) — verify.'); });
   if(typeof AFC_PENDING!=='undefined') [['p','pendP'],['s','pendS']].forEach(function(x){ if(x[0]==='s'&&!sp) return; var v=I[x[1]], r=AFC_PENDING[v]; if(!r) return;
     add(ml,'pend:'+x[0],r.res==='bad'?'bad':'warn',nm(x[0])+': '+v+' — '+r.m);
-    add(cg,'pend:'+x[0],v==='Surgery or procedure recommended'?'bad':'warn',nm(x[0])+': '+v+' — Cigna declines while recommended surgery, tests or treatment haven’t been done.'); });
+    add(cg,'pend:'+x[0],v==='Surgery or procedure recommended'?'bad':'warn',nm(x[0])+': '+v+' — Triad-Cigna declines while recommended surgery, tests or treatment haven’t been done.'); });
   if(typeof afcHits==='function') afcHits().forEach(function(h){ var ins=h.r.b==='Insulin', src=ins?'diab':'med:'+String(h.m.name).toLowerCase(), who=afcWho(h.m), lbl=(who?who+': ':'')+h.m.name;
     if(h.st==='y') add(ml,src,'bad',lbl+' for '+(ins?'diabetes':h.r.q)+' — on ManhattanLife’s decline list.');
     else if(h.st==='g') add(ml,src,'warn',lbl+' for gestational diabetes — ManhattanLife postpones until 6 months symptom- and treatment-free.');
@@ -7172,9 +7174,9 @@ function csVerdicts(){ var I=S.intake||{}, C=S.client||{}, st=String(C.state||''
     else if(h.res==='warn') add(ml,src,'warn',lbl+' — check with ManhattanLife underwriting.'); });
   if(typeof r12Hits==='function') r12Hits().forEach(function(x){ add(ml,x.src,'bad',x.t);
     /* EBA guide p.1, "situations are uninsurable": "surgery, medical tests, treatment, or therapy that has not been performed".
-       That's a test not yet DONE - not one done with results pending, and not an abnormal result (no Cigna rule for those). */
-    if(/^r12:/.test(x.src)&&I['abn12'+(x.w==='s'?'S':'P')]==='A test recommended, not done yet') add(cg,x.src,'bad',nm(x.w)+': a test recommended and not yet done — Cigna: “surgery, medical tests, treatment, or therapy that has not been performed” is uninsurable until it’s done.');
-    if(/^dis:/.test(x.src)) add(cg,x.src,'warn',nm(x.w)+': unable to work — Cigna’s plan needs self-employment with an EIN.'); });
+       That's a test not yet DONE - not one done with results pending, and not an abnormal result (no Triad-Cigna rule for those). */
+    if(/^r12:/.test(x.src)&&I['abn12'+(x.w==='s'?'S':'P')]==='A test recommended, not done yet') add(cg,x.src,'bad',nm(x.w)+': a test recommended and not yet done — Triad-Cigna: “surgery, medical tests, treatment, or therapy that has not been performed” is uninsurable until it’s done.');
+    if(/^dis:/.test(x.src)) add(cg,x.src,'warn',nm(x.w)+': unable to work — Triad-Cigna’s plan needs self-employment with an EIN.'); });
   if(I.diabetic&&!ml.some(function(x){ return x.src==='diab'; })){ var hv=typeof hnumVals==='function'?hnumVals():{};
     if(hv.a1c!=null&&hv.a1c>7.9) add(ml,'diab','bad','Diabetic, A1c '+hv.a1c+' — over ManhattanLife’s 7.9.');
     else add(ml,'diab','warn','Diabetic — ManhattanLife declines insulin in the last 5 years, juvenile onset, or any complication.'); }
@@ -7227,7 +7229,7 @@ function blScreen(){ var I=S.intake||{}, C=S.client||{}, sp=!!(I.who&&I.who.spou
   if(I.surg2yr) out.push({l:'warn',p:'C',t:'Surgery or hospital stay noted',who:'',why:'a Yes if there’s still ongoing care for it (any stay in 5 years)'});
   return out; }
 /* ManhattanLife first: rank each Cigna item against ManhattanLife's item on the same thing (same medication, condition,
-   person's build, pregnancy, pending care). Cigna only = full; Cigna kinder than ManhattanLife = full ("routing");
+   person's build, pregnancy, pending care). Triad-Cigna only = full; Triad-Cigna kinder than ManhattanLife = full ("routing");
    ManhattanLife already as hard = one line under "also". */
 function csSplit(v){ var rk={bad:2,warn:1,ok:0}, mine=[], easier=[], also=[];
   v.cg.L.forEach(function(x){ var m=x.src&&v.ml.L.filter(function(y){ return y.src===x.src; })[0];
@@ -7236,21 +7238,21 @@ function csSplit(v){ var rk={bad:2,warn:1,ok:0}, mine=[], easier=[], also=[];
 function csWord(c){ var b=c.L.filter(function(x){ return x.l==='bad'; }).length, w=c.L.filter(function(x){ return x.l==='warn'; }).length;
   return c.lvl==='red'?b+' decline'+(b>1?'s':'')+(w?' · '+w+' to ask':''):c.lvl==='amber'?(w?w+' to ask':'ask its form'):c.lvl==='green'?'nothing stops it':'waiting on the Intake'; }
 function csRoute(v){ var a=v.ml.lvl, b=v.cg.lvl, c=v.bl?v.bl.lvl:'none';
-  if(a==='red'&&b==='red'&&c==='amber') return 'ManhattanLife and Cigna won’t take them on what’s on file. Bright Life might — nothing on the Intake checks Yes on its form — but ask its questions first; otherwise the ACA and the guaranteed-issue options.';
+  if(a==='red'&&b==='red'&&c==='amber') return 'ManhattanLife and Triad-Cigna won’t take them on what’s on file. Bright Life might — nothing on the Intake checks Yes on its form — but ask its questions first; otherwise the ACA and the guaranteed-issue options.';
   if(a==='red'&&b==='red') return 'Neither carrier would take them on what’s on file. Look at the ACA and the guaranteed-issue options before quoting.';
-  if(a==='red') return 'ManhattanLife is out. Build on the Cigna PPO, with ManhattanLife add-ons only where their own underwriting allows'+(b==='amber'?' — and clear Cigna’s questions first':'')+'.';
-  if(a==='amber'&&b==='green') return 'Ask ManhattanLife’s questions before quoting it. If the answers go the wrong way, Cigna would take them.';
+  if(a==='red') return 'ManhattanLife is out. Build on the Triad-Cigna PPO, with ManhattanLife add-ons only where their own underwriting allows'+(b==='amber'?' — and clear Triad-Cigna’s questions first':'')+'.';
+  if(a==='amber'&&b==='green') return 'Ask ManhattanLife’s questions before quoting it. If the answers go the wrong way, Triad-Cigna would take them.';
   if(a==='amber') return 'Ask the questions before quoting.';
-  if(a==='green'&&b==='red') return 'ManhattanLife leads. Don’t offer the Cigna PPO as the step-up for this household.';
+  if(a==='green'&&b==='red') return 'ManhattanLife leads. Don’t offer the Triad-Cigna PPO as the step-up for this household.';
   return ''; }
 function csLi(x){ return '<li class="'+x.l+'">'+(x.l==='bad'?'✕ ':x.l==='ok'?'✓ ':'⚠ ')+esc(x.t)+(x.s?'<small>'+esc(x.s)+'</small>':'')+cgAskBtns(x)+'</li>'; }
 /* One question, three places (strip, Intake list, Enroll): buttons write the answer onto the medication, the condition
    or the intake; clicking the chosen answer again clears it. */
-function cgAskBtns(x){ var a=x&&x.ask; if(!a) return ''; return '<span class="cg-ask"><span class="cg-q">'+esc(a.co||'Cigna')+': '+esc(a.q)+'</span>'+a.o.map(function(o){
+function cgAskBtns(x){ var a=x&&x.ask; if(!a) return ''; return '<span class="cg-ask"><span class="cg-q">'+esc(a.co||'Triad-Cigna')+': '+esc(a.q)+'</span>'+a.o.map(function(o){
     return '<button type="button" class="'+(a.v===o[0]?'on':'')+(o[2]?' neg':'')+'" data-cga="'+a.k+'|'+a.i+'|'+o[0]+(a.key?'|'+a.key:'')+'">'+esc(o[1])+'</button>'; }).join('')+'</span>'; }
 function cgInlineHTML(kind){ if(!CARRIER_STRIP_ON) return ''; var v; try{ v=csVerdicts(); }catch(e){ return ''; } var p=csSplit(v);
   return p.mine.concat(p.easier).filter(function(x){ return kind==='med'?/^med:/.test(x.src):/^(cond:|diab$)/.test(x.src); }).map(function(x){
-    return '<div class="afcflag '+(x.l==='bad'?'bad':x.l==='ok'?'ok':'ask')+' cgflag"><span class="afct">'+(x.l==='bad'?'✕ ':x.l==='ok'?'✓ ':'⚠ ')+'<b>Cigna</b> — '+esc(x.t)+(x.s?'<span class="afcq">'+esc(x.s)+'</span>':'')+'</span>'+cgAskBtns(x)+'</div>'; }).join(''); }
+    return '<div class="afcflag '+(x.l==='bad'?'bad':x.l==='ok'?'ok':'ask')+' cgflag"><span class="afct">'+(x.l==='bad'?'✕ ':x.l==='ok'?'✓ ':'⚠ ')+'<b>Triad-Cigna</b> — '+esc(x.t)+(x.s?'<span class="afcq">'+esc(x.s)+'</span>':'')+'</span>'+cgAskBtns(x)+'</div>'; }).join(''); }
 document.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('[data-cga]'); if(!b) return; e.preventDefault(); e.stopPropagation();
   var p=b.dataset.cga.split('|'), I=S.intake||{}, tgt=p[0]==='med'?(I.medList||[])[+p[1]]:p[0]==='cond'?(I.conds||[])[+p[1]]:null, key=p[3]||(p[0]==='diab'?'cgDiab':'cg');
   if(p[0]==='diab') tgt=I; if(!tgt) return; if(tgt[key]===p[2]) delete tgt[key]; else tgt[key]=p[2];
@@ -7263,17 +7265,17 @@ function csPanel(k,v){
       +(wn.length?'<div class="cs-sub">Still to ask</div><ul class="cs-ul">'+wn.map(function(x){ return '<li class="warn">⚠ '+(x.p?'Part '+x.p+' · ':'')+esc(x.t)+(x.who?' — '+esc(x.who):'')+'<small>'+esc(x.why)+'</small>'+cgAskBtns(x)+'</li>'; }).join('')+'</ul>':'')
       +'<div class="cs-src">An AI look-back screens first, and underwriting counts any ongoing care — even a yearly specialist visit for something years ago. Ask Parts A–C of the Health History Disclosure Form word for word. The client becomes a W-2 employee of Bright Life (a research company) — say so before they apply. No GLP-1 for weight loss, no specialty drugs.</div>'; }
   var p=csSplit(v), h='';
-  if(p.mine.length) h+='<div class="cs-sub">Cigna only — ManhattanLife wouldn’t stop on these</div><ul class="cs-ul">'+p.mine.map(csLi).join('')+'</ul>';
-  if(p.easier.length) h+='<div class="cs-sub">Where Cigna may take them and ManhattanLife won’t</div><ul class="cs-ul">'+p.easier.map(csLi).join('')+'</ul>';
-  if(p.also.length) h+='<div class="cs-also">Also a Cigna '+(p.also.some(function(x){ return x.l==='bad'; })?'decline':'question')+', already flagged under ManhattanLife: '+p.also.map(function(x){ return esc(String(x.t).split(' — ')[0].replace(/ is on the auto-decline.*$/,'')); }).join(' · ')+'</div>';
-  if(!v.cg.L.length) h+='<div class="cs-ok">✓ Nothing on the Intake is on Cigna’s decline lists.</div>';
-  return h+'<div class="cs-src">Cigna also needs self-employment with an EIN. Ask: '+(typeof TRIAD_SITUATIONS!=='undefined'?TRIAD_SITUATIONS.map(esc).join(' · '):'')+'. EBA underwriting guide.</div>'; }
+  if(p.mine.length) h+='<div class="cs-sub">Triad-Cigna only — ManhattanLife wouldn’t stop on these</div><ul class="cs-ul">'+p.mine.map(csLi).join('')+'</ul>';
+  if(p.easier.length) h+='<div class="cs-sub">Where Triad-Cigna may take them and ManhattanLife won’t</div><ul class="cs-ul">'+p.easier.map(csLi).join('')+'</ul>';
+  if(p.also.length) h+='<div class="cs-also">Also a Triad-Cigna '+(p.also.some(function(x){ return x.l==='bad'; })?'decline':'question')+', already flagged under ManhattanLife: '+p.also.map(function(x){ return esc(String(x.t).split(' — ')[0].replace(/ is on the auto-decline.*$/,'')); }).join(' · ')+'</div>';
+  if(!v.cg.L.length) h+='<div class="cs-ok">✓ Nothing on the Intake is on Triad-Cigna’s decline lists.</div>';
+  return h+'<div class="cs-src">Triad-Cigna also needs self-employment with an EIN. Ask: '+(typeof TRIAD_SITUATIONS!=='undefined'?TRIAD_SITUATIONS.map(esc).join(' · '):'')+'. EBA underwriting guide.</div>'; }
 function renderCarrierStrip(){ var hosts=['carrierStrip','carrierStripQ'].map($).filter(Boolean); if(!hosts.length) return;
   if(!CARRIER_STRIP_ON){ hosts.forEach(function(h){ h.style.display='none'; h.innerHTML=''; }); return; }
   var v; try{ v=csVerdicts(); }catch(e){ console.error('carrier strip',e); return; }
   var pill=function(k,name,c){ return '<button type="button" class="cs-pill '+c.lvl+(CS_OPEN===k?' open':'')+'" data-cs="'+k+'"><i></i><b>'+name+'</b><small>'+csWord(c)+'</small></button>'; };
-  var route=csRoute(v), rt=route?'<div class="cs-route">→ '+esc(route)+(S.csRouted?' <b>The packages start on the Cigna PPO</b> — Lineup “Manhattan only” puts them back.':'')+'</div>':'';
-  var html='<div class="cs-row"><span class="cs-lbl">Would they take them?</span>'+pill('ml','ManhattanLife',v.ml)+pill('cg','Cigna PPO',v.cg)+pill('bl','Bright Life',v.bl)
+  var route=csRoute(v), rt=route?'<div class="cs-route">→ '+esc(route)+(S.csRouted?' <b>The packages start on the Triad-Cigna PPO</b> — Lineup “Manhattan only” puts them back.':'')+'</div>':'';
+  var html='<div class="cs-row"><span class="cs-lbl">Would they take them?</span>'+pill('ml','ManhattanLife',v.ml)+pill('cg','Triad-Cigna PPO',v.cg)+pill('bl','Bright Life',v.bl)
     +'{GAP}</div>'+rt
     +(CS_OPEN?'<div class="cs-panel">'+csPanel(CS_OPEN,v)+'</div>':'');
   var gap=v.gaps.length?'<span class="cs-gap">'+esc(v.st)+': ManhattanLife doesn’t sell '+esc(v.gaps.join(', '))+'</span>':'';   /* Jesse, 27 Oct: state gaps belong on the Quote, not the Intake */
@@ -7281,7 +7283,7 @@ function renderCarrierStrip(){ var hosts=['carrierStrip','carrierStripQ'].map($)
     h.querySelectorAll('[data-cs]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); CS_OPEN=CS_OPEN===b.dataset.cs?'':b.dataset.cs; renderCarrierStrip(); }; }); }); }
 /* Build Quote follows the strip: ManhattanLife red, Cigna not red -> every package on the Cigna base (Kyle's Cigna
    lineup: HI Select sized to the deductible, cancer only with a family history). Anything else leaves the lineup alone,
-   except undoing a Cigna start the strip made on an earlier build. */
+   except undoing a Triad-Cigna start the strip made on an earlier build. */
 function csRouteQuote(){ var was=S.csRouted; S.csRouted=false; if(!CARRIER_STRIP_ON) return; var v=csVerdicts();
   if(v.ml.lvl==='red'&&v.cg.lvl!=='red'&&v.cg.lvl!=='none'){ chosenKeep(); S.lineup='cg'; ['good','better','best'].forEach(pbResetTier); S.csRouted=true; }
   else if(was&&S.lineup==='cg'){ chosenKeep(); S.lineup='mh'; ['good','better','best'].forEach(pbResetTier); } }
@@ -7297,7 +7299,7 @@ function csRouteQuote(){ var was=S.csRouted; S.csRouted=false; if(!CARRIER_STRIP
 /* ---------- ENROLL ---------- */
 function pkHasMl(t){ return ((S.packages[t]||{}).products||[]).some(function(p){ return (p.k==='afc'||/^(his|gap|acc|chas|hhc|hhcs|dvh)$/.test(p.k||''))&&(+p.monthly||0)>0; }); }
 /* The enrollment email for a Cigna client (Jesse, 4 Nov): the ManhattanLife one promises an ID card in 3-5 days and
-   Affordable Choice partner benefits - neither is true here. Cigna's path is a review, then a final offer to sign by
+   Affordable Choice partner benefits - neither is true here. Triad-Cigna's path is a review, then a final offer to sign by
    the 25th, and the rate set at approval. */
 function triadEnrollEmail(t){ var L=brochList(t), first=triadFirst(), plan=triadPlanOf(t), d=triadDates(), q=triadPremium(t), r=triadRange(), fam=householdKey()!=='i',
   agent=(S.client.agent||'').trim(), agency=(S.agency||'').trim(), book=String(S.agentBooking||'').trim(), site=String(S.agentWebsite||'').trim(), LB=lbSummary(t), ml=pkHasMl(t);
@@ -7306,7 +7308,7 @@ function triadEnrollEmail(t){ var L=brochList(t), first=triadFirst(), plan=triad
   var az=amazeIn(t), am=amazeLink(), azDoc=amazeDoc('overview'), Lml={t:L.t,st:L.st,none:L.none,list:L.list.filter(function(b){ return b.url!==azDoc&&b.url!==amazeDoc('welcome'); })};
   var body='Hi '+first+',\n\n'
     +'Congratulations, and thank you for applying today! It was a real pleasure working with you — you’ve done something good for yourself'+(fam?' and your family':'')+'.\n\n'
-    +'Here’s what happens next with your Cigna PPO '+plan+' plan:\n'
+    +'Here’s what happens next with your Triad-Cigna PPO '+plan+' plan:\n'
     +'1. The plan reviews your application. It’s fully underwritten, which is part of why the price is what it is — and it means approval isn’t automatic.\n'
     +'2. When you’re approved, you’ll get a final offer by email. It has to be signed by '+d.sign+'. If it isn’t signed by then, there’s no coverage — so watch for it, and tell me the moment it arrives.\n\n'   /* Jesse, 9 Nov: no rate-range line in the client's email */
     +(planBenLink(t)?'YOUR PLAN, EXPLAINED — bookmark this page\n'+planBenLink(t)+'\n\n':'')
@@ -7318,9 +7320,9 @@ function triadEnrollEmail(t){ var L=brochList(t), first=triadFirst(), plan=triad
     +'Once it’s signed, we’ll book a short benefits review before your start date: your card, your doctors, your prescriptions, and the one rule that matters most (getting big things approved first).'+(book?' If anything comes up before then, you can book a time here: '+book+' — or just call or text me.':' If anything comes up before then, just call or text me.')+'\n\n'
     +'And know that I’m your agent for life. Whenever you have a question, a claim or a change in your life, I’m the person to call.\n\n'
     +'Best,\n'+(agent||agency)+(agent&&agency?'\n'+agency:'')+(S.agentPhone?'\n'+S.agentPhone:'')+(S.agentEmail?'\n'+S.agentEmail:'')+(site?'\n'+site:'')+(String(S.agentNPN||'').trim()?'\nNational Producer Number: '+String(S.agentNPN).trim():'');
-  return {to:(S.intake&&S.intake.email)||'',subject:'Your Cigna PPO application — what happens next',body:body,L:L,carrier:'Cigna'}; }
+  return {to:(S.intake&&S.intake.email)||'',subject:'Your Triad-Cigna PPO application — what happens next',body:body,L:L,carrier:'Triad-Cigna'}; }
 function triadEnrollHTML(t){ var d=triadDates(), first=triadFirst(), plan=triadPlanOf(t), bus=triadBusters(t), ml=bus.some(function(x){ return /^(his|gap|acc|chas|hhc|dvh)$/.test(x.k); });
-  return '<div class="en-step"><span>★</span> Enrolling '+esc(first)+' in the Cigna PPO '+esc(plan)+'</div><div class="trd">'+planBenNote(t,'Triad-Cigna')
+  return '<div class="en-step"><span>★</span> Enrolling '+esc(first)+' in the Triad-Cigna PPO '+esc(plan)+'</div><div class="trd">'+planBenNote(t,'Triad-Cigna')
    +'<div class="trd-blk"><h5>1 · Can they have it?</h5>'+triadPick('ein','Self-employed with their own EIN?',['Yes — has an EIN','Self-employed, getting an EIN now','No — not self-employed'])
      +(triadState().ein==='No — not self-employed'?'<div class="trd-stop">✕ Not eligible for this plan — it’s for the self-employed only. Back to the Quote.</div>':'')
      +triadDo('No EIN yet? Free and instant on the <a href="'+TRIAD_EIN_URL+'" target="_blank" rel="noopener">IRS site ↗</a> — five minutes on the phone with them.')
@@ -7328,14 +7330,14 @@ function triadEnrollHTML(t){ var d=triadDates(), first=triadFirst(), plan=triadP
      +triadPick('survey','Willing to answer short health surveys during the year? (a condition of the plan)',['Yes','No — not eligible'])
      +'<h5 style="margin-top:12px">Underwriting screen</h5>'+triadScreenHTML()
      +triadTick('hq','Asked the health questions — nothing above stops it')+triadDocs(t,1)+'</div>'
-   +'<div class="trd-blk"><h5>2 · Apply on 1Enrollment — by '+d.submit+'</h5><a class="portalbtn cigna" href="'+esc(CIGNA_URL)+'" target="_blank" rel="noopener">Cigna PPO (USA Health / Triad) — 1Enrollment ↗</a>'
+   +'<div class="trd-blk"><h5>2 · Apply on 1Enrollment — by '+d.submit+'</h5><a class="portalbtn cigna" href="'+esc(CIGNA_URL)+'" target="_blank" rel="noopener">Triad-Cigna PPO (USA Health) — 1Enrollment ↗</a>'
      +triadDo('Pick the <b>'+esc(plan)+'</b> plan. A <b>$35</b> underwriting fee is charged at checkout. Full medical underwriting — approval isn’t guaranteed. Enter the client’s own bank account for the premium — never an employer’s.')
      +triadField('submitted','Submitted on','MM/DD/YYYY')+'</div>'
    +'<div class="trd-blk"><h5>3 · The final offer — signed by '+d.sign+'</h5>'+triadField('rate','Approved monthly rate','$0.00')+'<div class="trd-note" id="trdRateNote">'+triadRateNote()+'</div>'
      +triadField('signed','Final offer signed on','MM/DD/YYYY')+'<div class="trd-stop" style="background:#fff8ec;border-color:#e8c98a;color:#6b4a07">Not signed by the 25th = no coverage. Not a delay — none.</div>'
-     +triadField('eff','Effective date','MM/DD/YYYY')+triadField('member','Cigna / Triad member ID','from the welcome packet')+'</div>'
+     +triadField('eff','Effective date','MM/DD/YYYY')+triadField('member','Triad-Cigna member ID','from the welcome packet')+'</div>'
    +(ml?'<div class="trd-blk"><h5>4 · The ManhattanLife add-ons</h5><a class="portalbtn" href="'+esc(MANHATTAN_URL)+'" target="_blank" rel="noopener">Manhattan Life Producer Portal ↗</a>'
-     +triadDo('One ManhattanLife application for '+bus.filter(function(x){ return /^(his|gap|acc|chas|hhc|dvh)$/.test(x.k); }).map(function(x){ return esc(x.name.split(' — ')[0]); }).join(', ')+'. Match the effective date to the Cigna plan so nothing starts before the main coverage.')
+     +triadDo('One ManhattanLife application for '+bus.filter(function(x){ return /^(his|gap|acc|chas|hhc|dvh)$/.test(x.k); }).map(function(x){ return esc(x.name.split(' — ')[0]); }).join(', ')+'. Match the effective date to the Triad-Cigna plan so nothing starts before the main coverage.')
      +triadTick('ml','ManhattanLife application submitted')+'</div>':'')
    +'<div class="trd-blk"><h5>'+(ml?'5':'4')+' · Next</h5>'+triadDo('Once it’s signed: book the Benefits Review before the start date — it walks them through the card, doctors, prescriptions and precertification.')+triadDo('Adding a spouse or child later in the year needs a qualifying life event (a special enrollment period). Questions for USA Health: <b>Support@USAHealthPlans.com</b>.')
      +'<button type="button" class="btn-gold" onclick="goStep(\'review\')">Benefits Review →</button></div></div>'; }
@@ -7392,16 +7394,16 @@ function triadReviewHTML(t){ var first=triadFirst(), plan=triadPlanOf(t), st=tri
    {t:'Prescriptions',h:triadSay('“Prescriptions go through TrueScripts: '+esc(rx)+'. Use an in-network pharmacy — out-of-network pharmacies aren’t covered.”')+triadDo('Specialty drugs are 50% and need prior authorization — <b>'+TRIAD_TRUESCRIPTS+'</b>.')+triadDocs(t)+triadTick('rx','Checked their medications on the formulary')},
    {t:'The deductible',h:triadSay('“Your deductible is <b>'+esc(ded)+'</b> and your cap is <b>'+esc(oop)+'</b>. Both reset on <b>January 1</b> — whatever month you started.”')+triadTick('ded','Explained the calendar-year reset')},
    {t:'Your deductible busters',h:(bus.length?triadSay('“And here’s what pays you when the deductible hits:”')+'<ul class="trd-bus">'+bus.map(function(x){ return '<li><b>'+esc(x.name)+'</b><br>'+x.b+'</li>'; }).join('')+'</ul>'
-      +triadDo('<b>How they claim:</b> the Cigna plan pays the doctor and hospital; the ManhattanLife plans pay <i>them</i> — they file the ManhattanLife claim with the bill or discharge papers.'):triadDo('No ManhattanLife add-ons in this package.'))+triadTick('bus','Walked through the add-ons and how to claim')},
+      +triadDo('<b>How they claim:</b> the Triad-Cigna plan pays the doctor and hospital; the ManhattanLife plans pay <i>them</i> — they file the ManhattanLife claim with the bill or discharge papers.'):triadDo('No ManhattanLife add-ons in this package.'))+triadTick('bus','Walked through the add-ons and how to claim')},
    {t:'Send it in writing',h:triadDo('One email with the plan summary, the formulary, the doctor search and the precertification list — so they have it when they need it.')
       +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-gold" id="trdEmail">Open in Gmail →</button><button type="button" class="btn" id="trdEmailCopy">Copy the email</button></div>'
       +'<pre class="trd-pre">'+esc(triadEmail(t).body)+'</pre>'}];
   return '<div class="trd">'+triadSteps(pages,'rvpg')+'</div>'; }
 function triadEmail(t){ var first=triadFirst(), plan=triadPlanOf(t), st=triadState(), ded=triadVal(t,/^Calendar-year deductible/), oop=triadVal(t,/^Out-of-pocket maximum/), pc=triadVal(t,/^Primary care/), sp=triadVal(t,/^Specialist/), uc=triadVal(t,/^Urgent care/), rx=triadVal(t,/^Generic \/ preferred/,true).split(';')[0], bus=triadBusters(t);
   var agent=S.client.agent||'', agency=S.agency||'';
-  var body='Hi '+first+',\n\nWelcome to your Cigna PPO plan'+(st.eff?' — it starts '+st.eff:'')+'. Here’s everything in one place.\n\n'
+  var body='Hi '+first+',\n\nWelcome to your Triad-Cigna PPO plan'+(st.eff?' — it starts '+st.eff:'')+'. Here’s everything in one place.\n\n'
    +(planBenLink(t)?'HOW TO USE YOUR PLAN — bookmark this page\n'+planBenLink(t)+'\n\n':'')
-   +'YOUR PLAN — Triad Cigna PPO '+plan+(st.member?' (member ID '+st.member+')':'')+'\n'
+   +'YOUR PLAN — Triad-Cigna PPO '+plan+(st.member?' (member ID '+st.member+')':'')+'\n'
    +'• Deductible: '+ded+'  •  Out-of-pocket maximum: '+oop+'\n• Doctor '+pc+' · Specialist '+sp+' · Urgent care '+uc+' · Preventive care free\n• Prescriptions (TrueScripts): '+rx+'\n'
    +'• The deductible and the maximum reset every January 1, whatever month you started.\n• This plan is Minimum Essential Coverage.\n\n'
    +'BEFORE A HOSPITAL STAY, SURGERY, MRI/CT, HOME HEALTH OR EQUIPMENT\nAsk the doctor’s office to get it precertified. If it isn’t, the plan pays half — up to $2,500 out of your pocket. Call the number on the back of your card if you’re unsure.\n\n'
@@ -7411,7 +7413,7 @@ function triadEmail(t){ var first=triadFirst(), plan=triadPlanOf(t), st=triadSta
    +'YOUR CARE CARD\nYour doctors and the plan’s numbers on one card — open it on your phone or print it: '+careCardLink()+'\n'
    +(bus.length?'\nYOUR DEDUCTIBLE BUSTERS (ManhattanLife — these pay you directly)\n'+bus.map(function(x){ return '• '+x.name+': '+x.b.replace(/<[^>]+>/g,''); }).join('\n')+'\nWhen one of these happens, send me the bill or discharge papers and I’ll help you file.\n':'')
    +'\nAny question, any time — call or text me.\n\n'+(agent||agency)+(agent&&agency?'\n'+agency:'')+(S.agentPhone?'\n'+S.agentPhone:'')+(S.agentEmail?'\n'+S.agentEmail:'');
-  return {to:(S.intake&&S.intake.email)||'',su:'Your Cigna PPO plan — what to know'+(st.eff?' before '+st.eff:''),body:body}; }
+  return {to:(S.intake&&S.intake.email)||'',su:'Your Triad-Cigna PPO plan — what to know'+(st.eff?' before '+st.eff:''),body:body}; }
 function reviewCareHTML(){ var cf=careFields();
   var row=function(x){ if(!careShown(x[0])) return ''; var k=x[0];
     return '<div class="fld"><label>'+esc(x[1])+'</label><div class="rv-pair"><input data-care="'+k+'" placeholder="name" value="'+esc(cf[k]||'')+'"><input data-care="'+k+'_ph" class="ph" inputmode="tel" placeholder="phone" value="'+esc(cf[k+'_ph']||'')+'"></div></div>'; };
@@ -7564,6 +7566,7 @@ function glp1FromSuite(h){ var one=function(pre){ var k=function(f){ return h[pr
    items the agent hasn't opened yet (localStorage pp_news_seen = newest date they've seen). */
 var NEWS_DAYS=30;
 var NEWS=[
+ {d:'2026-12-06',t:'Triad-Cigna by name everywhere, and your benefits page in texts',h:[['Triad-Cigna, everywhere','The plan is called Triad-Cigna in every screen, script, email and text: the Quote columns, the Decision Tree, the health checks, Enroll, the client screen and the release notes. Plain “Cigna” is left only where it means the network (“the Cigna PPO network”), which Bright Life and Sparkle dental use too.'],['Benefits page in texts','The enrollment text for a Triad-Cigna or Bright Life client now ends with your benefits page for that plan, and the ManhattanLife approval text carries the How to use your plan page. Same links as the emails, from ⚙ Setup.']]},
  {d:'2026-12-05',t:'The presentation script, tidied',h:[['Your Triad-Cigna and Bright Life benefits pages','Two new spots in ⚙ Setup → Client benefits &amp; extras. A Triad-Cigna or Bright Life client’s emails now link to that page instead of the ManhattanLife one, and Enroll shows it (or reminds you to add it).'],
   ['Submission cutoffs','The close page and Enroll now show, for the agent only, when each carrier needs the application in. ManhattanLife has no fixed cutoff (approval sets the date) and a December 29 year-end; Bright Life’s 20th is marked “training only — confirm”.'],
   ['Triad-Cigna first draft','Key dates and the cutoff note now say the first draft is around the 27th of the month <b>before</b> coverage starts (it was showing the old “20th”) — and this month, with the 27th on a Sunday after Christmas, around December 24 or 28.'],
@@ -7584,10 +7587,10 @@ var NEWS=[
   ['Screenshots','The Intake has 📎 boxes under Prescriptions, Preferred Doctors and ACA status, and in Budget &amp; Notes at the end of the Intake (Other). Quote. Take a screenshot, click the box and paste, or drag a file in. Up to 8 per client, kept with the client and in their file when you save it. The <b>?</b> shows how to take a screenshot on a Mac, a Windows PC, a Chromebook or a phone.'],
   ['Screenshots on the client screen','When you present, the client screen shows them as small pictures in the corner of the page: doctors, prescriptions and anything else on the Coverage page, the marketplace quote on the Today page. Nothing shows when there’s no screenshot. Tap one to see it full size on the window you’re sharing, or click its thumbnail in your Client screen bar to open it big on their screen. Prescription screenshots go on the Coverage page but start unticked: tick one under <b>What to show</b> to put it on their screen. Untick anything you don’t want shown. Never in an email or a printout.'],
    ['Discovery call: who you are, said once','<b>2.1a Role &amp; purpose</b> now carries the whole introduction: your name, licensed field underwriter, licensed by their state for all the A-rated carriers, then why health, life insurance and retirement planning connect, then how the call works and “Sound fair?”. It’s the same for every agent; your bio is no longer read on the call. <b>2.3 Set the tone</b> goes straight to “most agents will try to sell you a policy right away”.'],
-   ['Your packages stay as you built them','Remove living benefits, change a level, add a product — it stays that way. <b>Build Quote</b> on the Intake no longer rebuilds packages you already built: it reprices them for anything you changed (an age, the state) and keeps your edits. Each lineup also keeps its own: flip to Bright Life · Manhattan · Cigna to compare and back, and nothing has moved. <b>↺ Reload our recommendation</b> is the one button that rebuilds them from the Intake.'],
+   ['Your packages stay as you built them','Remove living benefits, change a level, add a product — it stays that way. <b>Build Quote</b> on the Intake no longer rebuilds packages you already built: it reprices them for anything you changed (an age, the state) and keeps your edits. Each lineup also keeps its own: flip to Bright Life · Manhattan · Triad-Cigna to compare and back, and nothing has moved. <b>↺ Reload our recommendation</b> is the one button that rebuilds them from the Intake.'],
    ['Switching clients keeps every edit','Each client is saved on this computer as you work, so you can switch with <b>Recent clients</b>, <b>Load client</b> or <b>New client</b> and come back to everything you typed, without downloading. Fixed: typing on the Intake and switching within a moment could copy that client’s Intake boxes onto the next one. A downloaded file is still the only copy that survives another computer or a cleared browser.'],
    ['Your bio is on the client screen','Your bio from ⚙ Setup now shows under your name on the first page of the client screen, there for them to read while you talk. Keep it to two short sentences (300 characters at most). Leave it empty and a default shows.'],
-   ['Build Quote keeps your lineup','Clicking <b>Build Quote</b> on the Intake again while you were on <b>Bright Life · Manhattan · Cigna</b> (or ACA, Virtual Basic or a custom plan) turned every column into ManhattanLife, while the lineup button still said Bright Life. Now it rebuilds the columns for the lineup you’re on, and a client already stuck that way is put right the moment you open them.'],
+   ['Build Quote keeps your lineup','Clicking <b>Build Quote</b> on the Intake again while you were on <b>Bright Life · Manhattan · Triad-Cigna</b> (or ACA, Virtual Basic or a custom plan) turned every column into ManhattanLife, while the lineup button still said Bright Life. Now it rebuilds the columns for the lineup you’re on, and a client already stuck that way is put right the moment you open them.'],
    ['What to show is a pop-up','In the Client screen bar, <b>☑ What to show</b> opens one box with every page of their screen (untick a page to leave it off), the examples, the real claims and the screenshots, each picture with its own tickbox. Tick what you want, click <b>Done</b>, and your script is right where you left it. The line beside the button counts what’s on, like “9 of 9 pages · 2 of 2 examples · 3 of 4 screenshots”.'],
   ['Recent clients','The last 20 clients you worked on are kept on this computer. <b>Recent clients</b> opens the list; search by name or state and click to reopen. Starting a new client no longer loses the last one.'],
   ['Save reminders','The first time a client reaches Quote, Present and Enroll, MyPopPro asks whether to save their file, so each stage is locked in. The Save button shows when the file was last saved.']]},
@@ -7607,26 +7610,26 @@ var NEWS=[
   ['Specified Disease in Texas','The ⓘ for Texas now shows Texas’s own Specified Disease policy (sold only with Affordable Choice) instead of saying the rider isn’t offered.']]},
  {d:'2026-11-25',t:'The client screen, a Present script for every plan, and a quote email about the plan you presented',h:[
   ['Client screen','A second window you share on the call: your photo and introduction, where they are today, your pick, the coverage in plain bullets, the Quote’s two examples, real claims re-priced at their plan, living benefits and the cost. It follows the Present script page by page, or you jump with the remote. Pick which examples and claims show; it refreshes itself when you change the Quote.'],
-  ['Present names the plan','The Present button says which plan it is: “Present ManhattanLife Complete”, “Present Bright Life”, “Present Triad Cigna”. Essential, Complete and Comprehensive are used only for ManhattanLife.'],
-  ['Bright Life and Cigna scripts','Both now run like the Manhattan presentation: what it is, your doctors (by name, with the network check), how it works, prescriptions, the deductible buster, a Price overview that shows the monthly saving and the lower exposure, what happens next, then Enroll. Bright Life generics are $0; brand drugs go to the patient assistance program. Cigna’s package includes Amaze (about 1,100 medications at no cost through Rx Valet — check a client’s drug with Amaze before you count on it).'],
+  ['Present names the plan','The Present button says which plan it is: “Present ManhattanLife Complete”, “Present Bright Life”, “Present Triad-Cigna”. Essential, Complete and Comprehensive are used only for ManhattanLife.'],
+  ['Bright Life and Triad-Cigna scripts','Both now run like the Manhattan presentation: what it is, your doctors (by name, with the network check), how it works, prescriptions, the deductible buster, a Price overview that shows the monthly saving and the lower exposure, what happens next, then Enroll. Bright Life generics are $0; brand drugs go to the patient assistance program. Triad-Cigna’s package includes Amaze (about 1,100 medications at no cost through Rx Valet — check a client’s drug with Amaze before you count on it).'],
   ['Anchor / compare against','Every Present header has the switch: their current plan, COBRA when an employer plan ends, or the marketplace. The script’s anchor line and the savings follow your pick.'],
   ['The quote email','Send the quote now writes about the plan you presented: “Here’s a copy, with more details, of what we covered in your … package”, a “What’s in your Package of Protection?” list with a line on each product, the saving, living benefits (“permanent protection” for IUL, “protection (through age 65)” for term), and one total that includes living benefits.'],
   ['AI Assist','The <b>AI Assist</b> rail button opens a page that turns a recorded call into a client file: copy the prompt, paste it into Claude or ChatGPT with the transcript, then load the file it gives back.'],
   ['SSN and licence numbers print masked','An SSN or driver’s licence number in the client’s notes prints as the last 4 digits on the printed client profile. The saved file keeps the full number, so keep the file on your own computer.'],
   ['Setup','Setup is laid out in titled cards. New: your virtual meeting link and invite text (any tool: Zoom, Meet, CrankWheel), and the rail’s <b>Copy meeting invite</b> fills it in for the open client. Your photo and logo upload here for the client screen.'],
   ['EasyCare2go','The ManhattanLife Rx and telehealth link now goes to the EasyCare2go activation page.']]},
- {d:'2026-11-18',t:'Cigna (Triad) now quotes the rate book the enrollment cart charges',h:[
-  ['The 1099 book','Cigna prices come from the 2027 “Classic Triad – 1099” rate guide, the one the USA Health Plans enrollment cart actually charges. A family of five aged 18–39 on the 7350 plan is $1,792.98, matching a live cart, against the $1,683.15 we showed before.'],
+ {d:'2026-11-18',t:'Triad-Cigna now quotes the rate book the enrollment cart charges',h:[
+  ['The 1099 book','Triad-Cigna prices come from the 2027 “Classic Triad – 1099” rate guide, the one the USA Health Plans enrollment cart actually charges. A family of five aged 18–39 on the 7350 plan is $1,792.98, matching a live cart, against the $1,683.15 we showed before.'],
   ['Higher on every plan','The book we used before was 2.5% to 35% low, most on the richest plans: the 1000 Copay family plan at 60–64 is $824.84 a month more. Benefits, deductibles and copays are unchanged; only the premium moved.'],
   ['Effective dates before 1 December','An Intake effective date before 1 December 2026 still prices from the 2026 rates, as before.'],
   ['Dental shows in the package it’s in','When dental is added to a package (“Add to all three packages”), it now appears as its own line in that column, with its coverage, price and ✕ to remove it. Before, its price was counted in Monthly with no line on screen, so the lines you could see came up short of the total.'],
   ['The document is at the top of every ⓘ','Each benefits slide-out now shows its brochure or document link at the top, as well as at the bottom — for Amaze, the Welcome to Amaze sheet.'],
-  ['Cigna’s ⓘ opens its Summary of Benefits','The full-document link at the bottom of the Cigna slide-out now opens the Summary of Benefits for the plan in the package (7350 unless you pick another deductible).'],
-  ['Find a doctor, with a how-to video','The quote email, the approval email and the Benefits Review (screen and recap email) now give the client their network’s provider search — First Health for ManhattanLife, Cigna PPO for Cigna and most Bright Life plans, PHCS for Bright Life’s Visit Limit plans — with a short video showing how to search it.'],
+  ['Triad-Cigna’s ⓘ opens its Summary of Benefits','The full-document link at the bottom of the Triad-Cigna slide-out now opens the Summary of Benefits for the plan in the package (7350 unless you pick another deductible).'],
+  ['Find a doctor, with a how-to video','The quote email, the approval email and the Benefits Review (screen and recap email) now give the client their network’s provider search — First Health for ManhattanLife, Cigna PPO for Triad-Cigna and most Bright Life plans, PHCS for Bright Life’s Visit Limit plans — with a short video showing how to search it.'],
   ['Copy the quote email','In Send the quote, the third button is now <b>📋 Copy email</b>: it copies the To line, subject and letter so you can paste them anywhere. Gmail and Outlook still open a filled-in email.'],
   ['Specified Disease in Texas','ManhattanLife launched Specified Disease in Texas on 19 October. In Texas it is its own policy, not a rider, and is sold only with Affordable Choice. It now shows under ＋ Add for Texas clients and prices from the Texas brochure’s own rate table, which is higher than most states (a family in their 40s on $250,000 / $50,000: $123.06 a month).'],
   ['Bright Life packages start with more protection','Every Bright Life column now starts with Hospital Indemnity at <b>$10,000 a stay and $1,500 outpatient</b>, plus <b>Out-of-Pocket Protection</b>: $100 a day in hospital, $2,500 on admission and $3,000 for outpatient surgery, with no ER rider. Change or remove any of it in the column as before.'],
-  ['Amaze comes with every Cigna package','Cigna’s plan documents include no telehealth, so every Cigna package now carries <b>Amaze</b> as its own line: $99 a month for the household, a doctor any time by phone, video or message, no fee per visit. Tap ⓘ for everything it includes, with a link to Amaze’s own welcome sheet at the bottom. ✕ takes it out of a package and ＋ Add puts it back. It is not added to ManhattanLife packages, which already come with Rx Valet through EasyCare2go, or to Bright Life, which has its own telemedicine. Amaze publishes no drug list for the membership, so the slide-out points to Rx Valet’s own price search rather than guessing.'],
+  ['Amaze comes with every Triad-Cigna package','Triad-Cigna’s plan documents include no telehealth, so every Triad-Cigna package now carries <b>Amaze</b> as its own line: $99 a month for the household, a doctor any time by phone, video or message, no fee per visit. Tap ⓘ for everything it includes, with a link to Amaze’s own welcome sheet at the bottom. ✕ takes it out of a package and ＋ Add puts it back. It is not added to ManhattanLife packages, which already come with Rx Valet through EasyCare2go, or to Bright Life, which has its own telemedicine. Amaze publishes no drug list for the membership, so the slide-out points to Rx Valet’s own price search rather than guessing.'],
   ['Every surgery asks what it was for','In the Discovery call’s health questions, a surgery or procedure now asks what it was, not only when: a transplant asks which organ and why, angioplasty or bypass asks which, a valve replacement asks which valve, a pacemaker or shunt asks what it was for, and a pending surgery asks what it is and where they are with it. Anything you type in yourself, like “knee surgery”, asks “What was it for” too. The answer goes into the client profile with the condition.']]},
  {d:'2026-11-17',t:'ManhattanLife prices checked against the carrier’s own rate sheets',h:[
   ['24-Hour Accident','Each state now has its own rate. Before, every state got one generic table: a Minnesota family at 2 units showed $108.07 instead of $90.00.'],
@@ -7636,7 +7639,7 @@ var NEWS=[
   ['Specified Disease Rider','South Dakota’s rider was about 15% low and now matches the rate guide. The rider is quoted only for ages 18–64, the same as the plan.'],
   ['Cancer / Heart Attack & Stroke and dental','Nebraska, New Hampshire and Washington no longer show $0.00 or “not available” at some ages. Ohio, South Dakota, Utah and West Virginia dental now prices the vision and hearing riders.']]},
  {d:'2026-11-16',t:'California: the MEC plan comes with every Manhattan package',h:[
-  ['Pre-added','For a California client, the SB/A MEC Plan (Plan 1) is already in each Manhattan column of the Package builder. Change the plan level or remove it like any other line. Bright Life, Cigna and the other packages still have it under + Add.'],
+  ['Pre-added','For a California client, the SB/A MEC Plan (Plan 1) is already in each Manhattan column of the Package builder. Change the plan level or remove it like any other line. Bright Life, Triad-Cigna and the other packages still have it under + Add.'],
   ['PAID on the plan cards','The good / better / best cards now say which accident plan it is: “Accident Cash (PAID Enhanced)” or “Accident Cash (PAID)” where the 24-Hour Accident isn’t sold.']]},
  {d:'2026-11-16',t:'Accident and Affordable Choice follow ManhattanLife’s latest state maps',h:[
   ['PAID Enhanced','Where ManhattanLife doesn’t sell the 24-Hour Accident, the accident slot is PAID Enhanced: California, Alaska, Hawaii, Idaho and Washington (issue ages 18-84), Colorado and Delaware (18-64). One unit $18.33 for one person up to $33.33 for a family; two units $22 to $42. Every other state keeps the 24-Hour Accident.'],
@@ -7644,11 +7647,11 @@ var NEWS=[
   ['Not sold','No accident plan is offered in Maine, Massachusetts, New Hampshire, New Jersey, New York, Oregon, Rhode Island or Vermont; the builder says so instead of quoting one.'],
   ['Oregon Affordable Choice','Oregon now has Affordable Choice with the Specified Disease Rider, priced on the generic rates (ManhattanLife’s Oregon launch).'],
   ['Everywhere it shows','Name, price, benefits (ⓘ), brochure link, the event calculator’s figures and the scripts all follow the client’s state.']]},
- {d:'2026-11-13',t:'Cigna pricing: always the oldest person on the plan',h:[
-  ['Age bands','Cigna (Triad) prices use the age of the oldest person covered. If an age box is empty, MyPopPro now works it out from that person’s date of birth, so a couple is never priced in the younger person’s band.'],
+ {d:'2026-11-13',t:'Triad-Cigna pricing: always the oldest person on the plan',h:[
+  ['Age bands','Triad-Cigna prices use the age of the oldest person covered. If an age box is empty, MyPopPro now works it out from that person’s date of birth, so a couple is never priced in the younger person’s band.'],
   ['2027 guide','Rates re-checked against the 2027 Classic Triad guide (all match). The $1,000 plan’s mental-health visit is now $30, per the 2027 guide. The note next to the price says the approved rate can move up or down after underwriting, typically about $100 for one person, $200 for a couple or a parent with children, $300 for a family.']]},
  {d:'2026-11-12',t:'The SB/A MEC Plan beside Manhattan',h:[
-  ['Any package','The SB/A MEC Plan is now an add-on on every package (Manhattan, Cigna, Bright Life and the rest), in the Package builder and when you edit the plan at Enroll: minimum essential coverage with ACA preventive care at 100%, and $0 Quest labs on Plans 2 and 3. Pick it from + Add, then choose Plan 1, 2 or 3. The price joins the package total, the Package of Protection, the client recap and the enrollment card.'],
+  ['Any package','The SB/A MEC Plan is now an add-on on every package (Manhattan, Triad-Cigna, Bright Life and the rest), in the Package builder and when you edit the plan at Enroll: minimum essential coverage with ACA preventive care at 100%, and $0 Quest labs on Plans 2 and 3. Pick it from + Add, then choose Plan 1, 2 or 3. The price joins the package total, the Package of Protection, the client recap and the enrollment card.'],
   ['Benefits','The ⓘ shows what each plan covers and its rates, with a link to the full brochure.']]},
  {d:'2026-11-12',t:'MyPopPro has a new home, plus a cleaner quote email',h:[
   ['Sign-in','MyPopPro now lives on its own server with a simple sign-in. Still free. Type your email, enter the 6-digit code we send, and you stay signed in for 30 days on that device. Your saved clients stay right where they were.'],
@@ -7660,46 +7663,46 @@ var NEWS=[
   ['Suggestions','See something? Say something. 💡 Suggestions at the bottom of the left side: pick Idea or Quick fix needed, say what’s off, and add up to 5 screenshots (crop out client names). Your details come from Setup, so there’s nothing to fill in. Quick fixes reach Jesse right away.'],
   ['Named carriers','Living benefits list Mutual of Omaha - TLE, Americo - Term, Mutual of Omaha - IULE (permanent IUL), NLG - Term/IUL and Other, so the emails and Enroll name the carrier.'],
   ['Additional policies','“+ Add another policy” for anyone in the household. TLE, Americo and IULE price themselves from the person picked; NLG and Other are typed in, with a plan of Term, IUL permanent, Whole life or Other.'],
-  ['Presenting it','A red note on the living-benefits pages reminds you to structure the Quote first. Bright Life and Cigna section 5 is now Hospital indemnity / deductible busters / living benefits, and ACA and Virtual Basic get a Living benefits page when the Quote has them.'],
+  ['Presenting it','A red note on the living-benefits pages reminds you to structure the Quote first. Bright Life and Triad-Cigna section 5 is now Hospital indemnity / deductible busters / living benefits, and ACA and Virtual Basic get a Living benefits page when the Quote has them.'],
   ['Benefit slide-outs and a receipt','Tap the small “i” next to a plan in the presentation to open its benefits at the level picked. Virtual Basic’s price page shows a receipt under the total you say aloud.']
  ]},
  {d:'2026-11-10',t:'The new look, Client View and locking in the plan you present',h:[
   ['A new look','The steps run down a navy rail on the left with “On this page” under them, the household sits on one line at the top of every step, and How to use and Setup walk you in. Every feature you had is still here.'],
   ['Present this plan → Enroll','On the Quote, “Present this plan →” is how a plan gets presented, and every presentation ends with a gold Enroll → button. What you presented is the record: Enroll, the emails and the follow-up all use it. Change the Quote after presenting and it warns you.'],
   ['Enroll with plan edits','Enroll asks: as presented, or with plan edits? Edits happen in one panel at the top of Enroll, including switching the base plan. Anything less than what you presented shows as a gap the client acknowledges.'],
-  ['Enroll names the whole plan','“Cigna PPO 7350 + Manhattan Hospital Indemnity”, with the Cigna 2027 rate guide, and Bright Life and Amaze get their own Enroll cards.'],
+  ['Enroll names the whole plan','“Cigna PPO 7350 + Manhattan Hospital Indemnity”, with the Triad-Cigna 2027 rate guide, and Bright Life and Amaze get their own Enroll cards.'],
   ['Client View, cleaner','One complete plan, no line-by-line prices. Tick what to show: other plans, a side-by-side with the ACA and their current plan (most expensive on the left, with the savings), and the POP Score or TFRA. Examples show what the deductible buster pays them.'],
   ['Share screen','Shares just the MyPopPro window, not your whole screen. Esc stops it.'],
   ['Custom plan','Each column can be any plan and version, the same list as Enroll’s edits, and the column is named after it everywhere.'],
-  ['ACA + protection','Out-of-Pocket now defaults to $1,000 outpatient, and it is included even when the marketplace deductible is $8,000 or more (it was being left out). The Cigna email no longer quotes a rate range.']]},
+  ['ACA + protection','Out-of-Pocket now defaults to $1,000 outpatient, and it is included even when the marketplace deductible is $8,000 or more (it was being left out). The Triad-Cigna email no longer quotes a rate range.']]},
  {d:'2026-11-07',t:'Present: objections for every plan, real claims and Amaze',h:[
   ['Jump buttons on Present','💬 Objections, 🧾 Real claims and 📖 Real stories sit in the Present header and take you straight to that part of the side panel, which now scrolls on its own.'],
-  ['Objections answer for the plan you present','Manhattan, Bright Life, Cigna and ACA + protection each have their own quick answers and follow-ups, so a Bright Life or Cigna client never hears about First Health or ManhattanLife. “That sounds expensive” compares with what you anchored against on the Quote.'],
+  ['Objections answer for the plan you present','Manhattan, Bright Life, Triad-Cigna and ACA + protection each have their own quick answers and follow-ups, so a Bright Life or Triad-Cigna client never hears about First Health or ManhattanLife. “That sounds expensive” compares with what you anchored against on the Quote.'],
   ['Real claims, pictures to text','On Manhattan plans: three real ManhattanLife claims (X-rays, two doctor visits, an outpatient surgery) to open, copy into a text or save as a PDF, with notes on why the client came out ahead.'],
   ['Amaze flyer','What Amaze includes is on the Virtual Basic presentation, on Enroll and in the email. The app setup steps go out only with your own Amaze sign-up link.'],
   ['When the limits reset','Health plan visits and limits reset every January 1; the dental plan’s yearly maximum runs on the policy year.']]},
- {d:'2026-11-05',t:'Bright Life, Cigna, the Decision Tree, ACA + protection and Virtual Basic',h:[
+ {d:'2026-11-05',t:'Bright Life, Triad-Cigna, the Decision Tree, ACA + protection and Virtual Basic',h:[
   ['Bright Life is in','The Health Shield Copay PPO 1250 on the Cigna network, with Hospital Indemnity at $2,000 a stay + $1,500 outpatient, Humana dental and vision for members, its brochure, and its own presentation script. LifeX is off the lineup.'],
   ['Coverage Decision Tree','A step between Intake and Quote: the big picture of what they pay now, whether the ACA is their best fit, and which plans fit — with "Quote this" on every option.'],
   ['ACA + protection','Their own marketplace plan, plus 24-Hour Accident, or the deductible buster (Hospital Indemnity + Out-of-Pocket sized to their deductible), or the buster + dental. Its own script and close: they apply for the ACA, you write the protection.'],
   ['Virtual Basic','The ACA plan alone as the anchor, then Virtual Basic A (healthy, funds tight) and B (unhealthy, funds very tight) built on Amaze telehealth, with its own script.'],
-  ['Would they take them?','Red / amber / green for ManhattanLife, Cigna and Bright Life at the top of the Intake and the Quote, from the health answers you already have.'],
+  ['Would they take them?','Red / amber / green for ManhattanLife, Triad-Cigna and Bright Life at the top of the Intake and the Quote, from the health answers you already have.'],
   ['POP Score reads every plan','The ACA plan, Bright Life and Amaze now count. A big deductible with nothing to cover it costs points; the busters earn them back. Fully built Manhattan reaches 100.'],
   ['Present says what you’re presenting','"Present Manhattan Complete", "Present Bright Life plan", "Present ACA + deductible buster"… and the Enroll page and emails follow the plan they chose.'],
   ['Add your Amaze link','In Setup: your Amaze sign-up link. It goes on Enroll and in the Virtual Basic email. ACA applications you send yourself from HealthSherpa.'],
   ['Care card in your agency’s name','The card is titled with your agency, and on any plan it carries the services you sold them — telehealth and Rx Valet with any ManhattanLife product.'],
-  ['Cigna PPO script','The Cigna (Triad) column now has its own Present script and Enroll steps: who can have it, the health questions, the price range at approval, the documents, and the deadlines.'],
-  ['Key dates on Enroll','A Cigna or Bright Life plan shows its deadlines at the top of Enroll: when the application is due, when it must be signed, when coverage starts and the first draft (marked UNCONFIRMED until the carrier confirms it). Bright Life also shows the last day they can back out.'],
+  ['Triad-Cigna PPO script','The Triad-Cigna column now has its own Present script and Enroll steps: who can have it, the health questions, the price range at approval, the documents, and the deadlines.'],
+  ['Key dates on Enroll','A Triad-Cigna or Bright Life plan shows its deadlines at the top of Enroll: when the application is due, when it must be signed, when coverage starts and the first draft (marked UNCONFIRMED until the carrier confirms it). Bright Life also shows the last day they can back out.'],
   ['Amaze is their telehealth','A Virtual Basic client hears about Amaze’s virtual care, never EasyCare2go: the enrollment email describes what Amaze does, and the Benefits Review, its checklist, the recap and the care card talk Amaze. Rx Valet is told as part of Amaze.'],
   ['Save my Setup','In Setup: Save my Setup puts your details in one small file, and Load my Setup brings them back after a cleared browser or on a new computer. Client files no longer carry your details — open a file from anyone and your own name, agency, email and links stay on everything you send.'],
-  ['Cigna doctor lookup','Preferred Doctors on the Intake now has a Look up Cigna network link beside First Health, for clients going on a Cigna plan.'],
+  ['Triad-Cigna doctor lookup','Preferred Doctors on the Intake now has a Look up Cigna network link beside First Health, for clients going on a Triad-Cigna plan.'],
   ['Bright Life on the event cards','The event examples now run Bright Life through its plan: the deductible, then its copays ($2,500 a hospital stay, $1,000 for the ER), never past its $9,200 out-of-pocket max. Before, a hospital stay showed the whole bill owed. Medical Bill Saver only ever applies to the ManhattanLife packages.'],
   ['The event breakdown reads like a receipt','Click Your plan pays: what the client pays shows as a red minus, every benefit paid to them as a green plus, and a total line adds them up to the net. What the plan pays the hospital is shown in grey and not counted, because it never reaches the client.'],
   ['The client’s choice stays with their plan','Choosing a plan now remembers which lineup it was on. Flip to Manhattan only, ACA or Virtual Basic to compare and nothing there claims to be their choice; a note names what they chose, with Back to their choice, and their package comes back exactly as you built it.'],
   ['Procedure prices moved to Health & Routing','MDsave and FAIR Health now sit in the Health & Routing header, beside “care a doctor recommended, not done yet”, instead of under Current Insurance.']],
   i:[
   ['Bright Life plan','Copay PPO 1250 only (a saved Visit Limit plan still opens). Benefits, prices and the brochure link come from the Health Shield PPO 1250 brochure.'],
-  ['Bright Life script','Nine pages: what it is ("we represent Bright Life" — never sold, never guaranteed issue), copays, doctors on Cigna, prescriptions, the hospital, the health questions and CARES, the price and draft on the 15th, quick answers and next steps.'],
+  ['Bright Life script','Nine pages: what it is ("we represent Bright Life" — never sold, never guaranteed issue), copays, doctors on Triad-Cigna, prescriptions, the hospital, the health questions and CARES, the price and draft on the 15th, quick answers and next steps.'],
   ['ACA deductible on the Quote','The ACA plan’s deductible, out-of-pocket max and coinsurance show in a red box on its column, so Virtual Basic A and B are compared against what the marketplace plan really costs.'],
   ['ACA client view','Columns named for what they are, "adds $X/mo" on top of the marketplace plan, the event examples with the ACA plan paying first and the add-ons paying cash on top, no Medical Bill Saver and no TFRA on an ACA package.'],
   ['Dental on ACA + protection','A line in the dental column only, at $1,500 with no deductible — no more adding it to all three.'],
@@ -7708,8 +7711,8 @@ var NEWS=[
   ['Emails and texts','The ACA enrollment email: "glad I could help get you set up" with the marketplace link, then what you set up for them. Virtual Basic sends the Amaze sign-up.'],
   ['Benefits Review','First Health only appears when they have Affordable Choice.'],
   ['Discovery and more','Discovery reworked from the 3–4 Nov calls, Quick notes on every step, Direction Rx GLP-1 savings in the math, and many smaller fixes.']]},
- {d:'2026-10-27',t:'Cigna (Triad) 2027 rates are in',h:[
-  ['Every Cigna rate is $14 higher','The 2027 Classic Triad guide is a flat +$14.00 a month on every rate: all age bands, all tiers, all plans. It applies to plans starting 12/1/26 or later. A start date before that on the Intake still quotes the 2026 rate, and a blank start date quotes 2027.'],
+ {d:'2026-10-27',t:'Triad-Cigna 2027 rates are in',h:[
+  ['Every Triad-Cigna rate is $14 higher','The 2027 Classic Triad guide is a flat +$14.00 a month on every rate: all age bands, all tiers, all plans. It applies to plans starting 12/1/26 or later. A start date before that on the Intake still quotes the 2026 rate, and a blank start date quotes 2027.'],
   ['HSA plans: higher out-of-pocket','Max out-of-pocket on the 3500 HSA and 5000 HSA went from $6,550 to $7,350 ($14,700 family). Deductibles are unchanged. Check any HSA recommendation again.'],
   ['HSA prescriptions corrected','On the HSA plans, prescriptions are $15 / $65 / $100 / 50% after the deductible, per the 2027 guide. Specialty drugs are 50% on every plan.'],
   ['Plan summaries are still 2026','The 2027 plan summaries (SBCs) have not arrived yet. For a coverage question, the SBC still governs.']]},
@@ -7782,7 +7785,7 @@ var NEWS=[
   ['Objection answers rewritten','“I already have something through work”, “I want to think about it”, “I can’t afford that right now” and “I’ll stick with the ACA plan”.']]},
  {d:'2026-10-10',t:'Present and Enroll',i:[
   ['Present mode','The presentation script, screen by screen, with their name, numbers, doctors and medications filled in. It ends at the close.'],
-  ['Enroll in call order','Life application first, each person’s details to copy in, then the health carriers: ManhattanLife, Cigna and LifeX.'],
+  ['Enroll in call order','Life application first, each person’s details to copy in, then the health carriers: ManhattanLife, Triad-Cigna and LifeX.'],
   ['Send the quote in three steps','Pick the follow-up time (converted to the client’s time zone), save the PDF, and the email is written for you.'],
   ['Enrollment email and post-call text','Written for you, with their brochures, partner benefits, your booking link and your signature.'],
   ['Brochure links','Each plan’s brochures for the client’s state, on the Quote page, in the emails and on Enroll.'],
@@ -7812,7 +7815,7 @@ var NEWS=[
  {d:'2026-09-29',t:'The package builder',i:[
   ['Package builder','One row per product: change levels, add or remove products, or type over a price.'],
   ['Real rates by state','ManhattanLife rates pulled from the portal for every state; products a state doesn’t sell are greyed out.'],
-  ['Three lineups','ManhattanLife, LifeX and Cigna (Triad).'],
+  ['Three lineups','ManhattanLife, LifeX and Triad-Cigna.'],
   ['ⓘ Benefits slide-out','Each product’s benefits for the client’s state.'],
   ['POP Score','How complete each package is, with smart adds to raise it.'],
   ['“What happened” examples','Hospital stay, broken arm, heart attack, cancer year, urgent care, ER and MRI: what each plan pays and what they net.'],
@@ -7861,13 +7864,13 @@ var TOUR=[null,
  {t:'Quote',d:['MyPopPro builds three packages. You see Good / Better / Best; the client sees Essential / Complete / Comprehensive.',
    'Open a row to change a level or add a product; <b>ⓘ</b> shows that product&rsquo;s benefits for their state. Click <b>Present this plan →</b> on the one you’ll walk them through.',
    'Pick an example (a hospital stay, a broken arm) to show what each plan pays. Not today? <b>Send the quote</b> is at the bottom.',
-   'Customize any package with ManhattanLife, Cigna or Bright Life plans, or build on their own ACA plan. The Decision Tree, between Intake and Quote, points you to the right plans from what the Intake knows.']},
+   'Customize any package with ManhattanLife, Triad-Cigna or Bright Life plans, or build on their own ACA plan. The Decision Tree, between Intake and Quote, points you to the right plans from what the Intake knows.']},
  {t:'Present',d:['Click <b>▶ Present</b>. The script plays screen by screen with their name, numbers, doctors and medications filled in.',
    '<b>Back</b> / <b>Next</b> move through it; objections and stories sit at the side.',
    'It ends at <b>The close</b>. Enrolling → Enroll. Not today → Send the quote.',
    'MyPopPro <b>remembers what you presented</b> &mdash; the package, every product and its level &mdash; so it can be checked against what they actually buy.']},
  {t:'Enroll',d:['Life application first: the carrier links, then each person&rsquo;s details to copy in.',
-   'Then the health carriers: ManhattanLife, Cigna and LifeX.',
+   'Then the health carriers: ManhattanLife, Triad-Cigna and LifeX.',
    '<b>Presented vs. enrolling:</b> MyPopPro compares what you presented with what they&rsquo;re actually taking. Same thing? Great. Different &mdash; a lower package, a product left off, a level lowered? It shows you the difference, so you can walk them through what they&rsquo;re giving up before they choose. It keeps everyone honest, and it&rsquo;s recorded for the declination page.',
    'Send the <b>enrollment email</b> (with their brochures) and the <b>enrollment text</b> &mdash; both written for the plans they chose and their details.',
    'Never type a Social Security or bank number into the tool. Save with the 💾 tab when you&rsquo;re done; one file holds the call and the quote.']},
@@ -8307,7 +8310,7 @@ function renderRightFit(){ var el=$('rightFit'); if(!el) return; if(!RIGHT_FIT_O
    giving its reason, then one recommendation - "lead with one, show up to three" - that the Quote picks up.
    Who takes them = csVerdicts() (afc-rules / triad-rules / brightlife-rules). Prices = the builder's own defaults,
    priced without touching the client's packages. Routing (Jesse, 1 Nov):
-     both Manhattan and Cigna: price -> Manhattan; wants major medical -> Cigna; coverage -> Cigna when it beats their
+     both Manhattan and Triad-Cigna: price -> Manhattan; wants major medical -> Triad-Cigna; coverage -> Triad-Cigna when it beats their
        true cost now, else Manhattan.  One of them -> that one.  Bright Life only -> Bright Life.
      none: money -> talk to your manager/mentor (Aither Health / Amerus, guaranteed acceptance); no money -> Virtual Basic.
      over budget -> Manhattan Essential, Bright Life, then Virtual Basic (healthy: Amaze + HI + Out-of-Pocket + Accident;
@@ -8345,7 +8348,7 @@ function dtFacts(){ var I=S.intake||{}, Cu=curIn(), v=csVerdicts(), f=rightFitFa
   /* 03 is about HOW they want to use a plan - fixed benefits (Manhattan POP) or major medical (Cigna / Bright Life).
      Health is underwriting's job: a condition on the Intake doesn't vote here (Jesse, 2 Nov). "Wants to save significantly"
      outweighs every major-medical tick - the agent then explains the trade (Jesse, 2 Nov). A pregnancy still rules
-     Manhattan out through underwriting, so that client goes on to Cigna or Bright Life anyway. */
+     Manhattan out through underwriting, so that client goes on to Triad-Cigna or Bright Life anyway. */
   if(pick('baby')) can.ml=false;   /* ManhattanLife declines the household during a pregnancy - a hand tick counts too */
   var save=!!D.save, mmWhy=[];
   if((S.rightFit||{}).mm) mmWhy.push('Client says they want major medical');
@@ -8360,7 +8363,7 @@ function dtRoute(F){ var c=F.c||F.can, P=F.P, B=F.budget, G=glp1Saving().mo, fit
   if(G>0&&B>0) R.why.push('Switching their GLP-1 to Direction Rx saves '+fmt(G)+'/mo, so a package up to '+fmt(B+G)+'/mo still nets out inside their '+fmt(B)+' budget.');
   var opt={ml:{id:'ml',lineup:'mh',tab:'better',label:'Manhattan — '+TIER_NAME.better,price:P.core.sum},
     mlE:{id:'mlE',lineup:'mh',tab:'good',label:'Manhattan — '+TIER_NAME.good,price:P.ess.sum},
-    cg:{id:'cg',lineup:'lx-mh-cg',tab:'best',label:'Cigna (USA Health Triad 7350)',price:P.cg.sum},
+    cg:{id:'cg',lineup:'lx-mh-cg',tab:'best',label:'Triad-Cigna (USA Health 7350)',price:P.cg.sum},
     bl:{id:'bl',lineup:'lx-mh-cg',tab:'good',label:'Bright Life',price:P.bl.sum},
     vb:{id:'vb',lineup:'vb',tab:'better',label:'Safety net A — real out-of-pocket protection',price:AMAZE_MO+P.vbAdd.sum},
     vbs:{id:'vbs',lineup:'vb',tab:'best',label:'Safety net B — basic protection',price:AMAZE_MO+P.vbAcc.sum},
@@ -8378,7 +8381,7 @@ function dtRoute(F){ var c=F.c||F.can, P=F.P, B=F.budget, G=glp1Saving().mo, fit
     if(!broke){ var alt=F.mm?((c.cg&&!F.cgDear)?opt.cg:c.bl?opt.bl:c.cg?opt.cg:null):(c.ml?opt.ml:null); if(alt) R.alts.push(alt); }
     return Object.assign({},pick,R); }
   /* nobody takes them → the exception path, whatever the budget (Jesse, 2 Nov: "if they really are unhealthy") */
-  if(none){ R.why.push('ACA is ruled out, and Manhattan, Cigna and Bright Life all say no on what’s in the Intake → the exception path. Guaranteed acceptance is a conversation with your manager/mentor.');
+  if(none){ R.why.push('ACA is ruled out, and Manhattan, Triad-Cigna and Bright Life all say no on what’s in the Intake → the exception path. Guaranteed acceptance is a conversation with your manager/mentor.');
     R.alts.push(opt.vbs); return Object.assign({},opt.mgr,R); }
   /* 04 · a major budget limit → the safety net: A if ManhattanLife takes them, B if not */
   if(F.broke){ var lead0=c.ml?opt.vb:opt.vbs;
@@ -8389,22 +8392,22 @@ function dtRoute(F){ var c=F.c||F.can, P=F.P, B=F.budget, G=glp1Saving().mo, fit
   /* 03 · major medical */
   if(F.mm){ R.why.push('Major medical is the point: '+F.mmWhy.map(esc).join('; ')+'.');
     /* 04 decides between the two: room in the budget → Cigna; tighter → Bright Life, about half Cigna's price */
-    if(c.cg&&!F.cgDear){ lead=opt.cg; var cgFits=!(B>0)||P.cg.sum<=B, room=cgFits?'it fits the budget':'budget isn’t the limit (Cigna is '+fmt(P.cg.sum)+'/mo against the '+fmt(B)+' on the Intake)';
-      R.why.push((F.baby?'Cigna — '+room+'; ask USA Health about the pregnancy before applying':'Cigna takes them and '+room)+' — the 7350 plan, paired with the deductible buster.'); if(c.ml) R.alts.push(opt.ml); }
+    if(c.cg&&!F.cgDear){ lead=opt.cg; var cgFits=!(B>0)||P.cg.sum<=B, room=cgFits?'it fits the budget':'budget isn’t the limit (Triad-Cigna is '+fmt(P.cg.sum)+'/mo against the '+fmt(B)+' on the Intake)';
+      R.why.push((F.baby?'Triad-Cigna — '+room+'; ask USA Health about the pregnancy before applying':'Triad-Cigna takes them and '+room)+' — the 7350 plan, paired with the deductible buster.'); if(c.ml) R.alts.push(opt.ml); }
     else if(c.cg&&F.cgDear&&c.ml){   /* Jesse, 2 Nov: they want major medical, but budget's a problem and Cigna is too much - back up to Manhattan, Bright Life as the other way down */
       var mlB=fit(opt.ml.price)?opt.ml:fit(opt.mlE.price)?opt.mlE:opt.mlE, blCheaper=c.bl&&opt.bl.price<mlB.price;
       lead=blCheaper?opt.bl:mlB; R.backUp=!blCheaper;
-      R.why.push('Budget is a major consideration and Cigna ('+fmt(P.cg.sum)+'/mo) is too expensive → '+(blCheaper?'Bright Life is the cheapest that still takes them, at '+fmt(opt.bl.price)+'/mo — less than Manhattan’s '+fmt(mlB.price)+'.':'back to Manhattan: '+fmt(mlB.price)+'/mo'+(c.bl?', less than Bright Life’s '+fmt(opt.bl.price):'')+'. They don’t get the network card, but they keep real protection at a price they can live with.'));
+      R.why.push('Budget is a major consideration and Triad-Cigna ('+fmt(P.cg.sum)+'/mo) is too expensive → '+(blCheaper?'Bright Life is the cheapest that still takes them, at '+fmt(opt.bl.price)+'/mo — less than Manhattan’s '+fmt(mlB.price)+'.':'back to Manhattan: '+fmt(mlB.price)+'/mo'+(c.bl?', less than Bright Life’s '+fmt(opt.bl.price):'')+'. They don’t get the network card, but they keep real protection at a price they can live with.'));
       if(c.bl) R.alts.push(blCheaper?mlB:opt.bl); }
-    else if(c.bl){ lead=opt.bl; R.why.push((c.cg?'Cigna is too expensive for their budget':'Cigna won’t take them')+' → Bright Life: a limited-benefit PPO with co-pays on the Cigna network.'); if(c.ml) R.alts.push(opt.ml); }
-    else if(c.ml){ lead=opt.ml; R.why.push((c.cg?'Cigna is too expensive':'Cigna won’t take them')+' and Bright Life won’t either → Manhattan’s package is the right fit.'); } }
+    else if(c.bl){ lead=opt.bl; R.why.push((c.cg?'Triad-Cigna is too expensive for their budget':'Triad-Cigna won’t take them')+' → Bright Life: a limited-benefit PPO with co-pays on the Cigna network.'); if(c.ml) R.alts.push(opt.ml); }
+    else if(c.ml){ lead=opt.ml; R.why.push((c.cg?'Triad-Cigna is too expensive':'Triad-Cigna won’t take them')+' and Bright Life won’t either → Manhattan’s package is the right fit.'); } }
   else if(c.ml){ lead=opt.ml; R.why.push('ACA is ruled out and fixed benefits fit how they want to use a plan'+(F.save?' — they’d rather save significantly, even with a bit of extra work':'')+' → the Manhattan package of protection. Start in the middle and go up or down.');
-    if(F.save&&F.mmWhy.length){ R.why.push('They also said: '+F.mmWhy.map(esc).join('; ')+'. Saving comes first, so explain the trade: Manhattan pays set cash amounts when something happens and they file the claim, instead of co-pays on a network card. Show Cigna'+(c.bl?' or Bright Life':'')+' beside it so they see what the ease costs each month.');
+    if(F.save&&F.mmWhy.length){ R.why.push('They also said: '+F.mmWhy.map(esc).join('; ')+'. Saving comes first, so explain the trade: Manhattan pays set cash amounts when something happens and they file the claim, instead of co-pays on a network card. Show Triad-Cigna'+(c.bl?' or Bright Life':'')+' beside it so they see what the ease costs each month.');
       var mmAlt=c.cg?opt.cg:c.bl?opt.bl:null; if(mmAlt) R.alts.push(mmAlt); }
     else if(c.cg&&!F.cgDear) R.alts.push(opt.cg); }
-  else if(c.cg&&!F.cgDear){ lead=opt.cg; R.why.push('Manhattan won’t take them; Cigna will, and it fits the budget.'); }
-  else if(c.cg){ lead=opt.cg; R.why.push('Manhattan won’t take them; Cigna will.'); }
-  else if(c.bl){ lead=opt.bl; R.why.push('Manhattan and Cigna both say no; nothing on Bright Life’s form stops it yet.'); }
+  else if(c.cg&&!F.cgDear){ lead=opt.cg; R.why.push('Manhattan won’t take them; Triad-Cigna will, and it fits the budget.'); }
+  else if(c.cg){ lead=opt.cg; R.why.push('Manhattan won’t take them; Triad-Cigna will.'); }
+  else if(c.bl){ lead=opt.bl; R.why.push('Manhattan and Triad-Cigna both say no; nothing on Bright Life’s form stops it yet.'); }
   if(lead&&/^ml/.test(lead.id)&&F.prem>0) R.why.push(lead.tab==='best'?'Comprehensive is '+fmt(lead.price)+'/mo — no more than the '+fmt(F.prem)+'/mo they pay now, so give them the most coverage for the same money.':lead.tab==='better'?'Complete fits inside the '+fmt(F.prem)+'/mo they pay now; Comprehensive would be '+fmt(P.comp.sum)+'.':'Even Complete is more than the '+fmt(F.prem)+'/mo they pay now — Essential is '+fmt(P.ess.sum)+'.');
   if(c.bl&&lead&&lead.id!=='bl'&&R.alts.length<2) R.alts.push(opt.bl);
   /* 04 is the agent's word on budget: when Cigna isn't too expensive there, the Intake figure doesn't drop it (Jesse's
@@ -8414,7 +8417,7 @@ function dtRoute(F){ var c=F.c||F.can, P=F.P, B=F.budget, G=glp1Saving().mo, fit
     if(down){ R.alts=[was].concat(F.save&&F.mmWhy.length?R.alts:[]); lead=down;   /* keep the major-medical comparison the explanation promises */ R.why.push('→ '+down.label+' fits the budget.'); }
     else { var cands=[was,c.ml&&opt.mlE,c.bl&&opt.bl].filter(Boolean).sort(function(a,b){ return a.price-b.price; }); if(cands[0].id!==was.id){ R.alts=[was]; lead=cands[0]; }
       R.why.push('Nothing on the shelf fits '+fmt(B)+'/mo → '+lead.label+' is the cheapest that takes them, at '+fmt(lead.price)+'/mo. If Manhattan and Bright Life are both well beyond their budget and they won’t budge, answer YES at 05 for the safety net.'); } }
-  if(!lead){ lead=opt.mgr; R.why.push('Manhattan, Cigna and Bright Life all say no on what’s in the Intake → the exception path. Guaranteed acceptance is a conversation with your manager/mentor.'); R.alts.push(opt.vbs); }
+  if(!lead){ lead=opt.mgr; R.why.push('Manhattan, Triad-Cigna and Bright Life all say no on what’s in the Intake → the exception path. Guaranteed acceptance is a conversation with your manager/mentor.'); R.alts.push(opt.vbs); }
   R.alts=R.alts.filter(function(x,i,a){ return x&&x.id!==lead.id&&a.indexOf(x)===i; }).slice(0,2);
   return Object.assign({},lead,R); }
 /* The tree measures against the same baseline as the Quote (Budget & Notes "Anchor against": ACA bronze or the current
@@ -8446,9 +8449,9 @@ function renderTree(){ var host=$('dtHost'); if(!host) return; var C=S.client||{
     +(F.f.e&&F.f.e.ok?'<div class="dt-aca">ACA checked first: about <b>'+fmt(F.acaNet)+'/mo</b> after subsidy'+(F.acaDed?' with a '+fmt(F.acaDed)+' deductible':'')+'. '+(F.f.aca.length?'<b>It’s the strongest fit.</b>':'Not the strongest fit on what we know.')+'</div>':'')
     +'<table class="dt-tab"><thead><tr><th>Option</th><th>Will they take them?</th><th class="r">Price</th><th class="r">Monthly vs '+(BB?esc(BB.short):'now')+'</th><th class="r">True cost vs '+(BB?esc(BB.short):'now')+'</th></tr></thead><tbody>'
     +row('Manhattan — '+TIER_NAME.good,'ml',P.ess)+row('Manhattan — '+TIER_NAME.better,'ml',P.core,'the core package')+row('Manhattan — '+TIER_NAME.best,'ml',P.comp)
-    +row('Cigna (USA Health Triad)','cg',P.cg,'major medical · Triad '+(P.cg.c&&P.cg.c.triadPlan||'7350'))+row('Bright Life','bl',P.bl,'Cigna PPO · no brand or specialty drugs')
+    +row('Triad-Cigna (USA Health)','cg',P.cg,'major medical · Triad '+(P.cg.c&&P.cg.c.triadPlan||'7350'))+row('Bright Life','bl',P.bl,'Cigna PPO · no brand or specialty drugs')
     +'</tbody></table>'
-    +'<div class="dt-why3">'+['ml','cg','bl'].map(function(k){ var L=v[k].L; if(!L.length) return ''; return '<div><b>'+{ml:'Manhattan',cg:'Cigna',bl:'Bright Life'}[k]+'</b><ul>'+dtWhy(L,3)+'</ul></div>'; }).join('')+'</div>'
+    +'<div class="dt-why3">'+['ml','cg','bl'].map(function(k){ var L=v[k].L; if(!L.length) return ''; return '<div><b>'+{ml:'Manhattan',cg:'Triad-Cigna',bl:'Bright Life'}[k]+'</b><ul>'+dtWhy(L,3)+'</ul></div>'; }).join('')+'</div>'
     +(F.budget?'<div class="dt-bud">Budget: <b>'+fmt(F.budget)+'/mo</b></div>':'<div class="dt-bud">No budget on the Intake — add their max monthly to test it.</div>')+'</div>';
   /* 2 · Kyle's tree, drawn like his PDF (Jesse, 1 Nov): every question answers YES or NO beside it, the ticks under it
      decide which, and the arrow out of it says where that answer goes. This client's path is gold; what they can't
@@ -8483,7 +8486,7 @@ function renderTree(){ var host=$('dtHost'); if(!host) return; var C=S.client||{
         +'<div class="dtf-yes'+lit(isACA)+'">◀ YES — ACA + optional support may be the right fit</div>'
         +node(isACA?' lit':'','ACA PATH','t-aca','ACA + optional support','Choose the ACA plan they qualify for'+(F.acaNet?' (about '+fmt(F.acaNet)+'/mo)':'')+'. Then the deductible buster: Hospital Indemnity Select + Out-of-Pocket sized to their deductible'+(P.buster.sum?' = <b>'+fmt(P.buster.sum)+'/mo</b>':'')+' + dental. <i>Always say you checked ACA first.</i>',null,isACA?R.price:0,'acab')
         +'<div class="dtf-node dtf-exc'+(id==='mgr'?' lit':'')+'"><div class="dtf-top"><span class="dtf-tag t-exc">EXCEPTION PATH</span>'+(id==='mgr'?'<span class="dtf-you">★ Right fit</span>':'')+'</div><div class="dtf-nm">Talk to your manager/mentor</div>'
-          +'<div class="dtf-bd">When Manhattan, Cigna and Bright Life all say no — or they’re too unhealthy for the safety net’s ManhattanLife cover and need real medical.<ol><li>Revisit ACA.</li><li>Guaranteed acceptance, worked out with your manager: <span class="dtf-pill">Aither Health</span> medical (individual, no health questions, Enrollment First) · <span class="dtf-pill">Amerus</span></li>'
+          +'<div class="dtf-bd">When Manhattan, Triad-Cigna and Bright Life all say no — or they’re too unhealthy for the safety net’s ManhattanLife cover and need real medical.<ol><li>Revisit ACA.</li><li>Guaranteed acceptance, worked out with your manager: <span class="dtf-pill">Aither Health</span> medical (individual, no health questions, Enrollment First) · <span class="dtf-pill">Amerus</span></li>'
           +'<li>Guaranteed-acceptance add-ons on the same Enrollment First shelf, in place of ManhattanLife’s: <span class="dtf-pill">5Star hospital indemnity</span> from $76/mo · <span class="dtf-pill">5Star accident</span> from $24.61/mo · <span class="dtf-pill">TrioMed</span> accident + critical illness (GA, TX, AZ — not FL) · <span class="dtf-pill">Pre-Med Defender GAP</span> only with Aither’s Bronze 6500.</li></ol><span class="dt-no">Guaranteed acceptance ≠ full coverage.</span></div></div>'
       +'</div>'
       +'<div class="dtf-right">'
@@ -8498,7 +8501,7 @@ function renderTree(){ var host=$('dtHost'); if(!host) return; var C=S.client||{
           +tick('mm',!!(S.rightFit||{}).mm,'Client says they want major medical')
           +tick('ease',!!D.ease,'Wants ease (a traditional plan: co-pays, a network, no claim forms) and has plenty of room in their budget')
           +tick('baby',F.baby,'Pregnant or planning a pregnancy',(F.baby?'Manhattan isn’t an option · '+['cg','bl'].map(function(k){ var lv=v[k].lvl; if(!F.auto.baby&&lv==='green') lv='amber';   /* ticked by hand: the Intake never asked them */
-            return {cg:'Cigna',bl:'Bright Life'}[k]+': '+({green:'takes them',amber:'check first',red:'no',none:'check first'}[lv]||'check first')+(k==='bl'&&lv!=='red'?' (its form asks about pregnancy)':''); }).join(' · '):'Manhattan won’t take the household')+(D.baby==null&&F.auto.baby?' · from the Intake':''))
+            return {cg:'Triad-Cigna',bl:'Bright Life'}[k]+': '+({green:'takes them',amber:'check first',red:'no',none:'check first'}[lv]||'check first')+(k==='bl'&&lv!=='red'?' (its form asks about pregnancy)':''); }).join(' · '):'Manhattan won’t take the household')+(D.baby==null&&F.auto.baby?' · from the Intake':''))
           +'<div class="dtf-grp">Points to fixed benefits (Manhattan)</div>'
           +tick('save',!!D.save,'Wants to save significantly on their monthly cost, even if it means a little extra work on their part',D.save&&F.mmWhy.length?'outweighs the major-medical ticks above — explain the trade':'filing a claim when something happens')
           +(intakeMM.length?'<div class="dtf-auto">On the Intake: '+intakeMM.map(esc).join(' · ')+'</div>':'')+'</div></div>'
@@ -8506,12 +8509,12 @@ function renderTree(){ var host=$('dtHost'); if(!host) return; var C=S.client||{
         +'<div class="dtf-pair">'
           +node(st('ml',['ml','mlE']),'BETTER · CORE','t-ml','ManhattanLife POP','The default private recommendation. The core seven: Affordable Choice, hospital, out-of-pocket, accident, dental, home health (pays for itself on 3+ meds), living benefits. Start in the middle; go up or down by what they pay now.','ml',/^ml/.test(id)?R.price:P.core.sum,/^ml/.test(id)?id:'ml')
           +'<div class="dtf-mid">WANTS MAJOR MEDICAL ▶</div>'
-          +node(st('cg',['cg']),'BEST · MAJOR MEDICAL','t-cg','USA Health Triad (Cigna)',(F.cgDear&&c.cg?'<b class="dt-no">Over their likely budget.</b> ':'')+'The 7350 plan, paired with the deductible buster. Traditional co-pays and a Cigna network. “Typically uninsurable” isn’t no — but a drug on Cigna’s auto-decline list is.','cg',P.cg.sum,'cg')
+          +node(st('cg',['cg']),'BEST · MAJOR MEDICAL','t-cg','Triad-Cigna (USA Health)',(F.cgDear&&c.cg?'<b class="dt-no">Over their likely budget.</b> ':'')+'The 7350 plan, paired with the deductible buster. Traditional co-pays and a Cigna network. “Typically uninsurable” isn’t no — but a drug on Triad-Cigna’s auto-decline list is.','cg',P.cg.sum,'cg')
         +'</div>'
         /* 04 */
         +arrow(!isACA,'')
         +'<div class="dtf-node dtf-q'+lit(!isACA&&budgetQ)+'"><div class="dtf-qh"><div class="dtf-nm"><span class="dtf-n">04</span> Is budget a major consideration?</div><span class="dtf-ans '+(budgetQ?'y':'n')+'">'+(budgetQ?'YES':'NO')+'</span></div>'
-          +'<div class="dtf-ticks">'+tick('cgDear',F.cgDear,'Cigna is too expensive for their likely budget',F.budget?'Cigna '+fmt(P.cg.sum)+' against '+fmt(F.budget)+(D.cgDear==null?' · from the Intake':''):(D.cgDear==null?'no budget on the Intake':''))
+          +'<div class="dtf-ticks">'+tick('cgDear',F.cgDear,'Triad-Cigna is too expensive for their likely budget',F.budget?'Triad-Cigna '+fmt(P.cg.sum)+' against '+fmt(F.budget)+(D.cgDear==null?' · from the Intake':''):(D.cgDear==null?'no budget on the Intake':''))
           +'</div>'+(R.backUp&&/^ml/.test(id)?'<div class="dtf-back">▲ Budget wins → back up to <b>ManhattanLife POP</b> · '+fmt(R.price)+'/mo'+(c.bl?' — less than Bright Life':'')+'</div>':'')+'</div>'
         +arrow(id==='bl'||(R.backUp&&R.alts.some(function(a){ return a.id==='bl'; })),R.backUp?'▼ OR BRIGHT LIFE, IF THEY’D RATHER HAVE THE NETWORK CARD':'WANTS MAJOR MEDICAL, BUT CIGNA IS TOO MUCH → BRIGHT LIFE')
         +node(st('bl',['bl']),'GOOD · BUDGET','t-bl','Bright Life','Limited-benefit PPO with co-pays on the Cigna network — the major-medical feel for less. Healthy people only: an annual check-up on an old condition counts as ongoing care. No specialty drugs.','bl',P.bl.sum,'bl')
@@ -8552,7 +8555,7 @@ function renderFlags(){
   el.innerHTML=f.length? f.map(function(t){return '<div class="flagbox">⚠ '+esc(t)+'</div>';}).join('') : '';
 }
 /* Key dates (Jesse, 5 Nov; Health ZONE's rule): at the top of Enroll, highlighted, for the plans that live or die on a date.
-   Cigna: application in by the 15th, signed by the 25th, first draft around the 27th of the month before the start. Bright Life: signed by the 20th, first
+   Triad-Cigna: application in by the 15th, signed by the 25th, first draft around the 27th of the month before the start. Bright Life: signed by the 20th, first
    draft on the 15th, and they can still back out up to 3 days before the start date. The draft date is never filled in:
    it shows UNCONFIRMED until the carrier's confirmed date is entered on the Benefits Review setup. */
 /* ===== Carrier submission cutoffs (Jesse via Health ZONE, 5 Dec 2026): agent-only note on Present's close and on Enroll.
@@ -8601,7 +8604,7 @@ function renderEnroll(){
   var useA=actualOn()&&S.actual.from===t, pt=useA?'actual':t, pk=S.packages[pt]||{products:[]}, c=effCfg(pt);
   if($('enCutoffs')) $('enCutoffs').innerHTML=cutoffNoteHTML(pt);
   var name=S.client.pname||'Client'; if(S.client.sname) name+=' & '+S.client.sname;
-  var carrierOf=function(p){ if(p.k==='base') return c.base==='lifex'?'LifeX (E123 site)':c.base==='brightlife'?'Bright Life (hired as a Wellness Associate)':c.base==='aca'?'The marketplace — you send the application from HealthSherpa':c.base==='amaze'?'Amaze — care access, not insurance':'Cigna — USA Health / Triad (1Enrollment)';
+  var carrierOf=function(p){ if(p.k==='base') return c.base==='lifex'?'LifeX (E123 site)':c.base==='brightlife'?'Bright Life (hired as a Wellness Associate)':c.base==='aca'?'The marketplace — you send the application from HealthSherpa':c.base==='amaze'?'Amaze — care access, not insurance':'Triad-Cigna — USA Health (1Enrollment)';
     if(p.k==='lbx'){ var cs=lbxList(c).map(lbCarName).filter(function(v,i,a){ return a.indexOf(v)===i; }); return cs.length===1?cs[0]:'Additional living benefits — '+cs.join(', '); }
     if(isLBk(p.k)){ var lco=(c.lb||{})[p.k.slice(2)]||{}; if(lbManual(lco.carrier)) return lbCarName(lco);
       var nm=String(p.name||''); if(/americo/i.test(nm)) return 'Americo'; if(/mutual|omaha/i.test(nm)) return 'Mutual of Omaha';   // the policy actually priced
@@ -8611,7 +8614,7 @@ function renderEnroll(){
   var rows=(pk.products||[]).filter(function(p){ return (+p.monthly||0)>0; }), groups={}, order=[];
   rows.forEach(function(p){ var g=carrierOf(p); if(!groups[g]){ groups[g]=[]; order.push(g); } groups[g].push(p); });
   var total=rows.reduce(function(s2,p){ return s2+(+p.monthly||0); },0);
-  var sname=function(p){ var sl=PB_SLOTS.filter(function(x){ return x.k===p.k; })[0]; return p.k==='base'?(c.base==='lifex'?'LifeX health plan':c.base==='brightlife'?blPlanName(c):c.base==='aca'?'Their ACA plan'+(acaIn().plan?' — '+acaIn().plan:''):c.base==='amaze'?'Amaze telehealth':'Cigna PPO'):(sl?sl.name:p.name); };
+  var sname=function(p){ var sl=PB_SLOTS.filter(function(x){ return x.k===p.k; })[0]; return p.k==='base'?(c.base==='lifex'?'LifeX health plan':c.base==='brightlife'?blPlanName(c):c.base==='aca'?'Their ACA plan'+(acaIn().plan?' — '+acaIn().plan:''):c.base==='amaze'?'Amaze telehealth':'Triad-Cigna PPO'):(sl?sl.name:p.name); };
   var h='<div class="enroll-card">'
     +'<div class="en-hd"><div><div class="en-nm">'+esc(name)+'</div><div class="en-pk">Enrolling: <b>'+(useA?esc(planLabel(actualSnap())):esc(planLabel(pkSnap(t)||{name:tierDisp(t)})))+'</b>'+(useA&&S.actual.how==='edited'?' <i>with plan edits</i>':'')+(chosenTier()?'':' <span class="en-warn">— no package chosen yet; showing '+esc(tierDisp(t))+'. Mark the client’s choice on the builder or in Client View.</span>')+'</div></div>'
     +'<div class="en-tot"><span>Monthly</span><b>'+fmt2(total)+'</b></div></div>';
@@ -8627,7 +8630,7 @@ function renderEnroll(){
   $('lnkCigna').href=CIGNA_URL;
   if($('lnkSparkle')){ $('lnkSparkle').href=SPARKLE.enroll; $('lnkSparkle').style.display=rows.some(function(p){ return p.k==='dvh'&&/Sparkle/.test(String(p.name||'')); })?'':'none'; }
   /* the standards are always on the page (Jesse, 2026-10-08): life - Mutual of Omaha, National Life Group, Americo;
-     health - Manhattan, Cigna, LifeX. Sparkle dental only when this package has it. */
+     health - Manhattan, Triad-Cigna, LifeX. Sparkle dental only when this package has it. */
   ['lnkMutual','lnkNLG','lnkAmerico','lnkManhattan','lnkCigna'].forEach(function(id){ if($(id)) $(id).style.display=''; });
   /* Bright Life (sandbox): only when this package is built on it */
   (function(){ var on=blOn(), mine=c.base==='brightlife'; if($('lnkBrightlife')){ $('lnkBrightlife').href=BL_URL; $('lnkBrightlife').style.display=on?'':'none'; } if($('lnkBrightlifeAgent')){ $('lnkBrightlifeAgent').href=BL_AGENT_URL; $('lnkBrightlifeAgent').style.display=on&&mine?'':'none'; }
@@ -8640,12 +8643,12 @@ function renderEnroll(){
   (function(){ var any=order.length>0&&!!chosenTier(), has=function(re){ return order.some(function(g){ return re.test(g); }); },
       show=function(id,on){ var a=$(id); if(a&&on===false) a.style.display='none'; };
     show('lnkManhattan',!any||has(/^ManhattanLife/));
-    show('lnkCigna',!any||has(/^Cigna/));
+    show('lnkCigna',!any||has(/^(Triad-)?Cigna/));
     show('lnkBrightlife',!any||has(/^Bright Life/)); show('lnkBrightlifeAgent',!any||has(/^Bright Life/));
     show('lnkAmaze',!any||has(/^Amaze/));
     show('lnkHealthSherpa',!any||has(/marketplace/i));
     show('lnkAmazeDoc',false); show('lnkAmazeSetup',false);
-    ['lnkManhattan','lnkCigna','lnkAmaze','lnkHealthSherpa'].forEach(function(id){ var a=$(id); if(a&&((id==='lnkManhattan'&&(!any||has(/^ManhattanLife/)))||(id==='lnkCigna'&&(!any||has(/^Cigna/)))||(id==='lnkAmaze'&&(!any||has(/^Amaze/)))||(id==='lnkHealthSherpa'&&(!any||has(/marketplace/i))))) a.style.display=''; });
+    ['lnkManhattan','lnkCigna','lnkAmaze','lnkHealthSherpa'].forEach(function(id){ var a=$(id); if(a&&((id==='lnkManhattan'&&(!any||has(/^ManhattanLife/)))||(id==='lnkCigna'&&(!any||has(/^(Triad-)?Cigna/)))||(id==='lnkAmaze'&&(!any||has(/^Amaze/)))||(id==='lnkHealthSherpa'&&(!any||has(/marketplace/i))))) a.style.display=''; });
     var hn=$('enLinkHint'); if(hn&&any&&!has(/^Amaze/)) hn.style.display='none'; })();
   enrollScript(); enrollPeople();
   /* Triad flow (sandbox): the Cigna enrollment steps up top; the ManhattanLife wrap-up script is not theirs */
@@ -8837,7 +8840,7 @@ function mmnV(){ return String(((S||{}).intake||{}).mmn||''); }
 
 function presentTier(){ return chosenTier()||S.activeTab||'best'; }
 /* "Enrolling as presented": the enrollment starts fresh from the plan just presented - every presentation's Enroll button
-   (Manhattan's script close, and Cigna / Bright Life / ACA / Amaze's "Go to Enroll"). Jesse, 7 Nov: presenting Cigna after
+   (Manhattan's script close, and Triad-Cigna / Bright Life / ACA / Amaze's "Go to Enroll"). Jesse, 7 Nov: presenting Triad-Cigna after
    Manhattan went to Enroll still holding the Manhattan plan. */
 function enrollAsPresented(){ EN_EDIT=null; var pt=presentTier(); chosenSet(pt); if(!recIsPlan(S.rec,pt)) recLock(pt);   /* reached Present from the sidebar: what's on screen is what was presented */
   actualSeed(pt); S.actual.how='presented'; S.elected=actualSnap(); S.elected.locked=1; autosave(); celebrate('confetti',enrollCheer()); goStep('enroll'); }
@@ -8903,9 +8906,9 @@ function celebrate(kind,label){ try{
     if(now-t0<9000) requestAnimationFrame(step); else cv.remove(); })(t0);
 }catch(e){} }
 /* LifeX and Cigna (Jesse, 9 Oct): Present plays the Manhattan script and Enroll is built around Manhattan, so a
-   LifeX or Cigna plan gets a note instead of the script - the quote email and Enroll's data capture still work. */
+   LifeX or Triad-Cigna plan gets a note instead of the script - the quote email and Enroll's data capture still work. */
 var NONMH={lifex:{name:'LifeX',full:'LifeX $500 PPO',url:function(){ return LIFEX_URL; },lab:'LifeX — 1Enrollment client enrollment'},
-  triad:{name:'Cigna',full:'Cigna PPO (Triad)',url:function(){ return CIGNA_URL; },lab:'Cigna PPO (USA Health / Triad) — 1Enrollment'},
+  triad:{name:'Triad-Cigna',full:'Triad-Cigna PPO',url:function(){ return CIGNA_URL; },lab:'Triad-Cigna PPO (USA Health) — 1Enrollment'},
   brightlife:{name:'Bright Life',full:'a Bright Life health plan',url:function(){ return BL_URL; },lab:'Bright Life — client application'}};
 function tierNonMh(t){ var b=t&&effCfg(t).base; return (b&&NONMH[b])?NONMH[b]:null; }
 function nonMhNotice(t){ var N=tierNonMh(t); if(!N) return; var first=((S.client.pname||'').trim().split(/\s+/)[0])||'your client';
@@ -8955,7 +8958,7 @@ function presentApplyPlan(t){ var pk=S.packages[t]||{}, c=effCfg(t), prods=(pk.p
   var ml=prods.filter(function(p){ return ['afc','his','acc','gap','chas','hhc','sdr'].indexOf(p.k)>=0||(p.k==='dvh'&&!/Sparkle/.test(p.name)); });
   if(ml.length) steps.push({car:'ManhattanLife — one application',url:MANHATTAN_URL,why:'All the ManhattanLife pieces go on one application.',items:ml});
   var base=prods.filter(function(p){ return p.k==='base'; });
-  if(base.length) steps.push(c.base==='lifex'?{car:'LifeX — client enrollment',url:LIFEX_URL,why:'LifeX makes the client a LifeX employee; enroll on its page.',items:base}:c.base==='brightlife'?{car:'Bright Life — hire and enroll',url:BL_URL,why:'Bright Life hires the client as a Wellness Associate (a W-2 job) after its health form; enroll on its page. Cutoff the 20th for a 1st-of-month start; the premium drafts on the 15th.',items:base}:{car:'Cigna (USA Health / Triad) — 1Enrollment',url:CIGNA_URL,why:'Cigna enrolls through 1Enrollment.',items:base});
+  if(base.length) steps.push(c.base==='lifex'?{car:'LifeX — client enrollment',url:LIFEX_URL,why:'LifeX makes the client a LifeX employee; enroll on its page.',items:base}:c.base==='brightlife'?{car:'Bright Life — hire and enroll',url:BL_URL,why:'Bright Life hires the client as a Wellness Associate (a W-2 job) after its health form; enroll on its page. Cutoff the 20th for a 1st-of-month start; the premium drafts on the 15th.',items:base}:{car:'Triad-Cigna (USA Health) — 1Enrollment',url:CIGNA_URL,why:'Triad-Cigna enrolls through 1Enrollment.',items:base});
   var sp=prods.filter(function(p){ return p.k==='dvh'&&/Sparkle/.test(p.name); });
   if(sp.length) steps.push({car:'Sparkle Care Dental — 1Enrollment',url:SPARKLE.enroll,why:'Separate enrollment.',items:sp});
   var me=prods.filter(function(p){ return p.k==='mec'; });
@@ -9078,7 +9081,7 @@ var PR_FOLLOWUP=[
  ['“Does the living benefit cover the kids too?”','It covers the two of you. For the kids I’d look at something permanent rather than a short-term policy, and we go through that on your Benefits Review call.'],
  ['“Let me talk to my husband and I’ll get back to you.”','Of course, it’s a decision for both of you. What time tomorrow works? I’ll put it on both our calendars, and if he has questions, have him on the call so he hears it from me. Approval is based on your health today, so the sooner we apply, the better.']];
 /* Jesse, 7 Nov: the objections and follow-ups answer for the plan being presented. Manhattan (MH) keeps the
-   script's ten (Health ZONE's source) and the follow-ups above; Bright Life (BL) and Cigna get their own versions, with
+   script's ten (Health ZONE's source) and the follow-ups above; Bright Life (BL) and Triad-Cigna get their own versions, with
    no Manhattan-only facts (First Health, ManhattanLife's rate history, the per-fill Rx benefit, AFC underwriting).
    Their facts come only from what their own Present pages already source (BL brochure V1.110226, Triad's 2027 guide);
    anything not sourced is left out rather than guessed - e.g. when Bright Life's deductible resets. */
@@ -9128,7 +9131,7 @@ function objPanelOpen(t){ var p=presentProd(t), tag=PROD_TAG[p], d=document.getE
   d.innerHTML='<div class="pr-pop pr-qa"><button type="button" class="x" aria-label="Close">×</button><b>Quick answers — objections ('+tag+')</b>'+objList(p,t).map(row).join('')+'<b class="pr-qah">Follow-up questions ('+tag+')</b>'+objFollowups(p).map(row).join('')+'</div>';
   d.style.display='block'; d.querySelector('.x').onclick=function(){ d.style.display='none'; }; }
 /* Header bubbles (Jesse, 7 Nov): the side panel is below the fold, so the header jumps to it. Manhattan gets all three;
-   Bright Life and Cigna only Objections (claims and stories are Manhattan's). */
+   Bright Life and Triad-Cigna only Objections (claims and stories are Manhattan's). */
 function presentBubbles(t){ var p=presentProd(t); if(!p) return ''; var b=function(k,ic,l,tg){ return '<button type="button" class="pr-bub hidein-client noprint" data-bub="'+k+'"><span class="ic">'+ic+'</span>'+l+(tg?'<span class="tg">'+tg+'</span>':'')+'</button>'; };
   return '<div class="pr-bubs">'+b('obj','💬','Objections',PROD_TAG[p])+(p==='mh'?b('claims','🧾','Real claims')+b('stories','📖','Real stories'):'')+'</div>'; }
 document.addEventListener('click',function(e){ var btn=e.target.closest&&e.target.closest('[data-bub]'); if(!btn) return; var k=btn.dataset.bub, t=presentTier();
@@ -9295,7 +9298,7 @@ function showPair(v){ return showFam()?showMoney(v)+' each, '+showMoney(2*v)+' f
 function showCarrier(t){ var c=effCfg(t), nm=tierNonMh(t), net=netOf(t), k=showKind(t);
   var CIGNA_NET='The Cigna PPO network: more than a million doctors and specialists and over 6,000 hospitals nationwide.';
   if(k==='aca') return {name:'Your marketplace plan, protected',plan:'Marketplace plan + protection',facts:['You keep your marketplace plan for the big things.','We add the protection it leaves out, so a bad year doesn’t land on you.'],net:null};   /* an ACA package keeps their marketplace plan (Kyle, 4 Nov) */
-  if(k==='cigna') return {name:'Cigna',plan:'Cigna PPO '+(c.triadPlan||'7350'),facts:['Major medical PPO health insurance, through USA Health.',CIGNA_NET,'Doctor visits and urgent care for a set copay, with a deductible and a yearly out-of-pocket maximum.'],net:null};
+  if(k==='cigna') return {name:'Triad-Cigna',plan:'Triad-Cigna PPO '+(c.triadPlan||'7350'),facts:['Major medical PPO health insurance, through USA Health.',CIGNA_NET,'Doctor visits and urgent care for a set copay, with a deductible and a yearly out-of-pocket maximum.'],net:null};
   if(k==='bl') return {name:'Bright Life',plan:'Bright Life '+(c.blPlan||BL_DEFAULT),facts:['You join Bright Life Health & Wellness as a Wellness Associate, and that gives you their employee health plan.','A major medical plan with a set deductible and a yearly out-of-pocket maximum.'].concat(net&&net.name==='Cigna PPO'?[CIGNA_NET]:[]),net:net&&net.name==='Cigna PPO'?null:net};
   /* Amaze facts from tool/benefits/amaze.json (Amaze's own welcome and member sheets) */
   if(k==='vb') return {name:'Virtual Basic',plan:'Amaze everyday care + protection',facts:['Amaze is your everyday care: a doctor by phone, video or message, 24/7, with $0 per visit, for the whole household.','It’s a membership, not insurance, so we pair it with protection that pays you if something big happens.'],net:null};
@@ -9303,7 +9306,7 @@ function showCarrier(t){ var c=effCfg(t), nm=tierNonMh(t), net=netOf(t), k=showK
   if(k==='afc') return {name:'ManhattanLife',plan:'Affordable Choice '+showLevel(c),facts:['Around since 1850, one of the oldest insurers in the country.','Pays set amounts for your care, written into the plan, so you know what it pays before you go.','A strong fit for business owners and the self-employed, and for anyone happy to take a little more say in their care to keep a lot more of their money.'],net:net};
   var p=showProds(t)[0]; return p?{name:'',plan:showName(p),facts:[],net:net}:null; }
 /* "Your coverage": vague, high-level bullets (Jesse's quote email). Jesse, 21 Nov: on Affordable Choice the add-on pieces
-   are not listed (they are pieces of the plan); a package of protection (Bright Life, Cigna, Virtual Basic, marketplace)
+   are not listed (they are pieces of the plan); a package of protection (Bright Life, Triad-Cigna, Virtual Basic, marketplace)
    says what we added and why. Dental is its own page. */
 function showCoverage(t){ var c=effCfg(t), rows=showAfcRows(t), k=showKind(t), out={all:[],mine:[],extra:[],adds:[],title:(k==='afc'||k==='other')?'Your coverage':'Your package of protection'}, has=function(x){ return evHas(t,x); };
   if(rows){ var n=afcEventNums(rows), lim=showRow(rows,/^Lifetime Maximum/i), rx=evMoney(showRow(rows,/^Prescription Benefit/i));
@@ -9715,7 +9718,7 @@ function presentScriptTokens(t){ var T=presentTokens(t), C=S.client||{}, I=S.int
   (pk.products||[]).filter(function(x){ return (+x.monthly||0)>0&&!isLBk(x.k); }).forEach(function(x){ var full=String(x.name||''), head=full.split(' — ')[0], tail=full.split(' — ').pop();
     if(x.k==='afc') spoken.unshift(tail+' health plan');
     else if(x.k==='sdr') spoken.push('the Specified Disease rider for the worst case');   /* only when it is actually on the plan */
-    else if(x.k==='base') spoken.unshift((c.base==='lifex'?'LifeX':c.base==='brightlife'?'Bright Life':'Cigna PPO')+' health plan');
+    else if(x.k==='base') spoken.unshift((c.base==='lifex'?'LifeX':c.base==='brightlife'?'Bright Life':'Triad-Cigna PPO')+' health plan');
     else if(x.k==='dvh') spoken.push(head);
     else if(x.k==='acc') spoken.push('ER/accident coverage');
     else if(x.k==='gap') spoken.push('out-of-pocket protection');
@@ -10250,7 +10253,7 @@ function presentShow(where){ S.present=S.present||{}; S.present.returning=true; 
     if(el){ var r=el.getBoundingClientRect(); document.scrollingElement.scrollTop+=r.top-20; } },60); }
 function presentBack(){ var b=$('presentBack'); if(b) b.style.display='none'; if(S.present) S.present.returning=false; setView('agent'); goStep('present'); }
 /* ===== On this page (Jesse, 7 Nov): under the steps, jumps to the parts of the page you're on. Quote: his list. Present:
-   the side panel's own boxes (so a Bright Life, Cigna or ACA panel lists what it actually has) plus Objections, Real
+   the side panel's own boxes (so a Bright Life, Triad-Cigna or ACA panel lists what it actually has) plus Objections, Real
    claims and Real stories. Intake: its sections. A part that isn't showing for this client isn't listed. ===== */
 var ONPAGE_QUOTE=[['Package builder','#sec_builder'],['POP Score / TFRA','#popScoreCard'],['Coverage example 1','#ev0_editor'],['Coverage example 2','#ev1_editor'],['Plan benefits','#afcPartners'],['Send quote / Brochures','#sendQuote']];
 function onpVisible(el){ return !!(el&&el.offsetParent!==null&&el.getClientRects().length); }
@@ -10912,7 +10915,7 @@ var EV_TIERS=[['good','Essential'],['better','Complete'],['best','Comprehensive'
 function evTierCarrier(t){ var c=effCfg(t);
   if(c.base==='lifex') return {co:'LifeX', plan:String(c.lifexPlan||'$500 PPO').replace(/\s*PPO$/,'')+' PPO'};
   if(c.base==='brightlife') return {co:'Bright Life', plan:c.blPlan||BL_DEFAULT};
-  if(c.base==='triad') return {co:'Cigna', plan:'$'+Number(c.triadPlan||3500).toLocaleString('en-US')};
+  if(c.base==='triad') return {co:'Triad-Cigna', plan:'$'+Number(c.triadPlan||3500).toLocaleString('en-US')};
   return {co:'ManhattanLife', plan:(LVLNAME&&LVLNAME[c.afc])||c.afc||''}; }
 function evTierName(t,mixed,fallback){ var LN=LINEUP_NAMES[S.lineup]; if(LN&&LN[t]) return LN[t][0]; if(S.lineup==='custom'&&effCfg(t).pick) return effCfg(t).pick.short; if(!mixed) return fallback;
   var x=evTierCarrier(t); return x.plan?x.co+' '+x.plan:x.co; }
@@ -10993,7 +10996,7 @@ function evTableHTML(i,opt){ var O=opt||{}, tiers=O.tiers?EV_TIERS.filter(functi
   var exName=sc.desc||sc.label||(EV_SCENARIOS.filter(function(x){ return x.id===sc.id; })[0]||{}).desc||'';
   h+='<div class="c l evcorner">'+(O.pic?(exName?'<b class="evname">'+esc(exName)+'</b>':''):'')+'</div>'+ZZ.map(function(Z){ var A=Z.A, aOwe=Z.aOwe, B=Z.B; return '<div class="c h anc">'+A.lab+(ZZ.length>1&&Z===ZP?'<small style="display:block;font-weight:600;opacity:.85">compared against</small>':'')+'</div>'; }).join('')+res.map(function(x){ return '<div class="c h">'+x.T[1]+'</div>'; }).join('');
   /* Jesse, 9 Nov: on Client View a Manhattan plan never shows money beyond the bill (the Bill Saver part is a gray area) - it
-     reads "You pay $0". A Cigna / Bright Life plan's math is set by the plan, so its net stays, with the deductible buster shown. */
+     reads "You pay $0". A Triad-Cigna / Bright Life plan's math is set by the plan, so its net stays, with the deductible buster shown. */
   var CL=!!O.client, gray=function(x){ return CL&&!x.o.major; };
   h+='<div class="c l evtog" data-evtog="'+i+'" role="button" tabindex="0"><span class="car">▸</span> Your plan pays<small class="noprint">click to see why</small></div>'+ZZ.map(function(Z){ var A=Z.A, aOwe=Z.aOwe, B=Z.B; return '<div class="c anc">'+fmt2(Math.max(0,bill-aOwe))+'<small>toward the bill</small></div>'; }).join('')
     +res.map(function(x){ if(gray(x)&&!(x.o.unknown&&!x.r.pays)) return '<div class="c">'+fmt2(Math.min(x.r.pays,bill))+'<small>'+(x.r.pays>=bill?'the whole bill':'paid to you, toward the bill')+'</small></div>';
@@ -11085,10 +11088,10 @@ var LINEUP_NAMES={aca:{get good(){ return ['ACA + accident',accName()]; },better
   vb:{good:['The ACA plan','The marketplace plan alone'],better:['Virtual Basic A','Real out-of-pocket protection','healthy, but funds are tight'],best:['Virtual Basic B','Basic protection','unhealthy, and funds are very tight']}};
 /* "▶ Present Comprehensive Plan" - the plan's name in italics; one label for the builder's button and the one under Send the quote */
 /* Jesse, 4 Nov: the button names what is being presented - "Present Bright Life plan", "Present Manhattan plan",
-   "Present Cigna plan" on the pivot lineup; "Present Manhattan Essential" on Manhattan only; the column's own name on
+   "Present Triad-Cigna plan" on the pivot lineup; "Present Manhattan Essential" on Manhattan only; the column's own name on
    ACA + protection and Virtual Basic. */
 /* Jesse, 24 Nov: Essential / Complete / Comprehensive belong to ManhattanLife only, always with the brand
-   ("ManhattanLife Complete"); every other plan is the company or the construct - Bright Life, Triad Cigna, Virtual Basic A. */
+   ("ManhattanLife Complete"); every other plan is the company or the construct - Bright Life, Triad-Cigna, Virtual Basic A. */
 function planName(t){ var c={}; try{ c=effCfg(t)||{}; }catch(e){}   /* a column not set up yet reads as Manhattan, never crashes */
   var b=c.base||'afc', LN=(LINEUP_NAMES[S.lineup]||{})[t];
   if(b==='brightlife') return 'Bright Life'; if(b==='triad') return 'Triad Cigna'; if(b==='lifex') return 'LifeX';
@@ -11106,7 +11109,7 @@ function chosenTier(){ var c=S.chosen; if(!c||!c.tier) return null; if(!c.lineup
 function chosenSet(t){ S.chosen={tier:t||null}; if(t){ S.chosen.lineup=S.lineup||'mh'; S.chosen.name=choiceName(t); } }
 function choiceName(t){ var LN=LINEUP_NAMES[S.lineup], b=(effCfg(t)||{}).base;
   if(LN&&LN[t]) return LN[t][0]; return planName(t); }
-function lineupLabel(id){ return ({mh:'Manhattan only','lx-mh-cg':blOn()?'Bright Life · Manhattan · Cigna':'LifeX · Manhattan · Cigna',aca:'ACA + protection',vb:'Virtual Basic',custom:blOn()?'Create your custom plan':'Custom',cg:'Cigna base · Manhattan add-ons'})[id]||id; }
+function lineupLabel(id){ return ({mh:'Manhattan only','lx-mh-cg':blOn()?'Bright Life · Manhattan · Triad-Cigna':'LifeX · Manhattan · Triad-Cigna',aca:'ACA + protection',vb:'Virtual Basic',custom:blOn()?'Create your custom plan':'Custom',cg:'Triad-Cigna base · Manhattan add-ons'})[id]||id; }
 /* Leaving the lineup the choice was made on: keep its three packages as built, so coming back shows exactly what they chose. */
 function chosenKeep(){ var c=S.chosen; if(!c||!c.tier) return; if(!c.lineup) c.lineup=S.lineup||'mh'; if(c.lineup!==(S.lineup||'mh')) return; if(!c.name) c.name=choiceName(c.tier);
   var P={},C={}; ['good','better','best'].forEach(function(t){ if(S.packages[t]) P[t]=cfgClone(S.packages[t]); if(S.cfg&&S.cfg[t]) C[t]=cfgClone(S.cfg[t]); }); c.keep={packages:P,cfg:C}; }
@@ -11153,7 +11156,7 @@ function rfTags(){ var B=anchorBase(), lu=S.lineup||'mh', out={}; if(!B||lu==='v
      still saves, point there - someone used to major medical at 2,800 believes 2,000 sooner than 1,000 (Jesse, 2 Nov). */
   var step='';
   if(lu==='mh'&&B.prem>0&&T.every(function(x){ return (B.prem-x.mo)/B.prem>RF_TOO_GOOD; })&&(!v||v.cg.lvl!=='red')){ var cg=dtPrice('best','lx-mh-cg');
-    if(cg.sum>0&&cg.sum<=B.prem) step='. Or step up: Cigna '+fmt(cg.sum)+'/mo keeps major medical and still saves '+fmt(Math.round(B.prem-cg.sum))+'/mo (Bright Life · Manhattan · Cigna).'; }
+    if(cg.sum>0&&cg.sum<=B.prem) step='. Or step up: Triad-Cigna '+fmt(cg.sum)+'/mo keeps major medical and still saves '+fmt(Math.round(B.prem-cg.sum))+'/mo (Bright Life · Manhattan · Triad-Cigna).'; }
   Object.keys(out).forEach(function(t){ var x=T.filter(function(y){ return y.t===t; })[0]; if(B.prem>0&&(B.prem-x.mo)/B.prem>RF_TOO_GOOD) out[t].warn='Cuts their premium '+Math.round((B.prem-x.mo)/B.prem*100)+'% — say why it’s lower (fixed benefits, not major medical)'+(step||', or step up so it’s believable.'); });
   return out; }
 function rfBadge(t){ var r=rfTags()[t], pick=S.treePick&&S.treePick.tab===t&&S.treePick.lineup===(S.lineup||'mh');
@@ -11185,7 +11188,7 @@ function pbColHTML(T,anc){ var t=T[0], act=(t==='actual'), st=(S.client.state||'
       if(k==='amz'&&(isMH||c.base==='amaze'||c.base==='aca')) return;   /* Amaze rides with a major-medical plan, never a ManhattanLife one */
       if(k==='mec'){ if(!mecFits(c,st)) return; if(!c.mec||dropped.indexOf('mec')>=0){ addable.push(sl); return; } }
       if(k==='base'&&isMH) return; if((k==='afc'||k==='sdr')&&!isMH) return;
-      if(k==='base') sl={k:'base',name:c.base==='lifex'?'LifeX health plan':c.base==='brightlife'?'Bright Life health plan':c.base==='aca'?'Their ACA plan':c.base==='amaze'?'Amaze telehealth':'Cigna (Triad) PPO'};
+      if(k==='base') sl={k:'base',name:c.base==='lifex'?'LifeX health plan':c.base==='brightlife'?'Bright Life health plan':c.base==='aca'?'Their ACA plan':c.base==='amaze'?'Amaze telehealth':'Triad-Cigna PPO'};
       /* Dental: while it's out of the package it lives in the add-on bar below. Once it's IN a package it is a row like any
          other product - name, coverage, price, ✕ (Jesse, 18 Nov: it was counted in Monthly with no row, and a client letter
          went out $197.67 light). A state with no dental keeps quiet here; the bar says so. */
@@ -11205,7 +11208,7 @@ function pbColHTML(T,anc){ var t=T[0], act=(t==='actual'), st=(S.client.state||'
       sum+=+price||0; var open=PB_OPEN[t+'|'+k], edited=!!(live&&live.manual);
       var prHtml=open?'<span class="pr"><span style="font-weight:600;color:var(--muted)">$</span><input class="pbprice" type="number" step="0.01" min="0" data-k="'+k+'" value="'+(+price).toFixed(2)+'" aria-label="Monthly price for '+sl.name+'"></span>'
                     :'<span class="pr">'+pbMoney(price)+'</span>';
-      var mlTag=(blOn()&&c.base&&c.base!=='afc'&&k!=='base'&&!isLBk(k)&&k!=='mec'&&k!=='amz')?'<span class="mltag" title="This product is ManhattanLife’s, not '+(c.base==='brightlife'?'Bright Life':c.base==='triad'?'Cigna':'the base carrier')+'’s">ManhattanLife</span>':'';
+      var mlTag=(blOn()&&c.base&&c.base!=='afc'&&k!=='base'&&!isLBk(k)&&k!=='mec'&&k!=='amz')?'<span class="mltag" title="This product is ManhattanLife’s, not '+(c.base==='brightlife'?'Bright Life':c.base==='triad'?'Triad-Cigna':'the base carrier')+'’s">ManhattanLife</span>':'';
       var info=benFileFor(k,c)?'<button type="button" class="pbinfo" data-ben="'+k+'" title="Benefits — '+sl.name+'" aria-label="Benefits for '+sl.name+'">i</button>':'';
       var hf=histFam(), hm=histSelf(), hiK=HIST_KEYS.indexOf(k)>=0, selfLB=(k==='lbp'||k==='lbs')&&hm.length;
       html+='<div class="pbrow'+(edited?' edited':'')+(hf.any&&hiK?' hist':'')+(selfLB?' histself':'')+'"><div class="pbhead"><span class="nm">'+sl.name+mlTag+info+(edited?' <span class="edtag">edited</span>':'')+'<span class="cov">'+esc(pbSummary(k,c,live)||'')+'</span>'+(k==='base'&&c.base==='aca'?acaTermsTag():'')+'</span>'+prHtml
@@ -11317,9 +11320,9 @@ function renderBuilder(){
       :(ak==='cur'?'Anchor is the current plan, but there is no current premium — add it under Current Insurance.':(ak==='aca'?'Anchor is the ACA bronze, but it has no premium yet — add the state and ages on the Intake.':'No anchor — the packages are only compared with each other.')))
     +' <a href="#" class="jump" data-jumpto="in_anchor">change</a>'
     +(anc&&anc.fell?'<div class="ancfell">'+(anc.fell==='cur'?'Current plan is picked, but there’s no current premium on file — showing the ACA until you add it under Current Insurance.':'The ACA can’t be priced yet (add the state and ages on the Intake) — showing their current plan until then.')+'</div>':'')+'</div>';
-  var LINEUPS=[['mh','Manhattan only'],['lx-mh-cg',blOn()?'Bright Life · Manhattan · Cigna':'LifeX · Manhattan · Cigna'],['custom',blOn()?'Create your custom plan':'Custom — you choose each']];
+  var LINEUPS=[['mh','Manhattan only'],['lx-mh-cg',blOn()?'Bright Life · Manhattan · Triad-Cigna':'LifeX · Manhattan · Triad-Cigna'],['custom',blOn()?'Create your custom plan':'Custom — you choose each']];
   if(DT_ON) LINEUPS.splice(2,0,['aca','ACA + protection'],['vb','Virtual Basic']);
-  if(S.lineup==='cg') LINEUPS.splice(2,0,['cg','Cigna base · Manhattan add-ons']);   /* Jesse, 29 Oct: three lineups - Custom covers the Cigna start; kept only for saved files */
+  if(S.lineup==='cg') LINEUPS.splice(2,0,['cg','Triad-Cigna base · Manhattan add-ons']);   /* Jesse, 29 Oct: three lineups - Custom covers the Cigna start; kept only for saved files */
   var presentBtn='<button type="button" data-act="present" class="presentbtn" style="margin-left:auto">'+presentBtnLabel()+'</button>';
   var pb2=$('presentBtn2'); if(pb2) pb2.innerHTML=presentBtnLabel();
   var lineupBar='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px"><span style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase">Lineup</span>'
@@ -11335,7 +11338,7 @@ function renderBuilder(){
   html+='</div>';
   var ladder=!S.lineup||S.lineup==='mh';   // the step-up check only means something on a Good/Better/Best ladder
   var ok=!ladder||(totals.good<=totals.better&&totals.better<=totals.best);
-  html+='<div class="pborder" style="color:'+(ok?'var(--green)':'var(--maroon)')+'">'+(ok?(ladder?'✓ Prices step up Good → Better → Best.':'Pivot view — '+(blOn()?'Bright Life':'LifeX')+' below, Manhattan leads, Cigna above. Not a price ladder.'):'⚠ The packages no longer step up in price (Good $'+totals.good.toFixed(2)+' · Better $'+totals.better.toFixed(2)+' · Best $'+totals.best.toFixed(2)+'). Clients read the middle as the value choice — fix the order before presenting.')+'</div>';
+  html+='<div class="pborder" style="color:'+(ok?'var(--green)':'var(--maroon)')+'">'+(ok?(ladder?'✓ Prices step up Good → Better → Best.':'Pivot view — '+(blOn()?'Bright Life':'LifeX')+' below, Manhattan leads, Triad-Cigna above. Not a price ladder.'):'⚠ The packages no longer step up in price (Good $'+totals.good.toFixed(2)+' · Better $'+totals.better.toFixed(2)+' · Best $'+totals.best.toFixed(2)+'). Clients read the middle as the value choice — fix the order before presenting.')+'</div>';
   // Dental add-on
   var cB=effCfg('best'), dv=pDVH(HF_RATES,age,householdKey(),cB.dvh,st), inAll=['good','better','best'].every(function(t){ return (S.packages[t].dropped||[]).indexOf('dvh')<0; });
   if(S.lineup!=='aca') html+='<div class="pbaddon"><div style="min-width:220px"><div style="font-size:11px;font-weight:700;letter-spacing:.06em;color:#8a6a1f;text-transform:uppercase">Add-on</div><div style="font-weight:700">'+(dentalCo(st)==='sparkle'?'Sparkle Care Dental':dvhIs7016(st)?'Dental, Vision &amp; Hearing (7016)':'Dental · Vision · Hearing Select')+'<button type="button" class="pbinfo" data-ben="dvh" data-bt="best" title="Benefits — Dental, Vision & Hearing" aria-label="Benefits for Dental, Vision and Hearing">i</button></div></div>'
@@ -11374,11 +11377,11 @@ function renderBuilder(){
   var inc=host.querySelector('[data-act="dvhinc"]'); if(inc) inc.onchange=function(){ S.dvhChoice=inc.checked?'included':'addon'; ['good','better','best'].forEach(function(t){ var pk=S.packages[t]; pk.dropped=(pk.dropped||[]).filter(function(x){ return x!=='dvh'; }); if(!inc.checked) pk.dropped.push('dvh'); }); pbReprice(); };
 }
 /* Lineup presets — Jesse, 2026-09-27: Manhattan only; LifeX good / Manhattan better / Cigna best;
-   Manhattan, Manhattan, Cigna; LifeX good, LifeX + supplements better, Cigna best (for clients who don't qualify for Manhattan). */
+   Manhattan, Manhattan, Triad-Cigna; LifeX good, LifeX + supplements better, Triad-Cigna best (for clients who don't qualify for Manhattan). */
 /* ↺ Back to the recommendation: the tier's recommended levels (TIERCFG), the base plan of the chosen
    lineup, and every ✕'d product restored. Keeps the dental add-on choice and any typed-in extras. */
 /* Kyle, 2026-09-29: lead with Manhattan; LifeX (down) and Cigna (up) are the pivots.
-   LifeX: $500 copay PPO, no Manhattan add-ons. Cigna: HI Select sized to its deductible, no accident;
+   LifeX: $500 copay PPO, no Manhattan add-ons. Triad-Cigna: HI Select sized to its deductible, no accident;
    Out-of-Pocket, living benefits and cancer optional (cancer on only with a family history). */
 var LINEUP_BASES={'aca':['aca','aca','aca'],'vb':['aca','amaze','amaze'],'mh':['afc','afc','afc'],'lx-mh-cg':['lifex','afc','triad'],'cg':['triad','triad','triad']};   /* cg: the carrier strip's Cigna start (sandbox) */
 /* The ACA deductible buster (Kyle, 4 Nov): Hospital Indemnity + Out-of-Pocket, no accident. HI per stay = the deductible less
@@ -11436,7 +11439,7 @@ function pbResetTier(t){
 }
 function pbApplyLineup(id){
   /* Jesse, 9 Nov: which plans show on Client View belongs to the lineup - Comprehensive picked on Manhattan only must not
-     carry over to Bright Life · Manhattan · Cigna. Each lineup keeps its own; a lineup not visited yet shows all three. */
+     carry over to Bright Life · Manhattan · Triad-Cigna. Each lineup keeps its own; a lineup not visited yet shows all three. */
   S.includeBy=S.includeBy||{}; S.includeBy[S.lineup||'mh']=Object.assign({},S.include||{});
   S.include=Object.assign({good:true,better:true,best:true},S.includeBy[id]||{});
   /* Jesse, 5 Dec: every lineup keeps the packages as the agent left them - flipping to compare and back changes nothing */
@@ -11599,7 +11602,7 @@ function medCondPrune(){ var I=S.intake||{}, L=I.medList||[], n0=(I.conds||[]).l
    5-year-look-back condition with a medication on the Intake that treats it (MED_FOR, same person, not answered "No,
    that's not why") is treated NOW - the window hasn't started, whatever year it was diagnosed. */
 /* Health numbers (Jesse, 28 Oct). hnumHBP: told it's high (a condition) or on a medication the map files under high blood
-   pressure, or diabetic (Cigna's BP numbers live in its diabetic block). */
+   pressure, or diabetic (Triad-Cigna's BP numbers live in its diabetic block). */
 function hnumHBP(){ var I=S.intake||{}; if(I.diabetic) return true;
   if((I.conds||[]).some(function(c){ return /blood pressure|hypertension|\bhtn\b|\bhbp\b/i.test(String(c.name||'')); })) return true;
   return (I.medList||[]).some(function(m){ var lab=popMedResolve(m.name); return lab&&(MED_FOR[lab]||[]).indexOf('High blood pressure')>=0; }); }
@@ -11607,8 +11610,8 @@ function hnumVals(){ var I=S.intake||{}, a=parseFloat(String(I.a1c||'').replace(
   return {a1c:isNaN(a)?null:a, sys:m?+m[1]:null, dia:m?+m[2]:null, chg:I.bpChg||''}; }
 function hnumShow(){ var w=$('hnumWrap'); if(!w) return; var I=S.intake||{}, d=!!I.diabetic, h=hnumHBP();
   w.style.display=(d||h)?'':'none'; $('a1cWrap').style.display=d?'':'none'; $('bpWrap').style.display=h?'':'none';
-  var v=hnumVals(), L=[]; if(d&&v.a1c!=null) L.push('A1c '+v.a1c+': ManhattanLife ≤ 7.9 '+(v.a1c<=7.9?'✓':'✕')+' · Cigna “controlled” ≤ 7.0 '+(v.a1c<=7?'✓':'✕'));
-  if(h&&v.sys!=null) L.push('BP '+v.sys+'/'+v.dia+': ManhattanLife ≤ 140/90 '+(v.sys<=140&&v.dia<=90?'✓':'✕')+(d?' · Cigna “controlled” ≤ 150/90 '+(v.sys<=150&&v.dia<=90?'✓':'✕'):''));
+  var v=hnumVals(), L=[]; if(d&&v.a1c!=null) L.push('A1c '+v.a1c+': ManhattanLife ≤ 7.9 '+(v.a1c<=7.9?'✓':'✕')+' · Triad-Cigna “controlled” ≤ 7.0 '+(v.a1c<=7?'✓':'✕'));
+  if(h&&v.sys!=null) L.push('BP '+v.sys+'/'+v.dia+': ManhattanLife ≤ 140/90 '+(v.sys<=140&&v.dia<=90?'✓':'✕')+(d?' · Triad-Cigna “controlled” ≤ 150/90 '+(v.sys<=150&&v.dia<=90?'✓':'✕'):''));
   $('hnumNote').innerHTML=L.join('<br>'); }
 function afcCondMeds(c){ var I=S.intake||{}, skip=I.medSkip||[];
   /* any arrhythmia name (SVT, flutter, PVC...) is treated by the same drugs the map keys to "Arrhythmia / AFib" */

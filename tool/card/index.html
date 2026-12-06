@@ -232,7 +232,7 @@
   function planName(){ return isML()?'ManhattanLife Affordable Choice':String(P.pl); }
   /* Cigna PPO through Triad (Jesse, 4 Nov): only what the 2026 plan summaries print - no member-services number is
      held, so that line stays the client's own (it's on their card) */
-  function isCigna(){ return /^Cigna/.test(String(P.pl||'')); }
+  function isCigna(){ return /^(Triad-)?Cigna/.test(String(P.pl||'')); }
   var CIGNA=[['Find a doctor','Cigna PPO network','hcpdirectory.cigna.com'],['Specialty drug approval','TrueScripts','844-257-1955'],['Plan contact','Acuity \u2014 terms of coverage','888-932-4365']];
   /* Another base plan with ManhattanLife add-ons (Jesse, 4 Nov): the card is for what we sold them, under the agent's own
      agency - EasyCare2go and Rx Valet come only with Affordable Choice (Ancillary-PGBR 1126, Jesse 30 Nov), so an add-on

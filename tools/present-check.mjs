@@ -435,7 +435,7 @@ const TEST = `(async function(){
   /* Jesse, 9 Nov: Enroll names the whole plan, and Bright Life / Amaze get an Enroll card like Cigna's */
   var goEn=async function(ln,t){ pbApplyLineup(ln); goStep('quote'); await wait(200); presentThis(t); await wait(1200); enrollAsPresented(); await wait(600); };
   await goEn('lx-mh-cg','best');
-  ok(/^✓ Enrolling: Cigna PPO [0-9]+ [+] Manhattan Hospital Indemnity/.test($('enGate').innerText)&&/2027 rate guide/.test($('enTriad').innerText),'Cigna + hospital indemnity: the whole plan is named, and the 2027 rate guide is there: '+$('enGate').innerText.slice(0,90));
+  ok(/^✓ Enrolling: Triad-Cigna PPO [0-9]+ [+] Manhattan Hospital Indemnity/.test($('enGate').innerText)&&/2027 rate guide/.test($('enTriad').innerText),'Cigna + hospital indemnity: the whole plan is named, and the 2027 rate guide is there: '+$('enGate').innerText.slice(0,90));
   await goEn('lx-mh-cg','good'); var bxx=$('enTriad');
   ok(bxx.style.display!=='none'&&/Enrolling .* with Bright Life/.test(bxx.innerText)&&/health form/i.test(bxx.innerText)&&!!bxx.querySelector('a[href*="brightlifehw.com/optimum"]')&&/3 days before the start date/.test(bxx.innerText)&&/ManhattanLife add-ons/.test(bxx.innerText),'Bright Life: its own Enroll card (health form, apply, accepted, ManhattanLife add-ons)');
   await goEn('vb','better'); bxx=$('enTriad');

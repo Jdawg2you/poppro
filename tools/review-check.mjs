@@ -366,7 +366,7 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); awa
    ok(/Minimum Essential Coverage/.test(allPr),'Present says it is Minimum Essential Coverage');
    var chipsT=[].map.call(document.querySelectorAll('#presentHost .trd-chips button'),function(b){ return b.textContent; }).join('|'); ok(prLbMo('best')>0||!/Living benefits/.test(chipsT),'no living benefits page when the package has none (Jesse, 24 Nov)');
    anchorSetTo('aca'); renderPresent(); var c1=document.querySelector('#presentHost .trd-chips').textContent; ok(/Anchor: (the marketplace|what they pay today)/.test(c1),'the Cigna script has an anchor step: '+c1.slice(0,120));
-   var em=triadEmail('best'); ok(/Triad Cigna PPO 2500/.test(em.body)&&em.body.indexOf('186pV59ok')<0&&em.body.indexOf('1HT8SuqRo1UFiaMYcZRMpD')>=0&&/precertified/.test(em.body)&&/844-257-1955/.test(em.body)&&/1-888-932-4365/.test(em.body)&&em.to==='tara@example.com','the email carries the 2500 plan summary link, the formulary and precertification');
+   var em=triadEmail('best'); ok(/Triad-Cigna PPO 2500/.test(em.body)&&em.body.indexOf('186pV59ok')<0&&em.body.indexOf('1HT8SuqRo1UFiaMYcZRMpD')>=0&&/precertified/.test(em.body)&&/844-257-1955/.test(em.body)&&/1-888-932-4365/.test(em.body)&&em.to==='tara@example.com','the email carries the 2500 plan summary link, the formulary and precertification');
    }catch(e){ fails.push('Triad block threw: '+e.message); }
    window.removeEventListener('error',onErr); ok(!errs.length,'no errors walking the Triad flow: '+errs.join(' | '));
    S=keep; fill(); })();

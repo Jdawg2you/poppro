@@ -56,7 +56,7 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); for
  /* Custom columns hold any plan, and the column is named after it everywhere (Jesse, 9 Nov) */
  setView('agent'); pbApplyLineup('mh'); autoPriceTiers(); pbApplyLineup('custom'); renderBuilder(); await w(200);
  colPick('good','vb|better'); colPick('better','lx-mh-cg|best'); colPick('best','mh|best'); await w(200);
- ok(TIER_NAME.good==='Virtual Basic A'&&TIER_NAME.better==='Cigna PPO'&&TIER_NAME.best==='Manhattan Comprehensive'&&effCfg('good').base==='amaze'&&effCfg('better').base==='triad'&&effCfg('best').base==='afc','custom columns take any plan and are named after it: '+[TIER_NAME.good,TIER_NAME.better,TIER_NAME.best].join(' / '));
+ ok(TIER_NAME.good==='Virtual Basic A'&&TIER_NAME.better==='Triad-Cigna PPO'&&TIER_NAME.best==='Manhattan Comprehensive'&&effCfg('good').base==='amaze'&&effCfg('better').base==='triad'&&effCfg('best').base==='afc','custom columns take any plan and are named after it: '+[TIER_NAME.good,TIER_NAME.better,TIER_NAME.best].join(' / '));
  ok(acaFlowOn('good')&&triadFlowOn('better'),'a custom column presents as its plan (Virtual Basic, Cigna)');
  S.include={good:true,better:true,best:true}; setView('client'); compute(); await w(300); po=document.getElementById('printout');
  var ch=[].slice.call(po.querySelectorAll('.po-money th.pl')).map(function(t){ return t.innerText.split(String.fromCharCode(10))[0]; }).join('|');
