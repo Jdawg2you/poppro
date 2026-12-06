@@ -9580,7 +9580,7 @@ function showGo(id,instant){ if(!showLive()) return; var el=SHOW_WIN.document.ge
 /* called by presentGo: the client screen follows the script page, if the agent wants it to */
 function showFollow(sc){ if(!SHOW_ON||!showFollowOn()||!showLive()) return; var id=SHOW_FOLLOW[sc]; if(id) showGo(id); }
 function showBarPaint(){ var bar=$('showBar'); if(!bar) return; var t=presentTier(), live=showLive(), plan=showPlan(t);
-  bar.innerHTML='<div class="sh-top"><b>🖥 Client screen</b><span class="sh-new">sandbox</span>'
+  bar.innerHTML='<div class="sh-top"><b>🖥 Client screen</b>'+(location.port==='8767'||location.hostname==='sandbox.mypoppro.com'?'<span class="sh-new">sandbox</span>':'')
     +'<button type="button" class="sh-open" data-sh="open">'+(live?'↻ Refresh it':'Open client screen')+'</button>'
     +'<label class="sh-fol"><input type="checkbox" data-sh="follow"'+(showFollowOn()?' checked':'')+'> Follow my script</label>'
     +'<span class="sh-st">'+(live?'Open — share <b>that</b> window, not this one.':'Opens a second window for you to share. Your script stays here.')+'</span></div>'
