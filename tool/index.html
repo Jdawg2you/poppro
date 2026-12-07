@@ -2415,7 +2415,7 @@ var AMERUS_BEN={code:'the Amerus VL 500 summary of benefits (2027) and the VL500
     {label:'Acupuncture, biofeedback',value:'Not covered'},
     {label:'Children’s eye exams, glasses, dental check-ups',value:'Not covered'},
     {label:'Out-of-network care',value:'Not covered',note:'EPO: First Health providers only.'}]}],
-  notes:['Visits and stays past the limits above are not paid and do not count toward the out-of-pocket max.',
+  notes:['The ManhattanLife products in an Amerus column go with it as usual. Each still asks its own health questions; only VL 500 is guaranteed issue.','Visits and stays past the limits above are not paid and do not count toward the out-of-pocket max.',
     'Skipping a required pre-certification or prior authorization can mean a penalty or a denied claim: outpatient surgery, hospital stays, home health, skilled nursing, hospice, certain scans and equipment.',
     'The plan is minimum essential coverage and meets the minimum value standard (per the summary of benefits).',
     'The pre-existing-condition rule is not printed in the brochure or the summary of benefits. Read the plan document at marpaihealth.com before promising day-one coverage.',
@@ -10824,8 +10824,7 @@ function pbAmt(a){ return a.map(function(v){ return [v, v? '$'+Number(v).toLocal
 function pbControls(k,c){
   if(k==='base'&&c.base==='aca') return '<div style="font-size:11.5px;color:var(--muted)">The client’s own marketplace plan — we don’t sell it; its premium comes from the ACA panel so the total is what they’d really pay. Hospital Indemnity + Out-of-Pocket are sized to the ACA deductible: the deductible buster. <i>Always say you checked ACA first.</i></div>';
   if(k==='base'&&c.base==='amaze') return '<div style="font-size:11.5px;color:var(--muted)">Amaze is care access — virtual doctor and urgent care — not hospital insurance. First recheck ACA savings, Medicaid and CHIP.</div>'+(S.lineup==='vb'&&(S.cfg&&S.cfg.best===c)?'<div style="font-size:11.5px;color:var(--maroon)">Too unhealthy for this, or needs real medical? → the exception path: talk to your manager/mentor about guaranteed acceptance.</div>':'');
-  if(k==='base'&&c.base==='amerus') return '<div style="font-size:11.5px;color:var(--muted)">Guaranteed issue on the First Health network · $500 deductible · $10,600 out-of-pocket max ($1,000 / $21,200 family). The ManhattanLife products in this column go with it as usual — each still asks its own questions.</div><div style="font-size:11.5px;color:var(--maroon)"><b>EPO — nothing out of network is covered.</b> Not covered: organ transplants and dialysis. The pre-existing rule isn’t printed in the brochure or the summary of benefits — check the plan document at marpaihealth.com before promising day-one coverage.</div>'
-    +'<div style="font-size:11.5px;color:var(--muted)">Brochure, summary of benefits, drug list and find-a-doctor: click the <b>i</b> beside Amerus VL 500.</div>';
+  if(k==='base'&&c.base==='amerus') return '';   /* Jesse, 6 Dec: the plan facts live in the (i) slide-out, not on the card */
   if(k==='base'&&c.base==='lifex') return '<div class="f">LifeX plan<select data-f="lifexPlan">'+pbOpts([['$500 PPO','$500 copay PPO']],'$500 PPO')+'</select></div><div style="font-size:11.5px;color:var(--muted)">The $500 copay PPO is the only LifeX plan we show — the others just create confusion.</div>'
     +'<div style="font-size:11.5px;color:var(--maroon)">Screen with the LifeX questionnaire first — pregnancy is a decline. The client becomes a W-2 employee of LifeX.</div>';
   if(k==='base'&&c.base==='brightlife'){ var all=BLR?Object.keys(BLR.plans):[BL_DEFAULT];

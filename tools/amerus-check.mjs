@@ -59,8 +59,9 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); for
  BEN_VIEW=[]; benRender();
  ok(prodDocs('amerus',{}).every(function(d){ return /^https:[/][/]drive[.]google[.]com[/]/.test(d[1]); }),'every Amerus document is a Drive link');
  benOpen('good','base'); await w(300); var dh=document.getElementById('benDrawer').innerHTML; ok(dh.indexOf('bddocs')>dh.indexOf('Key benefits'),'documents sit at the bottom of the slide-out'); BEN_VIEW=[]; benRender();
+ PB_OPEN['good|base']=true; goStep('quote'); await w(400); var bb=(document.querySelector('#step-quote .pbbody[data-k="base"]')||{}).innerText||''; ok(!/marpaihealth|out-of-pocket max|Brochure, summary/.test(bb),'customizing Amerus shows no plan facts on the card: '+bb.slice(0,120)); ok(AMERUS_BEN.notes.some(function(n){ return /own health questions/.test(n); }),'the slide-out says the ManhattanLife add-ons ask their own questions'); delete PB_OPEN['good|base'];
  var ib=document.querySelector('#step-quote .pbcol [data-ben="base"]'); ok(!!ib,'the i shows beside Amerus VL 500 in the builder');
- return {n:30, fails:fails}; })()`;
+ return {n:32, fails:fails}; })()`;
 try {
   let l; for (let i = 0; i < 60 && !l; i++) { await sleep(150); l = await fetch(`http://127.0.0.1:${DBG}/json/list`).then(r => r.json()).catch(() => null); }
   ws = new WebSocket(l.find(t => t.type === 'page').webSocketDebuggerUrl);
