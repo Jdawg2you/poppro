@@ -380,6 +380,19 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); awa
    ok(nchip===10&&/Cigna is the network, not the insurer/.test(rvAll)&&/no password/.test(rvAll)&&/have you got the approval yet/.test(rvAll)&&/do you take the Cigna PPO network/.test(rvAll)&&/Send it in writing/.test(rvAll)&&!!document.getElementById('trdText'),'Triad review: ten screens from the page, ending in the email and the text ('+nchip+')');
    ok(/Hospital Indemnity|HI Select/.test(rvAll)&&/only when they file/.test(rvAll),'Triad review: the busters and how they claim');
 
+   /* Jesse, 7 Dec: the same confirmation panel as ManhattanLife's on top - it locks reality into the file */
+   S.review={}; S.triad.signed='12/20/2026'; S.triad.eff='01/01/2027'; S.triad.member='TRD123'; renderReview(); await w(150);
+   ok(!!document.getElementById('rv_appr')&&!!document.getElementById('rv_member')&&S.review.eff==='2027-01-01'&&S.review.member==='TRD123'&&S.review.appr==='as','Triad review: the confirmation panel is on top, filled from Enroll (approved, effective date, member ID)');
+   var setv=function(id,v){ var el=document.getElementById(id); el.value=v; el.dispatchEvent(new Event('change')); };
+   setv('rv_prem','612.40'); await w(60); setv('rv_draft','2027-01-05'); await w(60); setv('rv_member','TRD999'); await w(80);
+   ok(S.review.prem===612.4&&S.review.draft==='2027-01-05'&&S.triad.member==='TRD999'&&JSON.parse(JSON.stringify(S)).review.prem===612.4,'Triad review: premium, draft date and member ID lock into the client file (and Enroll sees the member ID)');
+   ok(/Your monthly premium is .612.40, drafted on January 5, 2027/.test(triadEmail('best').body)&&/TRD999/.test(triadEmail('best').body),'Triad email carries the locked-in premium, draft date and member ID');
+   var am=approvedMsgs(), ap=document.getElementById('rvApproved');
+   ok(ap&&ap.style.display!=='none'&&/Triad-Cigna/.test(am.body)&&!/ManhattanLife has approved/.test(am.body)&&/Securest/.test(am.body)&&/612.40/.test(am.body)&&/Sam Agent/.test(am.body)&&/approved/.test(am.sms),'Triad: the approval text and email, from the agent, about Triad-Cigna (not ManhattanLife)');
+   ok(actualOn()&&S.actual.from==='best'&&(document.getElementById('rvActual')||{}).innerHTML.length>0,'Triad: what they actually have is seeded and shown');
+   S.agentTriadBen=''; S.review.link=''; renderReview(); await w(100);
+   ok(/no Triad-Cigna page yet/.test(document.getElementById('reviewHost').textContent)&&!/HOW TO USE YOUR PLAN/.test(triadEmail('best').body),'no Triad page of their own and no shared one: the panel says so');
+   TRIAD_BEN_DEFAULT='https://shared.example.com/triad'; ok(/HOW TO USE YOUR PLAN[^]*shared.example.com.triad/.test(triadEmail('best').body),'the shared Triad page fills in when the agent has none'); TRIAD_BEN_DEFAULT='';
    }catch(e){ fails.push('Triad block threw: '+e.message); }
    window.removeEventListener('error',onErr); ok(!errs.length,'no errors walking the Triad flow: '+errs.join(' | '));
    S=keep; fill(); })();
@@ -392,6 +405,12 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); awa
    var d=new Date(); d.setDate(d.getDate()+40); var fut=(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear(); S.triad.bl_eff=fut; S.triad.bl_member='BL555';
    goStep('review'); await w(200); var rv=document.getElementById('reviewHost').textContent;
    ok(!/This Benefits Review is the ManhattanLife call/.test(rv)&&/The job keeps it/.test(rv)&&/can still decline/.test(rv),'Benefits Review runs the Bright Life review, and warns it isn’t final yet');
+   S.review={}; S.triad.bl_accepted='12/05/2026'; S.triad.bl_eff=fut; renderReview(); await w(150);
+   ok(!!document.getElementById('rv_member')&&S.review.member==='BL555'&&S.review.appr==='as'&&!!S.review.eff,'Bright Life review: the confirmation panel on top, filled from Enroll');
+   document.getElementById('rv_draft').value='2027-01-15'; document.getElementById('rv_draft').dispatchEvent(new Event('change')); await w(80);
+   var am=approvedMsgs(); ok(/Bright Life has accepted/.test(am.body)&&/Wellness Hub/.test(am.body)&&/can still review/.test(am.body)&&/drafted on January 15, 2027/.test(am.body)&&/Bright Life accepted you/.test(am.sms),'Bright Life: the acceptance text and email, with the draft date and the not-final note');
+   ok(/no Bright Life page yet/.test(document.getElementById('reviewHost').textContent),'no Bright Life page: the panel says so');
+   ok(!/Custom draft date/.test(document.getElementById('rv_warn').textContent),'Bright Life: drafting on the 15th is not flagged as a custom draft date');
    var all='', n=document.querySelectorAll('#reviewHost .trd-chips button').length; for(var q=0;q<n;q++){ S.triad.blrvpg=q; renderReview(); await w(30); all+=document.getElementById('reviewHost').textContent; }
    ok(n===11&&/Wellness Associate/.test(all)&&/\\$40 an hour/.test(all)&&/15th/.test(all)&&/Health Risk Assessment/.test(all)&&/940-548-3362/.test(all)&&/elective surgery has a 90-day waiting period/.test(all)&&/generics only/.test(all)&&/preventive or diagnostic/.test(all)&&!!document.getElementById('trdText'),'Bright Life review: eleven screens from the page ('+n+')');
    var em=blEmail('best'), tx=blText('best');

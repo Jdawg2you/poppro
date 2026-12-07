@@ -6211,9 +6211,12 @@ var BEN_LINK_DEFAULT='https://healthfirstquotes.netlify.app/';
 function agentBenLink(){ return String(S.agentBenefits||'').trim()||BEN_LINK_DEFAULT; }
 /* the client's benefits page for the plan they bought (Jesse, 5 Dec): Triad-Cigna and Bright Life clients get the agent's own page for that plan, never the ManhattanLife one; blank = left out */
 function planBaseSafe(t){ try{ return t?planBase(effCfg(t)||{}):'afc'; }catch(e){ return 'afc'; } }
-function planBenLink(t){ var b=planBaseSafe(t); if(b==='triad') return reviewUrl(S.agentTriadBen); if(b==='brightlife') return reviewUrl(S.agentBlBen); return reviewUrl(agentBenLink()); }
+/* Jesse, 7 Dec: an agent with no Triad-Cigna or Bright Life page of their own falls back to a shared one. Kyle is redoing
+   those without an agent's name on them; until then these stay empty and the review says the page is missing. */
+var TRIAD_BEN_DEFAULT='', BL_BEN_DEFAULT='';
+function planBenLink(t){ var b=planBaseSafe(t); if(b==='triad') return reviewUrl(String(S.agentTriadBen||'').trim()||TRIAD_BEN_DEFAULT); if(b==='brightlife') return reviewUrl(String(S.agentBlBen||'').trim()||BL_BEN_DEFAULT); return reviewUrl(agentBenLink()); }
 function planBenNote(t,nm){ var u=planBenLink(t); return '<div class="trd-blk" style="padding:8px 12px">'+(u?'📄 Their '+nm+' benefits page goes in their emails: <a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u)+' ↗</a>':'<span style="color:#9a3412">📄 No '+nm+' benefits page yet — add yours in <b>⚙ Setup</b> and it goes in their emails.</span>')+'</div>'; }
-function reviewLink(){ var R=reviewState(); return reviewUrl(R.link||agentBenLink()); }
+function reviewLink(){ var R=reviewState(), t=chosenTier(), b=planBaseSafe(t); return reviewUrl(R.link||((b==='triad'||b==='brightlife')?planBenLink(t):agentBenLink())); }
 function reviewDate(v){ var m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return ''; return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}); }
 var TIER_ORDER={good:0,better:1,best:2};
 Object.defineProperty(TIER_ORDER,'actual',{enumerable:false,get:function(){ return S.actual?TIER_ORDER[S.actual.tier]:undefined; }});
@@ -6640,7 +6643,22 @@ function reviewEmail(){ var t=reviewT()||chosenTier(), R=reviewState(), C=S.clie
   return {to:(S.intake&&S.intake.email)||'',subject:'Your ManhattanLife plan — everything from today in one place',body:L.join('\n')}; }
 /* The approval step (Jesse, 23 Oct): enroll → enrollment email + text → APPROVED → this text + email, book the review →
    Benefits Review call → recap email + text. Optional; shown once Approved is Yes. */
-function approvedMsgs(){ var R=reviewState(), C=S.client||{}, first=((C.pname||'').trim().split(/\s+/)[0])||'there', me=((C.agent||'').trim().split(/\s+/)[0])||'';
+function approvedMsgsPlan(k){ var R=reviewState(), C=S.client||{}, first=((C.pname||'').trim().split(/\s+/)[0])||'there', me=((C.agent||'').trim().split(/\s+/)[0])||'', t=chosenTier();
+  var eff=R.eff?reviewDate(R.eff):'', prem=reviewPrem(), book=reviewUrl(S.agentBooking), chg=R.appr==='chg', res=reviewLink(), bl=k==='bl', T=bl?null:triadTpa();
+  var what=bl?'Bright Life accepted you':'your Triad-Cigna plan is approved';
+  var sms='Hi '+first+(me?', it’s '+me:'')+'! Great news — '+what+(chg?' (with one change I’ll walk you through)':'')+'.'+(eff?' Your coverage starts '+eff+'.':'')
+    +' Let’s set up a quick 15-minute call before then so you know exactly how to use it'+(book?': '+book:' — what day works for you?')+' I’m also sending you an email with the details.'+(res?'\n\nHow to use your plan, all on one page — bookmark it: '+res:'');
+  var L=['Hi '+first+',','','Great news — '+(bl?'Bright Life has accepted your enrollment':'your Triad-Cigna PPO '+triadPlanOf(t)+' plan is approved')+(chg?', with one change from what we applied for. I’ll walk you through it on our call so you know exactly what it means':'')+'. I’m your agent, and I’ve got your back.',''];
+  if(eff) L.push('Your coverage starts: '+eff); if(prem>0) L.push('Your monthly premium: '+fmt2(prem)+(R.draft?', drafted on '+reviewDate(R.draft):'')); if(R.member) L.push('Your member ID: '+R.member);
+  if(bl&&blNotFinal()) L.push('','One thing to know: Bright Life can still review an enrollment until 3 days before the start date. I’ll tell you the moment it’s final.');
+  L.push('',bl?'WHAT YOU’LL HEAR FROM BRIGHT LIFE':'WHAT YOU’LL HEAR FROM THE PLAN');
+  if(bl) L.push('• Your Employee Wellness Hub login, the day before you start — your ID cards, plan documents and monthly activities are in there.','• Your printed cards, about 10–14 days after that. Until then, the digital card in the Hub is the same card.');
+  else L.push(T.portal?'• Securest Benefits runs your plan — claims, eligibility and member questions. Your ID card and plan documents live in their member portal; you sign in with the email you enrolled with, and there’s no password.':'• '+T.n+' ('+T.ph+') is your plan’s contact. Your member card comes in your welcome packet.');
+  if(res) L.push('','How to use your plan, all on one page: '+res,'Bookmark it; we’ll open it together on our call.');
+  L.push('','Next step: a quick 15-minute call before your start date, so you know how to use everything — your card, your doctors, your prescriptions and the one rule that matters most.'+(book?' Book a time that suits you here: '+book:' Reply with a day and time that works for you.'));
+  L.push('',revSig());
+  return {to:(S.intake||{}).email||'',subject:bl?'You’re accepted — welcome to Bright Life':'You’re approved — your Triad-Cigna plan',body:L.join('\n'),sms:sms}; }
+function approvedMsgs(){ var k0=reviewKind(chosenTier()); if(k0!=='mh'&&(triadFlowOn(chosenTier())||blFlowOn(chosenTier()))) return approvedMsgsPlan(k0); var R=reviewState(), C=S.client||{}, first=((C.pname||'').trim().split(/\s+/)[0])||'there', me=((C.agent||'').trim().split(/\s+/)[0])||'';
   var eff=R.eff?reviewDate(R.eff):'', prem=reviewPrem(), book=reviewUrl(S.agentBooking), chg=R.appr==='chg';
   var sms='Hi '+first+(me?', it’s '+me:'')+'! Great news — ManhattanLife approved your plan'+(chg?' (with one change I’ll walk you through)':'')+'.'+(eff?' Your coverage starts '+eff+'.':'')
     +' Let’s set up a quick 15-minute call before then so you know exactly how to use it'+(book?': '+book:' — what day works for you?')+' I’m also sending you an email with the details.'
@@ -7520,13 +7538,14 @@ function revSendHTML(kind){ var m=kind==='bl'?blEmail(chosenTier()):triadEmail(c
    +'<pre class="trd-pre">Subject: '+esc(m.su)+'\n\n'+esc(m.body)+'</pre><pre class="trd-pre">Text: '+esc(tx)+'</pre>'; }
 /* the buster lines are written for the agent ("they're admitted"); the client's email speaks to them */
 function revYou(h){ return String(h||'').replace(/<[^>]+>/g,'').replace(/\bthey’re\b/g,'you’re').replace(/\bthey can\b/g,'you can').replace(/\bfor them\b/g,'for you'); }
+function revMoneyLine(){ var R=reviewState(), p=reviewPrem(); return p>0?'Your monthly premium is '+fmt2(p)+(R.draft?', drafted on '+reviewDate(R.draft):'')+'.\n':''; }
 function revDental(t){ var P=((S.packages[t]||{}).products||[]).filter(function(p){ return p.k==='dvh'&&+p.monthly>0; }); if(!P.length) return '';
   return dentalCo()==='sparkle'?'sparkle':'dvh'; }
 
 function triadReviewHTML(t){ var first=triadFirst(), plan=triadPlanOf(t), st=triadState(), ded=triadVal(t,/^Calendar-year deductible/), oop=triadVal(t,/^Out-of-pocket maximum/), rx=triadVal(t,/^Generic \/ preferred/,true).split(';')[0], bus=triadBusters(t).filter(function(x){ return x.k!=='amz'&&x.k!=='dvh'; }), T=triadTpa(), fam=householdKey()!=='i', dn=revDental(t), az=amazeIn(t);
   var pages=[
-   {t:'Dates',long:'Before you dial — the dates',h:triadDo('From the final offer and the welcome packet. They fill in the email and the text.')
-      +triadField('signed','Final offer signed on','MM/DD/YYYY')+triadField('eff','Effective date','MM/DD/YYYY')+triadField('member','Triad-Cigna member ID','from the welcome packet')+triadField('rvcall','Benefits Review call on','MM/DD/YYYY')
+   {t:'Before you dial',h:triadDo('The approval, dates, premium and member ID go in the panel above — they lock into the client file and fill the email and the text.')
+      +triadField('rvcall','Benefits Review call on','MM/DD/YYYY')
       +triadDo('Nothing on the card until it arrives? The plan is the plan from the effective date — the office can still verify them. Call or text if an office needs help.')},
    {t:'Open',h:triadSay('“'+esc(first)+', you’re approved — your plan starts <b>'+esc(st.eff?revLong(st.eff):'on your effective date')+'</b>. I’m your agent, and I’ve got your back for as long as you have it. Fifteen minutes, and you’ll know how to use it before you need it.”')
       +triadSay('“You’ll hear from the plan directly. <b>'+T.n+'</b> runs it — claims, eligibility and member services — and your ID card and plan documents live with them.”')
@@ -7561,7 +7580,7 @@ function triadReviewHTML(t){ var first=triadFirst(), plan=triadPlanOf(t), st=tri
 function triadEmail(t){ var first=triadFirst(), plan=triadPlanOf(t), st=triadState(), ded=triadVal(t,/^Calendar-year deductible/), oop=triadVal(t,/^Out-of-pocket maximum/), pc=triadVal(t,/^Primary care/), sp=triadVal(t,/^Specialist/), uc=triadVal(t,/^Urgent care/), rx=triadVal(t,/^Generic \/ preferred/,true).split(';')[0];
   var bus=triadBusters(t).filter(function(x){ return x.k!=='amz'&&x.k!=='dvh'; }), T=triadTpa(), fam=householdKey()!=='i', em=(S.intake||{}).email||'', dn=revDental(t), az=amazeIn(t), eff=st.eff?revLong(st.eff):'';
   var body='Hi '+first+',\n\n'
-   +'You’re approved — welcome to your Triad-Cigna PPO '+plan+' plan'+(eff?', starting '+eff:'')+'. I’m your agent, and I’ve got your back for as long as you have it. Here’s everything from our call in one place.\n\n'
+   +'You’re approved — welcome to your Triad-Cigna PPO '+plan+' plan'+(eff?', starting '+eff:'')+'. I’m your agent, and I’ve got your back for as long as you have it. Here’s everything from our call in one place.\n\n'+(revMoneyLine()?revMoneyLine()+'\n':'')
    +'WHAT YOU’LL HEAR FROM THE PLAN\n'
    +(T.portal?'Your plan is run by Securest Benefits — they process claims, confirm eligibility and answer member questions. Your ID card and plan documents live in their member portal. Signing in needs no password: enter the email you enrolled with'+(em?' ('+em+')':'')+', they email you a code, and you type it in. Watch for anything from them, and forward me whatever looks confusing.\n\n'
      :'Your plan’s contact is '+T.n+', '+T.ph+' ('+T.web+') — the full terms of your coverage. Watch for anything from them, and forward me whatever looks confusing.\n\n')
@@ -7583,7 +7602,7 @@ function triadEmail(t){ var first=triadFirst(), plan=triadPlanOf(t), st=triadSta
    +(dn==='sparkle'?'\nDENTAL — Sparkle Care\nNo waiting periods, on the Cigna dental network with DenteMax behind it. Coverage grows over your first three years. Before a crown or an implant, have the office send a pre-treatment estimate — and send it to me.\n':'')
    +(az?'\nAMAZE — YOUR EVERYDAY CARE\nA clinician by call, video or message, any hour, no fee per visit, one price for the household. It isn’t insurance — it sits next to your plan for the everyday things. Member support: (720) 575-6614.\n':'')
    +(bus.length?'\nYOUR DEDUCTIBLE BUSTERS (ManhattanLife — these pay you directly)\n'+bus.map(function(x){ return '• '+x.name+': '+revYou(x.b); }).join('\n')+'\nThey pay only when you file: keep the itemised bill and the discharge papers, then file at clients.manhattanlife.com or send them to me and I’ll help.\n':'')
-   +(planBenLink(t)?'\nHOW TO USE YOUR PLAN — bookmark this page\n'+planBenLink(t)+'\n':'')
+   +(reviewLink()?'\nHOW TO USE YOUR PLAN — bookmark this page\n'+reviewLink()+'\n':'')
    +'\nIF ANYTHING CHANGES\nA new address, a marriage, a baby, a child aging off, a change in your business or a move to another state — tell me first. Some of those have deadlines.\n\n'
    +'A bill that looks wrong, a claim that stalled, a denial, an office that says they don’t take it — call or text me. That’s what I’m for.\n\n'+revSig();
   return {to:em,su:'Your Triad-Cigna plan'+(eff?' starts '+eff.replace(/^[A-Za-z]+, /,'').replace(/, \d{4}$/,''):'')+' — how to use it',body:body}; }
@@ -7602,8 +7621,8 @@ function blWait90(t){ return /^(PPO 1250|HSA 5500|HSA 8500)$/.test(blPlanOf(t));
 function blNotFinal(){ var d=revUsDate(triadState().bl_eff); if(!d) return true; var cut=new Date(d); cut.setDate(cut.getDate()-3); return new Date()<cut; }
 function blReviewHTML(t){ var first=triadFirst(), plan=blPlanOf(t), st=triadState(), c=effCfg(t), x=blExtras(c), dn=revDental(t), bus=blBusters(t), em=(S.intake||{}).email||'', phcs=blIsPhcs(t), n=netOf(t)||NET_SEARCH.cigna;
   var pages=[
-   {t:'Dates',long:'Before you dial — the dates',h:triadDo('From Bright Life’s acceptance. They fill in the email and the text.')
-      +triadField('bl_accepted','Accepted on','MM/DD/YYYY')+triadField('bl_eff','Start date','MM/DD/YYYY')+triadField('bl_member','Member ID','from the card')+triadField('rvcall','Benefits Review call on','MM/DD/YYYY')
+   {t:'Before you dial',h:triadDo('The acceptance, start date, premium and member ID go in the panel above — they lock into the client file and fill the email and the text.')
+      +triadField('rvcall','Benefits Review call on','MM/DD/YYYY')
       +(blNotFinal()?'<div class="trd-stop" style="background:#fff8ec;border-color:#e8c98a;color:#6b4a07">Bright Life can still decline up to <b>3 days before the start date</b>. Until then, don’t tell them they’re covered — the email says it isn’t final yet.</div>':'')},
    {t:'Open',h:triadSay('“'+esc(first)+', you’re in — your plan starts <b>'+esc(st.bl_eff?revLong(st.bl_eff):'on your start date')+'</b>. I’m your agent, and I’ve got your back for as long as you have it. Fifteen minutes, and you’ll know how to use it before you need it.”')
       +triadSay('“Here’s what you’ll hear from Bright Life: your <b>Employee Wellness Hub</b> login the day before you start — your ID cards and plan documents are in there — then your printed cards about 10 to 14 days later. Until they come, the digital card in the Hub is the same card, and you’re already loaded with Cigna, so an office can verify you.”')},
@@ -7641,6 +7660,7 @@ function blReviewHTML(t){ var first=triadFirst(), plan=blPlanOf(t), st=triadStat
 function blEmail(t){ var first=triadFirst(), plan=blPlanOf(t), st=triadState(), c=effCfg(t), x=blExtras(c), dn=revDental(t), bus=blBusters(t), em=(S.intake||{}).email||'', phcs=blIsPhcs(t), n=netOf(t)||NET_SEARCH.cigna, eff=st.bl_eff?revLong(st.bl_eff):'';
   var body='Hi '+first+',\n\n'
    +'You’re in — welcome to Bright Life'+(eff?'. Your plan starts '+eff:'')+'. I’m your agent, and I’ve got your back for as long as you have it. Here’s everything from our call in one place.\n\n'
+   +(revMoneyLine()?revMoneyLine()+'\n':'')
    +(blNotFinal()?'One thing first: Bright Life can still review an enrollment until 3 days before the start date. I’ll tell you the moment it’s final.\n\n':'')
    +'WHAT YOU’LL HEAR FROM BRIGHT LIFE\n'
    +'• Your Employee Wellness Hub login, the day before you start. Your ID cards, plan documents and monthly activities are all in there.\n'
@@ -7668,7 +7688,7 @@ function blEmail(t){ var first=triadFirst(), plan=blPlanOf(t), st=triadState(), 
    +(x.names.length?'\nDENTAL & VISION — Humana '+x.names.join(' + ')+'\nYour digital cards are in the Humana portal. When you sign up, choose Plan Type “Something Else” and use only the first 9 digits of your member ID. Anyone 18 or over makes their own account. Dental 866-427-7478 · Vision 877-398-2980 · Find a dentist: https://www.humana.com/findadentist\n':'')
    +(dn==='dvh'?'\nDENTAL — ManhattanLife DVH Select\nIts own policy, separate from Bright Life — it stays with you even if your Wellness Associate job ends. Preventive care starts now. Dentists are on the Careington network — ask “do you take Careington?” (Careington 800-290-0523). ID cards and claims: clients.manhattanlife.com, 1-800-669-9030.\n':'')
    +(bus.filter(function(z){ return !isLBk(z.k); }).length?'\nYOUR DEDUCTIBLE BUSTERS (ManhattanLife — these pay you directly)\n'+bus.filter(function(z){ return !isLBk(z.k); }).map(function(z){ return '• '+z.name+': '+revYou(z.b); }).join('\n')+'\nThey pay only when you file: keep the itemised bill and the discharge papers, then file at clients.manhattanlife.com or send them to me and I’ll help.\n':'')
-   +(planBenLink(t)?'\nHOW TO USE YOUR PLAN — bookmark this page\n'+planBenLink(t)+'\n':'')
+   +(reviewLink()?'\nHOW TO USE YOUR PLAN — bookmark this page\n'+reviewLink()+'\n':'')
    +'\nIF ANYTHING CHANGES\nPayments, an address change, a plan or dependent change, a card that came wrong: open a ticket at the Bright Life Support Hub, '+BL_SUPPORT+' — and tell me too. Changes outside open enrollment need a qualifying life event, so tell me as soon as something changes in your life.\n\n'
    +'Anything that isn’t getting solved — a bill, a claim, a denial, an office that says no — call or text me. That’s what I’m for.\n\n'+revSig();
   return {to:em,su:'Welcome to Bright Life'+(eff?' — your plan starts '+eff.replace(/^[A-Za-z]+, /,'').replace(/, \d{4}$/,''):'')+' — what to do next',body:body}; }
@@ -7703,25 +7723,48 @@ function reviewMailWire(){ var ta=$('rvEmailTxt'); if(!ta) return; var rs=$('rvM
   $('rvMailOpen').onclick=function(){ var m=parts(); window.location.href='mailto:'+m.to+'?subject='+encodeURIComponent(m.subject)+'&body='+encodeURIComponent(m.body); };
   $('rvMailOutlook').onclick=function(){ var m=parts(); window.open('https://outlook.office.com/mail/deeplink/compose?to='+encodeURIComponent(m.to)+'&subject='+encodeURIComponent(m.subject)+'&body='+encodeURIComponent(m.body),'_blank','noopener'); };
   $('rvMailGmail').onclick=function(){ var m=parts(); window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(m.to)+'&su='+encodeURIComponent(m.subject)+'&body='+encodeURIComponent(m.body),'_blank','noopener'); }; }
+/* The carrier's confirmation, typed once and saved in the client file - the same panel for every plan (Jesse, 7 Dec:
+   "so when we save the file, it's all locked in - we know what reality happened"). Triad-Cigna and Bright Life add the
+   member ID; their dates are the same ones typed at Enroll (kept in step both ways). */
+function reviewKind(t){ var b=planBaseSafe(t); return b==='triad'?'triad':b==='brightlife'?'bl':'mh'; }
+function revIsoToUs(v){ var m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?(+m[2])+'/'+(+m[3])+'/'+m[1]:''; }
+function revUsToIso(v){ var d=revUsDate(v); return d?d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2):''; }
+function reviewSyncIn(t){ var k=reviewKind(t); if(k==='mh') return; var R=reviewState(), T=triadState(), ek=k==='bl'?'bl_eff':'eff', mk=k==='bl'?'bl_member':'member', ak=k==='bl'?'bl_accepted':'signed';
+  if(!R.eff&&revUsToIso(T[ek])) R.eff=revUsToIso(T[ek]); if(!R.member&&T[mk]) R.member=T[mk]; if(!R.appr&&String(T[ak]||'').trim()) R.appr='as'; }
+function reviewSyncOut(t){ var k=reviewKind(t); if(k==='mh') return; var R=reviewState(), T=triadState();
+  if(R.eff) T[k==='bl'?'bl_eff':'eff']=revIsoToUs(R.eff); T[k==='bl'?'bl_member':'member']=R.member||''; }
+function reviewConfHTML(t){ var R=reviewState(), k=reviewKind(t), nm=k==='triad'?'Triad-Cigna':k==='bl'?'Bright Life':'';
+  var mo=MONTHS.map(function(m){ return '<option'+(R.month===m?' selected':'')+'>'+m+'</option>'; }).join('');
+  var own=k==='mh'?reviewUrl(agentBenLink()):planBenLink(t), ownIsDefault=k==='mh'?!String(S.agentBenefits||'').trim():!String((k==='bl'?S.agentBlBen:S.agentTriadBen)||'').trim();
+  var linkNote=k==='mh'?(ownIsDefault?'(HealthFirst’s ManhattanLife page — have your own? put it in ⚙ Setup)':'(this link pulls over from your agent Setup page)')
+    :(own?(ownIsDefault?'(the shared '+nm+' page — have your own? put it in ⚙ Setup)':'(your '+nm+' page, from ⚙ Setup)'):'<b style="color:#9a3412">no '+nm+' page yet — add yours in ⚙ Setup, or paste one here</b>');
+  var src=k==='triad'?'From the final offer and the welcome packet':k==='bl'?'From Bright Life’s acceptance':'From the carrier’s confirmation';
+  return '<div class="rv-conf"><div class="rv-confbar" id="rvConfBar" role="button" tabindex="0"></div><div class="rv-ch">'+src+' <small>typed once, off the approval — not the quote. Saved with this client.</small></div>'
+   +'<div class="rv-grid">'
+   +'<div class="fld"><label>'+(k==='bl'?'Accepted':'Approved')+'</label><select id="rv_appr"><option value="">—</option><option value="as"'+(R.appr==='as'?' selected':'')+'>Yes</option><option value="chg"'+(R.appr==='chg'?' selected':'')+'>Yes — with a change</option><option value="no"'+(R.appr==='no'?' selected':'')+'>Not yet</option></select></div>'
+   +'<div class="fld"><label>'+(k==='bl'?'Start date':'Effective date')+'</label><input type="date" id="rv_eff" value="'+esc(R.eff||'')+'"></div>'
+   +'<div class="fld"><label>Monthly premium <small>'+(+R.prem>0?'typed in — the plan below adds up to '+fmt2(reviewPremTool()):'from the plan below — type over it if the carrier’s differs')+'</small></label><input id="rv_prem" class="money2" inputmode="decimal" placeholder="from the confirmation" value="'+(reviewPrem()>0?fmtMoney2(reviewPrem()):'')+'"></div>'
+   +'<div class="fld"><label>Draft date <small>'+(k==='bl'?'Bright Life drafts on the 15th — the first date, from them':'from the carrier — never assumed')+'</small></label><input type="date" id="rv_draft" value="'+esc(R.draft||'')+'"></div>'
+   +(k!=='mh'?'<div class="fld"><label>Member ID <small>from the '+(k==='bl'?'card':'welcome packet')+'</small></label><input id="rv_member" value="'+esc(R.member||'')+'"></div>':'')
+   +'<div class="fld"><label>Annual review month</label><select id="rv_month"><option value="">'+(R.eff?'— '+MONTHS[+String(R.eff).slice(5,7)-1]+' (effective month)':'—')+'</option>'+mo+'</select></div>'
+   +'<div class="fld rv-wide"><label>Your client’s '+(nm?nm+' ':'')+'resource page <small>'+linkNote+'</small></label><input id="rv_link" placeholder="'+esc(own||'yoursite.com/'+(k==='triad'?'triadcigna':k==='bl'?'brightlife':'manhattanlife'))+'" value="'+esc(R.link||'')+'"></div>'
+   +'</div><div id="rv_warn" class="rv-warn"></div><div id="rvActual" class="rv-actual"></div></div>'; }
+function reviewConfWire(t){ var R=reviewState(), k=reviewKind(t);
+  var save=function(){ R.appr=$('rv_appr').value; R.eff=$('rv_eff').value; var pv=moneyNum($('rv_prem').value)||0; R.prem=(Math.abs(pv-reviewPremTool())<0.005)?0:pv; R.draft=$('rv_draft').value;
+    R.month=$('rv_month').value; R.link=$('rv_link').value.trim(); if($('rv_member')) R.member=$('rv_member').value.trim(); reviewSyncOut(t); autosave(); reviewCheck(); renderActual();
+    var fr=$('rvFrame'); if(fr&&fr.contentDocument&&fr.contentDocument.body&&fr.contentDocument.body.dataset.rvp) reviewWire(fr.contentDocument,t); };
+  var later=function(){ if(k!=='mh'){ var keep=window.scrollY; triadRerender(); window.scrollTo(0,keep); } };
+  ['rv_appr','rv_eff','rv_prem','rv_draft','rv_month','rv_link','rv_member'].forEach(function(id){ var el=$(id); if(!el) return; el.addEventListener('change',save); el.addEventListener('input',function(){ if(id!=='rv_prem') save(); }); el.addEventListener('change',reviewEmailPaint); el.addEventListener('change',approvedPaint); el.addEventListener('change',later); }); }
 function renderReview(){ var host=$('reviewHost'); if(!host) return; var t=chosenTier(), R=reviewState(), C=S.client||{};
-  if(t&&!tierNonMh(t)&&(!actualOn()||S.actual.from!==t)) actualSeed(t);
+  if(t&&(!tierNonMh(t)||triadFlowOn(t)||blFlowOn(t))&&(!actualOn()||S.actual.from!==t)) actualSeed(t);
   var head='<div class="sectitle"><span class="dot">●</span> Benefits Review <small style="font-family:inherit;font-weight:600;color:var(--muted);font-size:13px">— after approval, before the effective date · about fifteen minutes</small></div><div data-sentlog>'+sentLogHTML()+'</div>';
   if(!t){ host.innerHTML=head+'<p class="note">Confirm the plan they bought first, at the top of <b>Enroll</b>. This call is built from it.</p><button type="button" class="btn-gold" onclick="goStep(\'enroll\')">← Enroll</button>'; return; }
-  if(triadFlowOn(t)){ host.innerHTML=head+triadReviewHTML(t)+reviewCareHTML(); triadBind(host); reviewCareWire(); return; }   /* the care card too (Jesse, 4 Nov) */
-  if(blFlowOn(t)){ host.innerHTML=head+blReviewHTML(t)+reviewCareHTML(); triadBind(host); reviewCareWire(); return; }   /* Bright Life gets its own review (Jesse, 7 Dec) */
+  if(triadFlowOn(t)||blFlowOn(t)){ reviewSyncIn(t);   /* the care card too (Jesse, 4 Nov); the confirmation panel and the approval messages like ManhattanLife's (Jesse, 7 Dec) */
+    host.innerHTML=head+reviewConfHTML(t)+'<div id="rvApproved" class="rv-approved" style="display:none"></div>'+(blFlowOn(t)?blReviewHTML(t):triadReviewHTML(t))+reviewCareHTML();
+    triadBind(host); reviewCareWire(); reviewConfWire(t); approvedPaint(); renderActual(); reviewCheck(); reviewConfFold(0); return; }
   if(tierNonMh(t)){ host.innerHTML=head+'<p class="note">This Benefits Review is the ManhattanLife call — portal, EasyCare2go, Easy Upload and CareGuide. '+esc(tierNonMh(t).name)+' clients get their onboarding from the carrier.</p>'; return; }
-  var mo=MONTHS.map(function(m){ return '<option'+(R.month===m?' selected':'')+'>'+m+'</option>'; }).join('');
-  var ownLink=reviewUrl(agentBenLink()), ownIsDefault=!String(S.agentBenefits||'').trim();
   host.innerHTML=head
-   +'<div class="rv-conf"><div class="rv-confbar" id="rvConfBar" role="button" tabindex="0"></div><div class="rv-ch">From the carrier’s confirmation <small>typed once, off the approval — not the quote. Saved with this client.</small></div>'
-   +'<div class="rv-grid">'
-   +'<div class="fld"><label>Approved</label><select id="rv_appr"><option value="">—</option><option value="as"'+(R.appr==='as'?' selected':'')+'>Yes</option><option value="chg"'+(R.appr==='chg'?' selected':'')+'>Yes — with a change</option><option value="no"'+(R.appr==='no'?' selected':'')+'>Not yet</option></select></div>'
-   +'<div class="fld"><label>Effective date</label><input type="date" id="rv_eff" value="'+esc(R.eff||'')+'"></div>'
-   +'<div class="fld"><label>Monthly premium <small>'+(+R.prem>0?'typed in — the plan below adds up to '+fmt2(reviewPremTool()):'from the plan below — type over it if the carrier’s differs')+'</small></label><input id="rv_prem" class="money2" inputmode="decimal" placeholder="from the confirmation" value="'+(reviewPrem()>0?fmtMoney2(reviewPrem()):'')+'"></div>'
-   +'<div class="fld"><label>Draft date <small>from the carrier — never assumed</small></label><input type="date" id="rv_draft" value="'+esc(R.draft||'')+'"></div>'
-   +'<div class="fld"><label>Annual review month</label><select id="rv_month"><option value="">'+(R.eff?'— '+MONTHS[+String(R.eff).slice(5,7)-1]+' (effective month)':'—')+'</option>'+mo+'</select></div>'
-   +'<div class="fld rv-wide"><label>Your client’s resource page <small>'+(ownIsDefault?'(HealthFirst’s ManhattanLife page — have your own? put it in ⚙ Setup)':'(this link pulls over from your agent Setup page)')+'</small></label><input id="rv_link" placeholder="'+esc(ownLink||'yoursite.com/manhattanlife')+'" value="'+esc(R.link||'')+'"></div>'
-   +'</div><div id="rv_warn" class="rv-warn"></div><div id="rvActual" class="rv-actual"></div></div>'
+   +reviewConfHTML(t)
    +'<div id="rvApproved" class="rv-approved" style="display:none"></div>'
    +reviewCareHTML()
    +'<div class="pr-prog" id="rvChips"></div><div class="pr-grid"><div>'
@@ -7734,23 +7777,20 @@ function renderReview(){ var host=$('reviewHost'); if(!host) return; var t=chose
    +'</div></div>'
    +'<div class="rv-mail"><div class="rv-ch">Recap email + text <small>— the last step: send it within the hour, the call promised it. It builds itself from the call: the plan, their care card link, what was set up and what’s still to do. Then text them that it’s on its way.</small></div>'
    +'<textarea id="rvEmailTxt" rows="22"></textarea><div class="rv-cbtns"><button type="button" class="picbtn" id="rvMailCopy">📋 Copy the email</button><button type="button" class="picbtn" id="rvMailOpen">✉️ Open in my email</button><button type="button" class="picbtn" id="rvMailGmail">Open in Gmail ↗</button><button type="button" class="picbtn" id="rvMailOutlook">Open in Outlook ↗</button><button type="button" class="picbtn" id="rvMailReset" hidden>↺ Rebuild from the page</button><a class="picbtn" id="rvMailSms" href="#">💬 Text: recap sent</a>'+sentTick('rvMail')+sentTick('rvText')+((S.intake||{}).email?'':'<span class="rv-miss">No email on the Intake — the To line will be blank.</span>')+'</div></div>';
-  var save=function(){ R.appr=$('rv_appr').value; R.eff=$('rv_eff').value; var pv=moneyNum($('rv_prem').value)||0; R.prem=(Math.abs(pv-reviewPremTool())<0.005)?0:pv; R.draft=$('rv_draft').value;
-    R.month=$('rv_month').value; R.link=$('rv_link').value.trim(); autosave(); reviewCheck(); renderActual();
-    var fr=$('rvFrame'); if(fr&&fr.contentDocument&&fr.contentDocument.body&&fr.contentDocument.body.dataset.rvp) reviewWire(fr.contentDocument,t); };
-  ['rv_appr','rv_eff','rv_prem','rv_draft','rv_month','rv_link'].forEach(function(id){ $(id).addEventListener('change',save); $(id).addEventListener('input',function(){ if(id!=='rv_prem') save(); }); $(id).addEventListener('change',reviewEmailPaint); $(id).addEventListener('change',approvedPaint); });
+  reviewConfWire(t);
   var mw=document.querySelector('#reviewHost .rv-mail'); if(mw&&$('rvMailSlot')) $('rvMailSlot').appendChild(mw);   /* the recap email is the last step (Jesse, 23 Oct) */
   reviewCareWire(); reviewMailWire(); approvedPaint();
   renderActual(); reviewRail(); reviewCheck(); reviewEmailPaint();
   var fr=$('rvFrame'); fr.onload=function(){ try{ scriptClean(fr.contentDocument); reviewPaginate(fr.contentDocument,t); reviewGo(+R.pg||0); }catch(e){} }; }
 /* Every empty box in the carrier's confirmation glows green until it's filled (Jesse, 23 Oct) - the same treatment as Setup */
-function reviewNeed(){ ['rv_appr','rv_eff','rv_prem','rv_draft','rv_month','rv_link'].forEach(function(id){ var el=$(id); if(!el) return; var f=el.closest('.fld'); if(!f) return;
+function reviewNeed(){ ['rv_appr','rv_eff','rv_prem','rv_draft','rv_month','rv_link','rv_member'].forEach(function(id){ var el=$(id); if(!el) return; var f=el.closest('.fld'); if(!f) return;
     var empty=!String(el.value||'').trim()&&!(id==='rv_link'&&reviewLink())&&!(id==='rv_month'&&reviewState().eff)&&!(id==='rv_prem'&&reviewPrem()>0);
     f.classList.toggle('needfill',empty); }); }
 function reviewCheck(){ var R=reviewState(), w=[], el=$('rv_warn'); if(!el) return; reviewNeed();
   if(R.appr==='no') w.push('<b>You selected Not yet for Approved.</b> Be careful about promising what coverage they have until you know the carrier has actually approved it.');
   if(R.appr==='chg') w.push('<b>Approved with a change:</b> open with it — say what moved, what it costs and what it means — before “approved as applied for”.');
   if(R.eff&&!R.draft) w.push('<b>Draft date is empty.</b> Read it off the carrier’s confirmation. A custom date (a benefit week, a payday) is not done until the carrier confirms it back.');
-  if(R.eff&&R.draft&&R.draft!==R.eff) w.push('<b>Custom draft date</b> ('+esc(reviewDate(R.draft))+'): don’t say “usually that same day” — say the date.');
+  if(R.eff&&R.draft&&R.draft!==R.eff&&reviewKind(chosenTier())!=='bl') w.push('<b>Custom draft date</b> ('+esc(reviewDate(R.draft))+'): don’t say “usually that same day” — say the date.');
   if(+R.prem>0&&actualOn()){ var am=reviewPremTool(); if(Math.abs(am-R.prem)>=0.01) w.push('<b>Confirm the premium: '+fmt2(R.prem)+' a month.</b> The plan below adds up to '+fmt2(am)+'. Check with the carrier that '+fmt2(R.prem)+' is what actually drafts — a policy fee or a rider the tool doesn’t count can explain it. If a product or level is different, fix it in the plan below.'); }
   if(!(reviewPrem()>0)) w.push('Premium: the exact figure off the confirmation, every rider included — not the quote.');
   el.innerHTML=w.map(function(x){ return '<div>'+x+'</div>'; }).join(''); }
@@ -7827,7 +7867,7 @@ function glp1FromSuite(h){ var one=function(pre){ var k=function(f){ return h[pr
    items the agent hasn't opened yet (localStorage pp_news_seen = newest date they've seen). */
 var NEWS_DAYS=30;
 var NEWS=[
- {d:'2026-12-07',t:'A Benefits Review for Bright Life and Triad-Cigna',h:[['Bright Life gets its own call','Step 6 now walks a Bright Life client through it: the job that keeps their coverage (monthly activities, the premium on the 15th), the Employee Wellness Hub and the Health Risk Assessment, the approval rule, Our Live Doc, prescriptions, and labs and imaging.'],['Triad-Cigna, redone','The one rule (get it approved first, or the plan pays 50% less), the Securest member portal from 1 January, copay coupons, and dental and extras.'],['Your email and text','The last screen builds the email and the text from you, signed with your Setup. It tells the client what the carrier will send them, with their start date and member ID from Enroll. Until Bright Life’s 3-day line passes, it says the enrollment isn’t final yet.']]},
+ {d:'2026-12-07',t:'A Benefits Review for Bright Life and Triad-Cigna',h:[['Bright Life gets its own call','Step 6 now walks a Bright Life client through it: the job that keeps their coverage (monthly activities, the premium on the 15th), the Employee Wellness Hub and the Health Risk Assessment, the approval rule, Our Live Doc, prescriptions, and labs and imaging.'],['Triad-Cigna, redone','The one rule (get it approved first, or the plan pays 50% less), the Securest member portal from 1 January, copay coupons, and dental and extras.'],['The same panel on top','Like ManhattanLife: approved or accepted, the start date, the premium, the draft date, the member ID and the resource page, typed off the carrier’s confirmation and saved with the client. Then the approval text and email, and what they actually have.'],['Your email and text','The last screen builds the email and the text from you, signed with your Setup. It tells the client what the carrier will send them, with their start date and member ID from Enroll. Until Bright Life’s 3-day line passes, it says the enrollment isn’t final yet.']]},
  {d:'2026-12-07',t:'Amerus VL 500 for clients nobody else will take',h:[['A fourth bubble','When ManhattanLife, Triad-Cigna and Bright Life are all red under “Would they take them?”, an <b>Amerus available</b> bubble appears. Amerus VL 500 on the First Health network is guaranteed issue. Open the bubble and press <b>Quote Amerus</b>.'],['From the Decision Tree too','The exception path now has its own <b>Quote Amerus</b> button.'],['Every document behind the ⓘ','Click the <b>ⓘ</b> beside any product while you price it. Every document we hold for it is now listed at the bottom of the slide-out: brochure, summary of benefits, drug lists and the provider search. Triad-Cigna and Amerus show them all.'],['The Amerus lineup','Three columns, each Amerus VL 500 with ManhattanLife’s add-ons from Essential, Complete and Comprehensive, plus the VL 500 brochure, summary of benefits and First Health provider search.'],['Amerus good, better, best','The three Amerus columns are now sized to what VL 500 leaves the client paying: about $1,750 for a hospital stay, $1,000 for outpatient surgery. <b>Essential</b> is light (HI Select $5,000, 1-unit accident, Out-of-Pocket for a hospital stay). <b>Complete</b> covers the common bills and adds living benefits. <b>Comprehensive</b> leaves very little to pay: outpatient rider, $5,000 admission, $200 a day, cancer, heart and stroke, and $50,000 living benefits.'],['What Amerus covers','The Amerus <b>ⓘ</b> now has the whole plan: preventive care at $0 before the deductible, $50 doctor and urgent care visits, $0 generics, the ER, hospital, surgery, pregnancy, therapy limits and what is not covered. All of it is taken from the summary of benefits and the brochure.'],['How to share the client screen','On Present, press <b>How to share it</b> in the client-screen bar for step-by-step Google Meet and CrankWheel instructions. Share the “Your plan — …” window, never your script.'],['Your introduction','Setup now says plainly that your bio shows on the first page of the client screen. A long bio is cut to the first sentences that fit.']]},
  {d:'2026-12-06',t:'Triad-Cigna by name everywhere, and your benefits page in texts',h:[['Triad-Cigna, everywhere','The plan is called Triad-Cigna in every screen, script, email and text: the Quote columns, the Decision Tree, the health checks, Enroll, the client screen and the release notes. Plain “Cigna” is left only where it means the network (“the Cigna PPO network”), which Bright Life and Sparkle dental use too.'],['Benefits page in texts','The enrollment text for a Triad-Cigna or Bright Life client now ends with your benefits page for that plan, and the ManhattanLife approval text carries the How to use your plan page. Same links as the emails, from ⚙ Setup.']]},
  {d:'2026-12-05',t:'The presentation script, tidied',h:[['Your Triad-Cigna and Bright Life benefits pages','Two new spots in ⚙ Setup → Client benefits &amp; extras. A Triad-Cigna or Bright Life client’s emails now link to that page instead of the ManhattanLife one, and Enroll shows it (or reminds you to add it).'],
