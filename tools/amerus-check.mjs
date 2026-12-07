@@ -37,6 +37,11 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); for
  ok(pr('good')===588.67,'individual VL 500 is 588.67 ('+pr('good')+')');
  var keys=function(t){ return (S.packages[t].products||[]).filter(function(x){ return !(S.packages[t].dropped||[]).includes(x.k); }).map(function(x){ return x.k; }).join(','); };
  ok(['good','better','best'].every(function(t){ return keys(t).split(',').filter(function(k){ return k!=='base'; }).length>0; }),'ManhattanLife add-ons in every column ('+keys('good')+' | '+keys('better')+' | '+keys('best')+')');
+ var G=effCfg('good'), Bt=effCfg('better'), Bs=effCfg('best'), tot=function(t){ return (S.packages[t].products||[]).filter(function(x){ return !(S.packages[t].dropped||[]).includes(x.k); }).reduce(function(a,x){ return a+(+x.monthly||0); },0); };
+ ok(G.his.ben===5000&&G.acc===1&&!+G.gap.outp&&!/lbp/.test(keys('good')),'Good is light: HI $5K, 1-unit accident, no outpatient, no living benefits ('+keys('good')+')');
+ ok(+Bt.gap.outp===1000&&/lbp/.test(keys('better'))&&!/chas/.test(keys('better')),'Better pays the $1,000 outpatient surgery bill and carries living benefits');
+ ok(Bs.his.outp===1000&&+Bs.gap.adm===5000&&/chas/.test(keys('best'))&&/lbp/.test(keys('best')),'Best: outpatient rider, $5,000 admission, CHAS and living benefits');
+ ok(tot('good')<tot('better')&&tot('better')<tot('best'),'price climbs good < better < best ('+tot('good').toFixed(2)+' / '+tot('better').toFixed(2)+' / '+tot('best').toFixed(2)+')');
  ok(['good','better','best'].every(function(t){ return !/afc|sdr/.test(keys(t)); }),'no Affordable Choice or its rider beside Amerus');
  ok(/his|gap|acc|dvh/.test(keys('best')),'Comprehensive carries ManhattanLife ancillaries ('+keys('best')+')');
  ok(!/Humana/.test(amerusDocsHTML()),'no Humana dental or vision links');
@@ -55,7 +60,7 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); for
  ok(prodDocs('amerus',{}).every(function(d){ return /^https:[/][/]drive[.]google[.]com[/]/.test(d[1]); }),'every Amerus document is a Drive link');
  benOpen('good','base'); await w(300); var dh=document.getElementById('benDrawer').innerHTML; ok(dh.indexOf('bddocs')>dh.indexOf('Key benefits'),'documents sit at the bottom of the slide-out'); BEN_VIEW=[]; benRender();
  var ib=document.querySelector('#step-quote .pbcol [data-ben="base"]'); ok(!!ib,'the i shows beside Amerus VL 500 in the builder');
- return {n:26, fails:fails}; })()`;
+ return {n:30, fails:fails}; })()`;
 try {
   let l; for (let i = 0; i < 60 && !l; i++) { await sleep(150); l = await fetch(`http://127.0.0.1:${DBG}/json/list`).then(r => r.json()).catch(() => null); }
   ws = new WebSocket(l.find(t => t.type === 'page').webSocketDebuggerUrl);
