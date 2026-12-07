@@ -48,7 +48,14 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); for
  amerusQuote(true); await w(500); var col=document.querySelector('.pbcol'); var pb=document.getElementById('step-quote').innerHTML;
  ok(/12o_P4wG3poX7VreTlh6pdJq2hMdkPUT9/.test(pb)||/Summary of benefits/.test(document.body.innerHTML),'VL 500 summary of benefits linked');
  ok(netOf('good')&&netOf('good').name==='First Health','Amerus uses the First Health provider search');
- return {n:20, fails:fails}; })()`;
+ goStep('quote'); await w(500); var qt=(document.querySelector('#step-quote .pbcol')||{}).innerText||''; ok(/[$]500 deductible EPO/.test(qt)&&!/3,500 deductible PPO/.test(qt),'Amerus line reads $500 deductible EPO, not the Triad label: '+qt.slice(0,200));
+ benOpen('good','base'); await w(400); var dr=document.getElementById('benDrawer'); ok(dr&&dr.classList.contains('open')&&/Summary of benefits/.test(dr.innerText)&&/First Health/.test(dr.innerText),'Amerus (i) opens with its documents and key facts');
+ S.cfg.better.base='triad'; S.cfg.better.triadPlan='7350'; benOpen('better','base'); await w(800); ok(/Drug list/.test(dr.innerText)&&/Summary of benefits/.test(dr.innerText),'Triad-Cigna slide-out lists its SBC and drug lists');
+ BEN_VIEW=[]; benRender();
+ ok(prodDocs('amerus',{}).every(function(d){ return /^https:[/][/]drive[.]google[.]com[/]/.test(d[1]); }),'every Amerus document is a Drive link');
+ benOpen('good','base'); await w(300); var dh=document.getElementById('benDrawer').innerHTML; ok(dh.indexOf('bddocs')>dh.indexOf('Key benefits'),'documents sit at the bottom of the slide-out'); BEN_VIEW=[]; benRender();
+ var ib=document.querySelector('#step-quote .pbcol [data-ben="base"]'); ok(!!ib,'the i shows beside Amerus VL 500 in the builder');
+ return {n:26, fails:fails}; })()`;
 try {
   let l; for (let i = 0; i < 60 && !l; i++) { await sleep(150); l = await fetch(`http://127.0.0.1:${DBG}/json/list`).then(r => r.json()).catch(() => null); }
   ws = new WebSocket(l.find(t => t.type === 'page').webSocketDebuggerUrl);
