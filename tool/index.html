@@ -1437,6 +1437,8 @@ body.client #classicWrap>summary{display:none}
     body:not(.client) .clientbar:not(.pinned) .grid8,body:not(.client) .clientbar:not(.pinned) .note{display:none}
     body:not(.client) .brandbar:hover + .clientbar .grid8,body:not(.client) .clientbar:hover .grid8,body:not(.client) .clientbar.pinned .grid8{display:grid;margin-top:8px}
   }
+.cs-pill.am i{background:#1f8a4c}.cs-pill.am.on{border-color:#1f8a4c}
+.bio-count{font-size:11px;color:#6b7280;margin-top:4px}.bio-count.over{color:#b91c1c;font-weight:700}
 </style>
 </head>
 <body>
@@ -2128,7 +2130,7 @@ if(location.port==='8766'){ var vb=document.getElementById('verBanner'); vb.styl
       <div class="fld"><label>Direction Rx code <small>the client enters it for 30% off</small></label><input id="in_adrxcode" placeholder="4-MEM-26-6 (used if blank)"></div>
       </div></div>
       <div class="sgrp" data-sg="intro"><div class="sg-h"><b>Your introduction</b><span>Read at the start of every discovery call.</span></div><div class="sg-grid">
-      <div class="fld agbio"><label>Your bio <small>shown under your name on the first page of the client screen while you talk · not read on the call · two short sentences · empty = the default</small></label><textarea id="in_abio" rows="3" maxlength="300" placeholder="Leave empty to use the default"></textarea><button type="button" class="picbtn" id="bioDefault">Use the default</button></div>
+      <div class="fld agbio"><label>Your introduction (bio) <small>shows on the <b>first page of the client screen</b> when you share the presentation visually · it is not read on the call · they have already spoken with you once, so keep it to one or two short sentences · empty = the default</small></label><textarea id="in_abio" rows="3" maxlength="300" placeholder="Leave empty to use the default"></textarea><button type="button" class="picbtn" id="bioDefault">Use the default</button><div id="bioCount" class="bio-count"></div></div>
       </div></div>
     </div>
   </div>
@@ -2338,6 +2340,15 @@ function pBL(age,hh,plan){
   var b=bandOf(BLR.bands,age); if(!b) return {price:null,note:'Bright Life is ages 18–64'};
   var x=blExtras(arguments[3]||{},hh); return {price:Math.round((pl.rates[b][BASE_TIER[hh]]+x.add)*100)/100,note:'Bright Life’s own underwriting decides — nothing is guaranteed until they hire the client.'+(x.add?' Includes Humana '+x.names.join(', ')+'.':'')};
 }
+/* Amerus VL 500 on First Health (Jesse, 6 Dec): guaranteed issue, the exception path when ManhattanLife, Triad-Cigna and
+   Bright Life all say no. Flat household rates from the Amerus agent portal, 1 Dec 2026 (2027 rate year): $500 deductible,
+   $10,600 out-of-pocket max ($1,000 / $21,200 family). Humana dental + vision (Amerus Summit, NBBA group 419176) has no
+   published price - the agent types the portal's monthly figure, never a guess. */
+var AMERUS_RATES={EE:588.67,ES:1063.45,EC:1063.45,FAM:1393.25};
+function amerusOn(){ return !!(S.amerusOn||S.lineup==='amerus'); }
+function pAMERUS(hh,c){ c=c||{}; var b=AMERUS_RATES[BASE_TIER[hh]]; if(b==null) return {price:null,note:'Amerus rate not found'};
+  var dv=c.amDV?(+c.amDVmo||0):0;
+  return {price:Math.round((b+dv)*100)/100,note:'Guaranteed issue — no health questions decide it. First Health network · $500 deductible · $10,600 out-of-pocket max.'+(c.amDV?(dv?' Includes Humana dental + vision ('+fmt2(dv)+'/mo from the Amerus portal).':' Humana dental + vision is on — type its monthly price from the Amerus portal.'):'')}; }
 function pTRIAD(age,hh,plan){
   if(!TRI) return {price:null,note:'Triad-Cigna rates loading'};
   var bk=triadBook(), pl=bk.plans['Triad Cigna '+plan]; if(!pl) return {price:null,note:'Triad-Cigna plan '+plan+' not found'};
@@ -3492,7 +3503,7 @@ function enrollTextPlain(t){ t=t||chosenTier()||S.activeTab||'best'; var c=effCf
     if(p.k==='afc') lines.push('Affordable Choice (your core health plan)');
     else if(p.k==='base'&&c.base==='aca') return;   /* they apply for the marketplace plan themselves - it's its own line below */
     else if((p.k==='base'&&c.base==='amaze')||p.k==='amz') lines.push('Amaze telehealth (your everyday care)'+(amazeLink()?' — sign up: '+amazeLink():''));
-    else if(p.k==='base') lines.push((c.base==='triad'?'Triad-Cigna PPO '+(c.triadPlan||'7350'):c.base==='lifex'?'LifeX PPO':c.base==='brightlife'?blPlanName(c):'Health plan')+' (your core health plan)');
+    else if(p.k==='base') lines.push((c.base==='amerus'?'Amerus VL 500 (First Health)':c.base==='triad'?'Triad-Cigna PPO '+(c.triadPlan||'7350'):c.base==='lifex'?'LifeX PPO':c.base==='brightlife'?blPlanName(c):'Health plan')+' (your core health plan)');
     else lines.push(sl?sl.name:String(p.name||'').split(' — ')[0]); });
   LB.forEach(function(x){ lines.push((x.face?'$'+x.face.toLocaleString('en-US')+' ':'')+'Living Benefits'+(both?' for '+x.who:'')+' ('+x.carrier+')'); });
   var P=[];
@@ -3709,6 +3720,7 @@ function buildTierProducts(c,byKey,extras){
   }
   if(c.base==='lifex') add('base','Health Plan — LifeX '+(c.lifexPlan||'$500 PPO'), pLIFEX(age,hh,c.lifexPlan||'$500 PPO'));
   else if(c.base==='brightlife') add('base','Health Plan — '+blPlanName(c), pBL(age,hh,c.blPlan||BL_DEFAULT,c));
+  else if(c.base==='amerus') add('base','Health Plan — Amerus VL 500 (First Health)'+(c.amDV?' + Humana dental & vision':''), pAMERUS(hh,c));
   else if(c.base==='aca') add('base','ACA marketplace plan — theirs, after subsidy (not sold by us)', {price:acaNetPrem()>0?Math.round(acaNetPrem()*100)/100:null,note:acaNetPrem()>0?'':'Add the marketplace premium on the ACA panel'});
   else if(c.base==='amaze') add('base','Amaze telehealth — care access, not insurance', {price:AMAZE_MO,note:''});   /* Virtual Basic (Jesse, 2 Nov): Amaze's $99 counts in the package price */
   else if(c.base==='triad') add('base','Health Plan — Triad-Cigna $'+Number(c.triadPlan||'7350').toLocaleString('en-US')+' deductible', pTRIAD(age,hh,c.triadPlan||'7350'));
@@ -5164,6 +5176,10 @@ function anchorFlipBind(host){ host.querySelectorAll('[data-anflip]').forEach(fu
 /* Jesse, 21 Nov: a bio saved with "Use the default" before the trim still held the old 141-word default - swap that exact
    text for today's default. A bio the agent wrote themselves is never touched. */
 var OLD_DEFAULT_BIOS=["Now, of course, we're talking about your health insurance, and that's where I focus a lot of my time. However, I also help people with life insurance and retirement planning, because what we've seen is that all of those things really connect together from a financial perspective. If you're spending way too much on health insurance, then you're limiting the resources for other things that could build for your family's future.","Health insurance is most of what I do, and I also help families with life insurance and retirement planning. I work for you, not the carrier, and you'll always be the one who picks.","I'm a licensed health insurance agent, and I also help families with life insurance and retirement planning. I'm not tied to any one company. I work with over 40 carriers, so my job is to compare them, starting with the A-rated ones, and find the best fit for you. First I'll find out what matters most to you, then we'll look at the options together and you'll pick. We'll get into that in a moment.","I'm a licensed health insurance agent, but I also help families with life insurance, retirement planning and a number of other financial solutions. What I'll do first is find out what's most important to you, and then we'll tailor a plan that actually accomplishes your goals. There are a lot of companies out there and a lot of products, but they don't all do the same thing, so what really matters is who you work with, and that they're looking out for your best interest based on your specific goals. I'm not beholden to any one company. Working with over 40 carriers, it's my job to compare those companies, starting with the A-rated ones, and find the best fit for you. We'll look at them together, and you'll be the one who picks. We'll get into that in a moment."];
+/* Jesse, 6 Dec: the first page is their second contact, so a long bio is clipped to whole sentences under 300 characters */
+function bioShort(b){ b=String(b||'').trim(); if(b.length<=300) return b; var parts=b.match(/[^.!?]+[.!?]+["')\]]*\s*/g)||[b], out='';
+  for(var i=0;i<parts.length;i++){ if((out+parts[i]).trim().length>300) break; out+=parts[i]; }
+  out=out.trim(); return out||b.slice(0,297).replace(/\s+\S*$/,'')+'…'; }
 function bioMigrate(){ var b=String(S.agentBio||'').trim(); if(b&&OLD_DEFAULT_BIOS.indexOf(b)>=0){ S.agentBio=DEFAULT_BIO; if($('in_abio')) $('in_abio').value=DEFAULT_BIO; } }
 /* Jesse, 21 Nov: a change on the Quote (living benefits back on, cancer added) shows on an open client screen by itself */
 var SHOW_REFRESH_T=0; function showLiveRefresh(){ if(typeof showLive!=='function'||!showLive()) return; clearTimeout(SHOW_REFRESH_T); SHOW_REFRESH_T=setTimeout(function(){ if(showLive()) showWrite(); },700); }
@@ -5995,6 +6011,7 @@ function enBaseOpts(){ var G=[['ManhattanLife',[['mh','good','Essential'],['mh',
     [blOn()?'Bright Life':'LifeX',[['lx-mh-cg','good',blOn()?'Bright Life':'LifeX']]],['Triad-Cigna',[['lx-mh-cg','best','Triad-Cigna PPO']]]];
   if(DT_ON){ var AN=LINEUP_NAMES.aca, VN=LINEUP_NAMES.vb; G.push(['Amaze (Virtual Basic)',[['vb','better',VN.better[0]],['vb','best',VN.best[0]]]]);
     G.push(['ACA + protection',[['aca','good',AN.good[0]],['aca','better',AN.better[0]],['aca','best',AN.best[0]]]]); }
+  if(amerusOn()){ var MN=LINEUP_NAMES.amerus; G.push(['Amerus (guaranteed issue)',[['amerus','good',MN.good[0]],['amerus','better',MN.better[0]],['amerus','best',MN.best[0]]]]); }
   var ln=(S.actual&&S.actual.lineup)||S.lineup||'mh';
   if(ln==='custom'||ln==='cg') G.push([lineupLabel(ln),['good','better','best'].filter(function(t){ return S.packages[t]; }).map(function(t){ return [ln,t,tierDisp(t)||TIER_NAME[t]]; })]);
   return G; }
@@ -6028,7 +6045,7 @@ function recGap(){ return gapOf(S.rec,S.elected); }
 function prodName(p){ var C=S.client||{}, f=function(n){ n=String(n||'').trim().split(/\s+/)[0]; return n?' ('+n+')':''; };
   if(p&&p.k==='lbp') return 'Living benefits — primary'+f(C.pname); if(p&&p.k==='lbs') return 'Living benefits — spouse'+f(C.sname); if(p&&p.k==='lbx') return 'Living benefits — additional';
   var sl=p&&p.k&&p.k!=='base'&&typeof PB_SLOTS!=='undefined'?PB_SLOTS.filter(function(x){ return x.k===p.k; })[0]:null; return sl?sl.name:((p&&p.name)||''); }   /* the card's own names */
-var BASE_NAME={afc:'ManhattanLife',triad:'Triad-Cigna',brightlife:'Bright Life',lifex:'LifeX',aca:'ACA',amaze:'Amaze'};
+var BASE_NAME={amerus:'Amerus',afc:'ManhattanLife',triad:'Triad-Cigna',brightlife:'Bright Life',lifex:'LifeX',aca:'ACA',amaze:'Amaze'};
 function gapOf(R,E,miss){ var out=[]; if(!R||!E) return out; miss=miss||'Declined';
   /* Jesse, 9 Nov: a different base plan from the one presented is always on the page, whatever the price */
   var xb=R.cfg&&E.cfg&&planBase(R.cfg)!==planBase(E.cfg);
@@ -6439,7 +6456,7 @@ function carePlan(t){ var c=t&&S.cfg&&S.cfg[t==='actual'?(S.actual||{}).from:t],
   /* Affordable Choice dropped from a ManhattanLife plan (27 Nov): not the Affordable Choice card - no First Health front-desk line,
      no CareGuide, no EasyCare2go telehealth (PGBR 1126); the add-on services (Rx Valet, Careington) come through o.m / o.md */
   if((!b||b==='afc')&&t){ var pk=S.packages&&S.packages[t]; if(pk&&(pk.products||[]).some(function(p){ return (+p.monthly||0)>0; })&&!afcInPk({products:(pk.products||[]).filter(function(p){ return (+p.monthly||0)>0; })})) return 'ManhattanLife'; }
-  return !b||b==='afc'?'ml':({triad:'Triad-Cigna (USA Health)',brightlife:'Bright Life',lifex:'LifeX',aca:'ACA marketplace plan',amaze:'Amaze'})[b]||'ml'; }
+  return !b||b==='afc'?'ml':({amerus:'Amerus',triad:'Triad-Cigna (USA Health)',brightlife:'Bright Life',lifex:'LifeX',aca:'ACA marketplace plan',amaze:'Amaze'})[b]||'ml'; }
 function careCardData(){ var I=S.intake||{}, C=S.client||{}, R=reviewState(), slot={me:'md',sp:'sd',kid:'kd'};
   if(!R.cardId){ R.cardId=Math.random().toString(36).slice(2,10); autosave(); }   /* this client's card: its own saved copy on any device */
   var o={i:R.cardId}, et0=enrolledTier();
@@ -7258,6 +7275,10 @@ document.addEventListener('click',function(e){ var b=e.target&&e.target.closest&
   if(p[0]==='diab') tgt=I; if(!tgt) return; if(tgt[key]===p[2]) delete tgt[key]; else tgt[key]=p[2];
   autosave(); if(typeof afcRender==='function') afcRender(); renderCarrierStrip(); if(typeof triadRerender==='function') try{ triadRerender(); }catch(x){} },true);
 function csPanel(k,v){
+  if(k==='am') return '<div class="cs-ok" style="color:#10233e">Amerus VL 500 on the First Health network is <b>guaranteed issue</b> — no health answer turns them down. Flat price: '+fmt2(AMERUS_RATES.EE)+' individual · '+fmt2(AMERUS_RATES.ES)+' with a spouse or children · '+fmt2(AMERUS_RATES.FAM)+' family, a month.</div>'
+    +'<div class="cs-sub">What goes with it</div><ul class="cs-ul"><li class="ok">✓ ManhattanLife’s add-ons, the same as any plan — hospital, out-of-pocket, accident, dental and the rest. Each asks its own questions.</li><li class="ok">✓ Optional: Humana dental + vision through Amerus</li></ul>'
+    +'<div style="margin-top:8px"><button type="button" class="cs-amgo" data-amgo="'+(amerusOn()?'off':'on')+'" style="font:inherit;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer;border:1.5px solid #10233e;background:'+(amerusOn()?'#fff':'#10233e')+';color:'+(amerusOn()?'#10233e':'#fff')+'">'+(amerusOn()?'Take Amerus off the Quote':'Quote Amerus →')+'</button></div>'
+    +'<div class="cs-src">Rates: Amerus agent portal, 1 Dec 2026. <a href="https://tender-pumice-hr4k.here.now/" target="_blank" rel="noopener">Amerus app questions ↗</a></div>';
   if(k==='ml') return (v.ml.L.length?'<ul class="cs-ul">'+v.ml.L.map(csLi).join('')+'</ul>':'<div class="cs-ok">✓ Nothing on the Intake is on ManhattanLife’s decline lists.</div>')
     +'<div class="cs-src">Affordable Choice rules (agent guide AGT-AFC7010). HI Select, Out-of-Pocket and Cancer / Heart Attack &amp; Stroke have their own, shorter lists.</div>';
   if(k==='bl'){ var B=v.bl.L, bad=B.filter(function(x){ return x.l==='bad'; }), wn=B.filter(function(x){ return x.l!=='bad'; });
@@ -7276,11 +7297,17 @@ function renderCarrierStrip(){ var hosts=['carrierStrip','carrierStripQ'].map($)
   var pill=function(k,name,c){ return '<button type="button" class="cs-pill '+c.lvl+(CS_OPEN===k?' open':'')+'" data-cs="'+k+'"><i></i><b>'+name+'</b><small>'+csWord(c)+'</small></button>'; };
   var route=csRoute(v), rt=route?'<div class="cs-route">→ '+esc(route)+(S.csRouted?' <b>The packages start on the Triad-Cigna PPO</b> — Lineup “Manhattan only” puts them back.':'')+'</div>':'';
   var html='<div class="cs-row"><span class="cs-lbl">Would they take them?</span>'+pill('ml','ManhattanLife',v.ml)+pill('cg','Triad-Cigna PPO',v.cg)+pill('bl','Bright Life',v.bl)
+    +((v.ml.lvl==='red'&&v.cg.lvl==='red'&&v.bl.lvl==='red')||amerusOn()?'<button type="button" class="cs-pill am'+(CS_OPEN==='am'?' open':'')+(amerusOn()?' on':'')+'" data-cs="am"><i></i><b>Amerus available</b><small>'+(amerusOn()?'✓ on the Quote':'guaranteed issue')+'</small></button>':'')   /* Jesse, 6 Dec: all three red -> a fourth bubble */
     +'{GAP}</div>'+rt
     +(CS_OPEN?'<div class="cs-panel">'+csPanel(CS_OPEN,v)+'</div>':'');
   var gap=v.gaps.length?'<span class="cs-gap">'+esc(v.st)+': ManhattanLife doesn’t sell '+esc(v.gaps.join(', '))+'</span>':'';   /* Jesse, 27 Oct: state gaps belong on the Quote, not the Intake */
   hosts.forEach(function(h){ h.style.display=''; h.innerHTML=html.replace('{GAP}',h.id==='carrierStripQ'?gap:'');
-    h.querySelectorAll('[data-cs]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); CS_OPEN=CS_OPEN===b.dataset.cs?'':b.dataset.cs; renderCarrierStrip(); }; }); }); }
+    h.querySelectorAll('[data-cs]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); CS_OPEN=CS_OPEN===b.dataset.cs?'':b.dataset.cs; renderCarrierStrip(); }; });
+    h.querySelectorAll('[data-amgo]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); amerusQuote(b.dataset.amgo==='on'); }; }); }); }
+/* Amerus on or off for this client. On -> the Amerus lineup on the Quote; off -> back to Manhattan only. */
+function amerusQuote(on){ S.amerusOn=!!on;
+  if(on){ S.treePick={lineup:'amerus',tab:'better',label:'Amerus VL 500',route:'mgr',manual:true,at:new Date().toISOString()}; if(S.lineup!=='amerus') pbApplyLineup('amerus'); S.activeTab='better'; autosave(); goStep('quote'); }
+  else { if(S.lineup==='amerus') pbApplyLineup('mh'); if(S.treePick&&S.treePick.lineup==='amerus') S.treePick=null; autosave(); renderCarrierStrip(); if(typeof renderBuilder==='function') try{ renderBuilder(); }catch(x){} } }
 /* Build Quote follows the strip: ManhattanLife red, Cigna not red -> every package on the Cigna base (Kyle's Cigna
    lineup: HI Select sized to the deductible, cancer only with a family history). Anything else leaves the lineup alone,
    except undoing a Triad-Cigna start the strip made on an earlier build. */
@@ -7566,6 +7593,7 @@ function glp1FromSuite(h){ var one=function(pre){ var k=function(f){ return h[pr
    items the agent hasn't opened yet (localStorage pp_news_seen = newest date they've seen). */
 var NEWS_DAYS=30;
 var NEWS=[
+ {d:'2026-12-06',t:'Amerus VL 500 for clients nobody else will take',h:[['A fourth bubble','When ManhattanLife, Triad-Cigna and Bright Life are all red under “Would they take them?”, an <b>Amerus available</b> bubble appears. Amerus VL 500 on the First Health network is guaranteed issue. Open the bubble and press <b>Quote Amerus</b>.'],['From the Decision Tree too','The exception path now has its own <b>Quote Amerus</b> button.'],['The Amerus lineup','Three columns, each Amerus VL 500 with ManhattanLife’s add-ons from Essential, Complete and Comprehensive. Humana dental &amp; vision through Amerus is an option; type its price from the Amerus portal.'],['Your introduction','Setup now says plainly that your bio shows on the first page of the client screen. A long bio is cut to the first sentences that fit.']]},
  {d:'2026-12-06',t:'Triad-Cigna by name everywhere, and your benefits page in texts',h:[['Triad-Cigna, everywhere','The plan is called Triad-Cigna in every screen, script, email and text: the Quote columns, the Decision Tree, the health checks, Enroll, the client screen and the release notes. Plain “Cigna” is left only where it means the network (“the Cigna PPO network”), which Bright Life and Sparkle dental use too.'],['Benefits page in texts','The enrollment text for a Triad-Cigna or Bright Life client now ends with your benefits page for that plan, and the ManhattanLife approval text carries the How to use your plan page. Same links as the emails, from ⚙ Setup.']]},
  {d:'2026-12-05',t:'The presentation script, tidied',h:[['Your Triad-Cigna and Bright Life benefits pages','Two new spots in ⚙ Setup → Client benefits &amp; extras. A Triad-Cigna or Bright Life client’s emails now link to that page instead of the ManhattanLife one, and Enroll shows it (or reminds you to add it).'],
   ['Submission cutoffs','The close page and Enroll now show, for the agent only, when each carrier needs the application in. ManhattanLife has no fixed cutoff (approval sets the date) and a December 29 year-end; Bright Life’s 20th is marked “training only — confirm”.'],
@@ -8486,7 +8514,7 @@ function renderTree(){ var host=$('dtHost'); if(!host) return; var C=S.client||{
         +'<div class="dtf-yes'+lit(isACA)+'">◀ YES — ACA + optional support may be the right fit</div>'
         +node(isACA?' lit':'','ACA PATH','t-aca','ACA + optional support','Choose the ACA plan they qualify for'+(F.acaNet?' (about '+fmt(F.acaNet)+'/mo)':'')+'. Then the deductible buster: Hospital Indemnity Select + Out-of-Pocket sized to their deductible'+(P.buster.sum?' = <b>'+fmt(P.buster.sum)+'/mo</b>':'')+' + dental. <i>Always say you checked ACA first.</i>',null,isACA?R.price:0,'acab')
         +'<div class="dtf-node dtf-exc'+(id==='mgr'?' lit':'')+'"><div class="dtf-top"><span class="dtf-tag t-exc">EXCEPTION PATH</span>'+(id==='mgr'?'<span class="dtf-you">★ Right fit</span>':'')+'</div><div class="dtf-nm">Talk to your manager/mentor</div>'
-          +'<div class="dtf-bd">When Manhattan, Triad-Cigna and Bright Life all say no — or they’re too unhealthy for the safety net’s ManhattanLife cover and need real medical.<ol><li>Revisit ACA.</li><li>Guaranteed acceptance, worked out with your manager: <span class="dtf-pill">Aither Health</span> medical (individual, no health questions, Enrollment First) · <span class="dtf-pill">Amerus</span></li>'
+          +'<div class="dtf-bd">When Manhattan, Triad-Cigna and Bright Life all say no — or they’re too unhealthy for the safety net’s ManhattanLife cover and need real medical.<ol><li>Revisit ACA.</li><li>Guaranteed acceptance, worked out with your manager: <span class="dtf-pill">Aither Health</span> medical (individual, no health questions, Enrollment First) · <span class="dtf-pill">Amerus</span> VL 500, First Health <button type="button" data-amgo="on" class="dt-amgo" style="font:inherit;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;cursor:pointer;border:1.5px solid #10233e;background:#10233e;color:#fff">Quote Amerus →</button></li>'
           +'<li>Guaranteed-acceptance add-ons on the same Enrollment First shelf, in place of ManhattanLife’s: <span class="dtf-pill">5Star hospital indemnity</span> from $76/mo · <span class="dtf-pill">5Star accident</span> from $24.61/mo · <span class="dtf-pill">TrioMed</span> accident + critical illness (GA, TX, AZ — not FL) · <span class="dtf-pill">Pre-Med Defender GAP</span> only with Aither’s Bronze 6500.</li></ol><span class="dt-no">Guaranteed acceptance ≠ full coverage.</span></div></div>'
       +'</div>'
       +'<div class="dtf-right">'
@@ -8543,6 +8571,7 @@ function renderTree(){ var host=$('dtHost'); if(!host) return; var C=S.client||{
   /* An option the agent chose with "Quote this" stays until the tree's answer itself changes. */
   var tp=R.lineup?{lineup:R.lineup,tab:R.tab,label:R.label,route:R.id}:null, was=S.treePick;
   if(was&&(was.manual?was.route!==R.id:(!tp||was.lineup!==tp.lineup||was.tab!==tp.tab))){ S.treePick=tp?Object.assign(tp,{at:new Date().toISOString()}):null; autosave(); }
+  host.querySelectorAll('[data-amgo]').forEach(function(b){ b.onclick=function(e){ e.preventDefault(); amerusQuote(true); }; });
   host.querySelectorAll('[data-dtq]').forEach(function(b){ b.onclick=function(){ var o=R.opts[b.dataset.dtq]; if(!o||!o.lineup) return;
     S.treePick={lineup:o.lineup,tab:o.tab,label:o.label,route:R.id,manual:o.id!==R.id,at:new Date().toISOString()};
     if(S.lineup!==o.lineup) pbApplyLineup(o.lineup); S.activeTab=o.tab; autosave(); goStep('quote'); }; });
@@ -8566,13 +8595,14 @@ var CUTOFFS={
     how:'Send a complete application. You request a draft and start date, but the issued policy sets it. Aim for week 3 of the month to leave about a week for underwriting, and don’t promise a next-day start.',
     q:'Agent guide, October 2026',until:null,
     yearEnd:{until:'2026-12-29',t:'Year-end: <b>December 29</b> is ManhattanLife’s last processing day for new business this year (3 Nov notice). Submit well before it.'}},
+  amerus:{car:'Amerus',cut:'the 20th',how:'Submit in the Amerus portal by the 20th for the 1st of next month.',q:'Not confirmed with Amerus — check the portal',weak:1,qn:'Exact cutoff time not confirmed.'},
   brightlife:{car:'Bright Life',cut:'the 20th',how:'Application and every signature done by the end of the 20th for the 1st of next month — still subject to approval.',
     q:'Training only — confirm',weak:1,qn:'Time zone and payment deadline not confirmed.'},
   lifex:{car:'LifeX',cut:'the 22nd',how:'Application and signatures by the 22nd; the first payment drafted by the 23rd.',q:'Written rule — confirm the exact time with support'},
   triad:{car:'Triad-Cigna PPO (USA Health)',cut:'the 15th',how:'The client has to sign the acceptance email by the 25th — tell them to watch for it; if they sit on it past the 25th the 1st-of-month start is gone, even though you filed on time. <b>The first draft is around the 27th of the month BEFORE coverage starts</b> — never say nothing comes out until the start date.',q:'Your USA Health material',triad:1}
 };
 function cutoffKeys(pt){ var c=effCfg(pt)||{}, pk=(S.packages||{})[pt]||{}, k=[], add=function(x){ if(k.indexOf(x)<0) k.push(x); };
-  if(c.base==='brightlife') add('brightlife'); else if(c.base==='lifex') add('lifex'); else if(c.base==='triad') add('triad'); else if(!c.base||c.base==='afc') add('ml');
+  if(c.base==='amerus') add('amerus'); else if(c.base==='brightlife') add('brightlife'); else if(c.base==='lifex') add('lifex'); else if(c.base==='triad') add('triad'); else if(!c.base||c.base==='afc') add('ml');
   (pk.products||[]).forEach(function(p){ if(!(+p.monthly>0)||p.k==='base'||p.k==='lbx'||isLBk(p.k)||p.k==='mec'||p.k==='amz') return; if(p.k==='dvh'&&/Sparkle/.test(String(p.name||''))) return; add('ml'); });
   return k; }
 function cutoffNoteHTML(pt){ var ks=cutoffKeys(pt); if(!ks.length) return ''; var today=new Date().toISOString().slice(0,10);
@@ -8604,7 +8634,7 @@ function renderEnroll(){
   var useA=actualOn()&&S.actual.from===t, pt=useA?'actual':t, pk=S.packages[pt]||{products:[]}, c=effCfg(pt);
   if($('enCutoffs')) $('enCutoffs').innerHTML=cutoffNoteHTML(pt);
   var name=S.client.pname||'Client'; if(S.client.sname) name+=' & '+S.client.sname;
-  var carrierOf=function(p){ if(p.k==='base') return c.base==='lifex'?'LifeX (E123 site)':c.base==='brightlife'?'Bright Life (hired as a Wellness Associate)':c.base==='aca'?'The marketplace — you send the application from HealthSherpa':c.base==='amaze'?'Amaze — care access, not insurance':'Triad-Cigna — USA Health (1Enrollment)';
+  var carrierOf=function(p){ if(p.k==='base') return c.base==='amerus'?'Amerus — agent portal (guaranteed issue)':c.base==='lifex'?'LifeX (E123 site)':c.base==='brightlife'?'Bright Life (hired as a Wellness Associate)':c.base==='aca'?'The marketplace — you send the application from HealthSherpa':c.base==='amaze'?'Amaze — care access, not insurance':'Triad-Cigna — USA Health (1Enrollment)';
     if(p.k==='lbx'){ var cs=lbxList(c).map(lbCarName).filter(function(v,i,a){ return a.indexOf(v)===i; }); return cs.length===1?cs[0]:'Additional living benefits — '+cs.join(', '); }
     if(isLBk(p.k)){ var lco=(c.lb||{})[p.k.slice(2)]||{}; if(lbManual(lco.carrier)) return lbCarName(lco);
       var nm=String(p.name||''); if(/americo/i.test(nm)) return 'Americo'; if(/mutual|omaha/i.test(nm)) return 'Mutual of Omaha';   // the policy actually priced
@@ -8909,7 +8939,8 @@ function celebrate(kind,label){ try{
    LifeX or Triad-Cigna plan gets a note instead of the script - the quote email and Enroll's data capture still work. */
 var NONMH={lifex:{name:'LifeX',full:'LifeX $500 PPO',url:function(){ return LIFEX_URL; },lab:'LifeX — 1Enrollment client enrollment'},
   triad:{name:'Triad-Cigna',full:'Triad-Cigna PPO',url:function(){ return CIGNA_URL; },lab:'Triad-Cigna PPO (USA Health) — 1Enrollment'},
-  brightlife:{name:'Bright Life',full:'a Bright Life health plan',url:function(){ return BL_URL; },lab:'Bright Life — client application'}};
+  brightlife:{name:'Bright Life',full:'a Bright Life health plan',url:function(){ return BL_URL; },lab:'Bright Life — client application'},
+  amerus:{name:'Amerus',full:'Amerus VL 500 on First Health',url:function(){ return 'https://tender-pumice-hr4k.here.now/'; },lab:'Amerus — enroll in the Amerus agent portal'}};
 function tierNonMh(t){ var b=t&&effCfg(t).base; return (b&&NONMH[b])?NONMH[b]:null; }
 function nonMhNotice(t){ var N=tierNonMh(t); if(!N) return; var first=((S.client.pname||'').trim().split(/\s+/)[0])||'your client';
   $('nmhTitle').textContent='Congratulations — '+first+' is going with '+N.full;
@@ -9449,7 +9480,7 @@ function showPlanAll(t){ var L=[{id:'hello',s:'Hello'}], ks=showProds(t).map(fun
   L.push({id:'cost',s:'Cost'}); if(ks.indexOf('dvh')>=0) L.push({id:'dental',s:'Dental'}); L.push({id:'next',s:'Apply'}); return L; }
 function showBuild(t){ var C=S.client||{}, I=S.intake||{}, plan=showPlan(t), has=function(id){ return plan.some(function(x){ return x.id===id; }); }, prods=showProds(t), kind=showKind(t);
   var agent=String(C.agent||'').trim(), agency=String(S.agency||'').trim(), ph=String(S.agentPhone||'').trim(), em=String(S.agentEmail||'').trim(), npn=String(S.agentNPN||'').trim();
-  var photo=S.agentPhoto||'', logo=S.agentLogo||'', names=showNames(), net=netOf(t), bio=String(S.agentBio||'').trim()||DEFAULT_BIO;   /* Jesse, 5 Dec: the bio lives here, on screen, not in the call script */
+  var photo=S.agentPhoto||'', logo=S.agentLogo||'', names=showNames(), net=netOf(t), bio=bioShort(String(S.agentBio||'').trim()||DEFAULT_BIO);   /* Jesse, 5 Dec: the bio lives here, on screen, not in the call script */
   var lbp=prods.filter(function(p){ return isLBk(p.k); })[0], dvp=prods.filter(function(p){ return p.k==='dvh'; })[0];
   return Promise.all([lbp?showLbCards(t,lbp):Promise.resolve(''),dvp?showCard(t,dvp):Promise.resolve(''),Promise.all(showExtras(t).map(function(p){ return showCard(t,p); }))]).then(function(got){ var lbCards=got[0], dvCard=got[1], exCards=got[2]||[];
     var sec=function(id,eyebrow,title,body,cls){ return has(id)?'<section id="s-'+id+'"'+(cls?' class="'+cls+'"':'')+'><div class="in"><div class="eyebrow">'+showE(eyebrow)+'</div><h2>'+title+'</h2>'+body+'</div></section>':''; };
@@ -10537,6 +10568,7 @@ function bindInputs(){
   if($('setupFileIn')) $('setupFileIn').onchange=function(e){ var f=e.target.files&&e.target.files[0]; if(f) loadSetupFile(f); };
   if($('goatSkip')) $('goatSkip').onclick=function(){ try{ localStorage.setItem('pp_goat_skip','1'); }catch(e){} agentSetupFold(); };
   $('bioDefault').onclick=function(){ $('in_abio').value=DEFAULT_BIO; readAgent(); };
+  (function(){ var ta=$('in_abio'), bc=$('bioCount'); if(!ta||!bc) return; function upd(){ var n=String(ta.value||'').trim().length; bc.textContent=n?(n+' / 300 characters'+(n>300?' — too long: only the first sentences that fit will show on the client screen':'')):''; bc.className='bio-count'+(n>300?' over':''); } ta.addEventListener('input',upd); setInterval(function(){ if(document.activeElement!==ta) upd(); },1500); upd(); })();
   if($('meetDefault')) $('meetDefault').onclick=function(){ $('in_ameettext').value=DEFAULT_MEET_TEXT; readAgent(); };
   /* (set up) beside the three link boxes: jump to the free GOAT how-to below, even if it was folded away */
   document.querySelectorAll('#agentSetup [data-goat]').forEach(function(a){ a.onclick=function(e){ e.preventDefault(); var d=$('agentSetup'); if(d) d.classList.remove('goat-skipped'); var g=$('goatGrab'); if(g){ g.scrollIntoView({behavior:'smooth',block:'center'}); g.classList.add('flash'); setTimeout(function(){ g.classList.remove('flash'); },1600); } }; });
@@ -10686,6 +10718,10 @@ function pbAmt(a){ return a.map(function(v){ return [v, v? '$'+Number(v).toLocal
 function pbControls(k,c){
   if(k==='base'&&c.base==='aca') return '<div style="font-size:11.5px;color:var(--muted)">The client’s own marketplace plan — we don’t sell it; its premium comes from the ACA panel so the total is what they’d really pay. Hospital Indemnity + Out-of-Pocket are sized to the ACA deductible: the deductible buster. <i>Always say you checked ACA first.</i></div>';
   if(k==='base'&&c.base==='amaze') return '<div style="font-size:11.5px;color:var(--muted)">Amaze is care access — virtual doctor and urgent care — not hospital insurance. First recheck ACA savings, Medicaid and CHIP.</div>'+(S.lineup==='vb'&&(S.cfg&&S.cfg.best===c)?'<div style="font-size:11.5px;color:var(--maroon)">Too unhealthy for this, or needs real medical? → the exception path: talk to your manager/mentor about guaranteed acceptance.</div>':'');
+  if(k==='base'&&c.base==='amerus') return '<div style="font-size:12.5px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-act="amx" data-x="amDV"'+(c.amDV?' checked':'')+'> Humana dental + vision (Amerus)</label></div>'
+    +(c.amDV?'<div class="f">Dental + vision, monthly<input type="number" min="0" step="0.01" data-act="amdv" value="'+esc(String(c.amDVmo||''))+'" placeholder="from the Amerus portal"></div>':'')
+    +'<div style="font-size:11.5px;color:var(--muted)">Guaranteed issue on the First Health network · $500 deductible · $10,600 out-of-pocket max ($1,000 / $21,200 family). The ManhattanLife products in this column go with it as usual — each still asks its own questions. Optional instead of ManhattanLife dental: Humana dental (Traditional Plus) + vision (Vision 200) through Amerus.</div>'
+    +'<div style="font-size:11.5px"><a href="https://drive.google.com/file/d/1JFbUypFwBALf9GyuvV5zsbWayBHRqwc4/view" target="_blank" rel="noopener">Dental brochure ↗</a> · <a href="https://drive.google.com/file/d/1zt-bFEQTcPvUYX7kbSTNBJnKg04WFUZJ/view" target="_blank" rel="noopener">Vision brochure ↗</a> · <a href="https://tender-pumice-hr4k.here.now/" target="_blank" rel="noopener">Amerus app questions ↗</a></div>';
   if(k==='base'&&c.base==='lifex') return '<div class="f">LifeX plan<select data-f="lifexPlan">'+pbOpts([['$500 PPO','$500 copay PPO']],'$500 PPO')+'</select></div><div style="font-size:11.5px;color:var(--muted)">The $500 copay PPO is the only LifeX plan we show — the others just create confusion.</div>'
     +'<div style="font-size:11.5px;color:var(--maroon)">Screen with the LifeX questionnaire first — pregnancy is a decline. The client becomes a W-2 employee of LifeX.</div>';
   if(k==='base'&&c.base==='brightlife'){ var all=BLR?Object.keys(BLR.plans):[BL_DEFAULT];
@@ -11084,7 +11120,7 @@ var TIER_NAME={};
 var TIER_NAME0={good:'Essential',better:'Complete',best:'Comprehensive'};
 ['good','better','best'].forEach(function(t){ Object.defineProperty(TIER_NAME,t,{enumerable:true,get:function(){ try{ if(S&&S.lineup==='custom'){ var c=S.cfg&&S.cfg[t]; if(c&&c.pick&&c.pick.short) return c.pick.short; } }catch(e){} return TIER_NAME0[t]; }}); });
 /* The ACA and Virtual Basic lineups aren't Essential / Complete / Comprehensive - the client reads what each column is (Kyle, 4 Nov). */
-var LINEUP_NAMES={aca:{get good(){ return ['ACA + accident',accName()]; },better:['ACA + deductible buster','Hospital + Out-of-Pocket'],best:['ACA + deductible buster + dental','Deductible buster + dental']},
+var LINEUP_NAMES={amerus:{good:['Amerus Essential','VL 500 + ManhattanLife Essential add-ons'],better:['Amerus Complete','VL 500 + ManhattanLife Complete add-ons'],best:['Amerus Comprehensive','VL 500 + ManhattanLife Comprehensive add-ons']},aca:{get good(){ return ['ACA + accident',accName()]; },better:['ACA + deductible buster','Hospital + Out-of-Pocket'],best:['ACA + deductible buster + dental','Deductible buster + dental']},
   vb:{good:['The ACA plan','The marketplace plan alone'],better:['Virtual Basic A','Real out-of-pocket protection','healthy, but funds are tight'],best:['Virtual Basic B','Basic protection','unhealthy, and funds are very tight']}};
 /* "▶ Present Comprehensive Plan" - the plan's name in italics; one label for the builder's button and the one under Send the quote */
 /* Jesse, 4 Nov: the button names what is being presented - "Present Bright Life plan", "Present Manhattan plan",
@@ -11094,7 +11130,7 @@ var LINEUP_NAMES={aca:{get good(){ return ['ACA + accident',accName()]; },better
    ("ManhattanLife Complete"); every other plan is the company or the construct - Bright Life, Triad-Cigna, Virtual Basic A. */
 function planName(t){ var c={}; try{ c=effCfg(t)||{}; }catch(e){}   /* a column not set up yet reads as Manhattan, never crashes */
   var b=c.base||'afc', LN=(LINEUP_NAMES[S.lineup]||{})[t];
-  if(b==='brightlife') return 'Bright Life'; if(b==='triad') return 'Triad Cigna'; if(b==='lifex') return 'LifeX';
+  if(b==='brightlife') return 'Bright Life'; if(b==='triad') return 'Triad Cigna'; if(b==='lifex') return 'LifeX'; if(b==='amerus') return LN?LN[0]:'Amerus VL 500';
   if(b==='afc') return 'ManhattanLife '+(TIER_NAME0[(c.pick&&c.pick.t)||t]||'');
   if(LN) return LN[0].replace(/^The /,'');
   if(S.lineup==='custom'&&c.pick&&c.pick.short) return c.pick.short;
@@ -11109,7 +11145,7 @@ function chosenTier(){ var c=S.chosen; if(!c||!c.tier) return null; if(!c.lineup
 function chosenSet(t){ S.chosen={tier:t||null}; if(t){ S.chosen.lineup=S.lineup||'mh'; S.chosen.name=choiceName(t); } }
 function choiceName(t){ var LN=LINEUP_NAMES[S.lineup], b=(effCfg(t)||{}).base;
   if(LN&&LN[t]) return LN[t][0]; return planName(t); }
-function lineupLabel(id){ return ({mh:'Manhattan only','lx-mh-cg':blOn()?'Bright Life · Manhattan · Triad-Cigna':'LifeX · Manhattan · Triad-Cigna',aca:'ACA + protection',vb:'Virtual Basic',custom:blOn()?'Create your custom plan':'Custom',cg:'Triad-Cigna base · Manhattan add-ons'})[id]||id; }
+function lineupLabel(id){ return ({amerus:'Amerus VL 500 · guaranteed issue',mh:'Manhattan only','lx-mh-cg':blOn()?'Bright Life · Manhattan · Triad-Cigna':'LifeX · Manhattan · Triad-Cigna',aca:'ACA + protection',vb:'Virtual Basic',custom:blOn()?'Create your custom plan':'Custom',cg:'Triad-Cigna base · Manhattan add-ons'})[id]||id; }
 /* Leaving the lineup the choice was made on: keep its three packages as built, so coming back shows exactly what they chose. */
 function chosenKeep(){ var c=S.chosen; if(!c||!c.tier) return; if(!c.lineup) c.lineup=S.lineup||'mh'; if(c.lineup!==(S.lineup||'mh')) return; if(!c.name) c.name=choiceName(c.tier);
   var P={},C={}; ['good','better','best'].forEach(function(t){ if(S.packages[t]) P[t]=cfgClone(S.packages[t]); if(S.cfg&&S.cfg[t]) C[t]=cfgClone(S.cfg[t]); }); c.keep={packages:P,cfg:C}; }
@@ -11188,7 +11224,7 @@ function pbColHTML(T,anc){ var t=T[0], act=(t==='actual'), st=(S.client.state||'
       if(k==='amz'&&(isMH||c.base==='amaze'||c.base==='aca')) return;   /* Amaze rides with a major-medical plan, never a ManhattanLife one */
       if(k==='mec'){ if(!mecFits(c,st)) return; if(!c.mec||dropped.indexOf('mec')>=0){ addable.push(sl); return; } }
       if(k==='base'&&isMH) return; if((k==='afc'||k==='sdr')&&!isMH) return;
-      if(k==='base') sl={k:'base',name:c.base==='lifex'?'LifeX health plan':c.base==='brightlife'?'Bright Life health plan':c.base==='aca'?'Their ACA plan':c.base==='amaze'?'Amaze telehealth':'Triad-Cigna PPO'};
+      if(k==='base') sl={k:'base',name:c.base==='amerus'?'Amerus VL 500 health plan':c.base==='lifex'?'LifeX health plan':c.base==='brightlife'?'Bright Life health plan':c.base==='aca'?'Their ACA plan':c.base==='amaze'?'Amaze telehealth':'Triad-Cigna PPO'};
       /* Dental: while it's out of the package it lives in the add-on bar below. Once it's IN a package it is a row like any
          other product - name, coverage, price, ✕ (Jesse, 18 Nov: it was counted in Monthly with no row, and a client letter
          went out $197.67 light). A state with no dental keeps quiet here; the bar says so. */
@@ -11322,7 +11358,8 @@ function renderBuilder(){
     +(anc&&anc.fell?'<div class="ancfell">'+(anc.fell==='cur'?'Current plan is picked, but there’s no current premium on file — showing the ACA until you add it under Current Insurance.':'The ACA can’t be priced yet (add the state and ages on the Intake) — showing their current plan until then.')+'</div>':'')+'</div>';
   var LINEUPS=[['mh','Manhattan only'],['lx-mh-cg',blOn()?'Bright Life · Manhattan · Triad-Cigna':'LifeX · Manhattan · Triad-Cigna'],['custom',blOn()?'Create your custom plan':'Custom — you choose each']];
   if(DT_ON) LINEUPS.splice(2,0,['aca','ACA + protection'],['vb','Virtual Basic']);
-  if(S.lineup==='cg') LINEUPS.splice(2,0,['cg','Triad-Cigna base · Manhattan add-ons']);   /* Jesse, 29 Oct: three lineups - Custom covers the Cigna start; kept only for saved files */
+  if(S.lineup==='cg') LINEUPS.splice(2,0,['cg','Triad-Cigna base · Manhattan add-ons']);
+  if(amerusOn()) LINEUPS.splice(LINEUPS.length-1,0,['amerus','Amerus VL 500 · guaranteed issue']);   /* Jesse, 6 Dec: only once the bubble or the tree turned Amerus on */   /* Jesse, 29 Oct: three lineups - Custom covers the Cigna start; kept only for saved files */
   var presentBtn='<button type="button" data-act="present" class="presentbtn" style="margin-left:auto">'+presentBtnLabel()+'</button>';
   var pb2=$('presentBtn2'); if(pb2) pb2.innerHTML=presentBtnLabel();
   var lineupBar='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px"><span style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase">Lineup</span>'
@@ -11367,6 +11404,8 @@ function renderBuilder(){
   host.querySelectorAll('[data-act="hsa"]').forEach(function(cb){ cb.onchange=function(){ S.intake.hasHSA=cb.checked; renderBuilder(); autosave(); }; });
   host.querySelectorAll('[data-blinfo]').forEach(function(b){ b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); blAddonOpen(b.closest('.pbcol').dataset.t,b.dataset.blinfo); }; });
   host.querySelectorAll('[data-act="blx"]').forEach(function(cb){ cb.onchange=function(){ var c=effCfg(cb.closest('.pbcol').dataset.t); c[cb.dataset.x]=cb.checked; pbReprice(); }; });
+  host.querySelectorAll('[data-act="amx"]').forEach(function(cb){ cb.onchange=function(){ var c=effCfg(cb.closest('.pbcol').dataset.t); c[cb.dataset.x]=cb.checked; pbReprice(); }; });
+  host.querySelectorAll('[data-act="amdv"]').forEach(function(inp){ inp.onchange=function(){ var c=effCfg(inp.closest('.pbcol').dataset.t); c.amDVmo=Math.max(0,parseFloat(inp.value)||0); pbReprice(); }; });
   var pb=host.querySelector('[data-act="present"]'); if(pb) pb.onclick=function(){ presentOpen(); };
   var rl=host.querySelector('[data-act="reload"]'); if(rl) rl.onclick=function(){ BQ_KEPT=false; ['good','better','best'].forEach(pbResetTier); pbReprice(); };
   host.querySelectorAll('[data-act="reset1"]').forEach(function(b){ b.onclick=function(){ pbResetTier(b.closest('.pbcol').dataset.t); pbReprice(); }; });
@@ -11383,7 +11422,7 @@ function renderBuilder(){
 /* Kyle, 2026-09-29: lead with Manhattan; LifeX (down) and Cigna (up) are the pivots.
    LifeX: $500 copay PPO, no Manhattan add-ons. Triad-Cigna: HI Select sized to its deductible, no accident;
    Out-of-Pocket, living benefits and cancer optional (cancer on only with a family history). */
-var LINEUP_BASES={'aca':['aca','aca','aca'],'vb':['aca','amaze','amaze'],'mh':['afc','afc','afc'],'lx-mh-cg':['lifex','afc','triad'],'cg':['triad','triad','triad']};   /* cg: the carrier strip's Cigna start (sandbox) */
+var LINEUP_BASES={'amerus':['amerus','amerus','amerus'],'aca':['aca','aca','aca'],'vb':['aca','amaze','amaze'],'mh':['afc','afc','afc'],'lx-mh-cg':['lifex','afc','triad'],'cg':['triad','triad','triad']};   /* cg: the carrier strip's Cigna start (sandbox) */
 /* The ACA deductible buster (Kyle, 4 Nov): Hospital Indemnity + Out-of-Pocket, no accident. HI per stay = the deductible less
    the $2,500 admission, rounded down to $1,000 ($1,000-$10,000); Out-of-Pocket $200 a day + $2,500 admission, + $3,000
    outpatient under an $8,000 deductible. */
@@ -11419,6 +11458,9 @@ function pbTierDefaults(t,lu,baseOverride){
     if(lu==='aca'){ if(t==='good') drop=['his','gap','sdr','chas','lbp','lbs','hhc','dvh']; if(t==='best'){ drop=['acc','sdr','chas','lbp','lbs','hhc']; c.dvh=JSON.parse(JSON.stringify(TIERCFG.better.dvh)); } }
     if(lu==='vb') drop=['his','acc','gap','sdr','chas','lbp','lbs','hhc','dvh','afc']; }
   if(c.base==='amaze') drop=(t==='best'?['his','gap']:[]).concat(['sdr','chas','lbp','lbs','hhc','dvh']);
+  /* Amerus (Jesse, 6 Dec, second answer): agents pair Amerus with ManhattanLife's ancillary products, so each column is
+     the ManhattanLife ladder with VL 500 as the health plan - only the Affordable Choice pieces (its rider) drop. */
+  if(c.base==='amerus'){ c.amDV=false; drop=['sdr','mec','amz']; }
   if(c.base==='triad'&&lu==='cg') c.triadPlan={good:'7350',better:'3500',best:'1500'}[t];   /* the strip's Cigna start: a deductible ladder, not three copies */
   if(c.base==='triad'){ c.triadPlan=c.triadPlan||'7350';   /* Kyle, 1 Nov: "pretty much always the 7350", paired with the deductible buster */ c.his={ben:cignaHIS(c.triadPlan),amb:1,outp:0}; drop=['acc','gap','lbp','lbs','hhc','sdr'];
     var I=S.intake||{}; if(!(I.famcancer||I.famheart)) drop.push('chas'); }
@@ -11455,7 +11497,7 @@ function pbWhyNot(k,c,st,age){
   var R=HF_RATES, hh=householdKey(), r=null;
   try{
     if(k==='base'&&(c.base==='aca'||c.base==='amaze')) r={note:c.base==='aca'?'Add the marketplace premium on the ACA panel':''};
-    else if(k==='base') r=c.base==='lifex'?pLIFEX(age,hh,c.lifexPlan||'$500 PPO'):c.base==='brightlife'?pBL(age,hh,c.blPlan||BL_DEFAULT,c):pTRIAD(age,hh,c.triadPlan||'7350');
+    else if(k==='base') r=c.base==='amerus'?pAMERUS(hh,c):c.base==='lifex'?pLIFEX(age,hh,c.lifexPlan||'$500 PPO'):c.base==='brightlife'?pBL(age,hh,c.blPlan||BL_DEFAULT,c):pTRIAD(age,hh,c.triadPlan||'7350');
     else if(k==='mec') r=pMEC(hh,c.mec);
     else if(k==='amz') r={price:AMAZE_MO,note:''};
     else if(k==='afc') r=pAFC(R,st,age,hh,c.afc); else if(k==='sdr') r=pSDR(R,st,age,hh,c.sdr,false); else if(k==='his') r=pHIS(R,st,age,hh,c.his);

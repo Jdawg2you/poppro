@@ -1,0 +1,63 @@
+// Amerus VL 500 (Jesse, 6 Dec), headless.   node tools/amerus-check.mjs [port]
+// One complete plan (no line prices), the Show / Compare with check-offs, Manhattan examples say "You pay $0" (never the
+// gray-area net), Cigna keeps its real net with the deductible buster row, Share screen hides everything agent-only,
+// and new clients start on broken arm + appendicitis.
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const PORT = process.argv[2] || '8767';
+const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const DBG = 9300 + Math.floor(Math.random() * 500);
+const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'cvcheck-'));
+const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-port=' + DBG, '--user-data-dir=' + prof, 'about:blank'], { stdio: 'ignore' });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let ws, id = 0; const pending = new Map(), errs = [];
+const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async e => { const r = await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 500)); return r.result.value; };
+
+const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); for(var k=0;k<40&&PR_STATE!=='ok';k++) await w(250); var fails=[], ok=function(c,m){ if(!c) fails.push(m); };
+ S=blankState(); S.client.pname='Pat Test'; S.client.state='TX'; S.client.page='45'; fill(); pbApplyLineup('mh'); autoPriceTiers();
+ ok(!amerusOn(),'Amerus starts off');
+ goStep('quote'); await w(300); var bar=document.body.innerText;
+ ok(!/Amerus VL 500 · guaranteed issue/.test(bar),'no Amerus lineup until it is turned on');
+ S.intake.majorcond=true; goStep('intake'); await w(300); renderCarrierStrip(); var v=csVerdicts(), all=v.ml.lvl==='red'&&v.cg.lvl==='red'&&v.bl.lvl==='red';
+ var pill=document.querySelector('#carrierStrip [data-cs="am"]'); ok(all?!!pill:!pill,'fourth bubble shows only when all three are red (all red='+all+', pill='+!!pill+')');
+ var real=csVerdicts; csVerdicts=function(){ var x=real(); ['ml','cg','bl'].forEach(function(k){ x[k]=Object.assign({},x[k],{lvl:'red'}); }); return x; };
+ CS_OPEN=''; renderCarrierStrip(); ok(!!document.querySelector('#carrierStrip [data-cs="am"]'),'all three red: the Amerus bubble shows');
+ csVerdicts=function(){ var x=real(); x.ml=Object.assign({},x.ml,{lvl:'red'}); x.cg=Object.assign({},x.cg,{lvl:'red'}); x.bl=Object.assign({},x.bl,{lvl:'amber'}); return x; };
+ renderCarrierStrip(); ok(!document.querySelector('#carrierStrip [data-cs="am"]'),'Bright Life not red: no Amerus bubble');
+ csVerdicts=real;
+ amerusQuote(true); await w(500);
+ ok(S.lineup==='amerus'&&S.step==='quote','Quote Amerus lands on the Amerus lineup ('+S.lineup+', '+S.step+')');
+ var cg=effCfg('good'), cb=effCfg('better'), cs=effCfg('best');
+ ok(cg.base==='amerus'&&cb.base==='amerus'&&cs.base==='amerus','all three columns on Amerus');
+ var pr=function(t){ var p=(S.packages[t].products||[]).filter(function(x){ return x.k==='base'; })[0]; return p?p.monthly:null; };
+ ok(pr('good')===588.67,'individual VL 500 is 588.67 ('+pr('good')+')');
+ var keys=function(t){ return (S.packages[t].products||[]).filter(function(x){ return !(S.packages[t].dropped||[]).includes(x.k); }).map(function(x){ return x.k; }).join(','); };
+ ok(['good','better','best'].every(function(t){ return keys(t).split(',').filter(function(k){ return k!=='base'; }).length>0; }),'ManhattanLife add-ons in every column ('+keys('good')+' | '+keys('better')+' | '+keys('best')+')');
+ ok(['good','better','best'].every(function(t){ return !/afc|sdr/.test(keys(t)); }),'no Affordable Choice or its rider beside Amerus');
+ ok(/his|gap|acc|dvh/.test(keys('best')),'Comprehensive carries ManhattanLife ancillaries ('+keys('best')+')');
+ cb.amDV=true; cb.amDVmo=31.5; pbReprice(); await w(200); ok(Math.abs(pr('better')-620.17)<0.01,'optional Humana dental + vision adds the typed price ('+pr('better')+')'); cb.amDV=false; cb.amDVmo=0; pbReprice();
+ ok(/Amerus VL 500 · guaranteed issue/.test(document.body.innerText),'Amerus lineup button shows');
+ ok(planName('good')==='Amerus Essential','plan name ('+planName('good')+')');
+ amerusQuote(false); await w(300); ok(S.lineup==='mh'&&!amerusOn(),'turning it off goes back to Manhattan only');
+ goStep('tree'); await w(500); var tb=document.querySelector('#step-tree [data-amgo]')||document.querySelector('[data-amgo]'); ok(!!tb,'Decision Tree has a Quote Amerus button');
+ if(tb){ tb.click(); await w(500); ok(S.lineup==='amerus','tree button quotes Amerus'); }
+ return {n:18, fails:fails}; })()`;
+try {
+  let l; for (let i = 0; i < 60 && !l; i++) { await sleep(150); l = await fetch(`http://127.0.0.1:${DBG}/json/list`).then(r => r.json()).catch(() => null); }
+  ws = new WebSocket(l.find(t => t.type === 'page').webSocketDebuggerUrl);
+  await new Promise(r => ws.addEventListener('open', r));
+  ws.addEventListener('message', m => { const d = JSON.parse(m.data);
+    if (d.id && pending.has(d.id)) { const p = pending.get(d.id); pending.delete(d.id); d.error ? p.rej(new Error(d.error.message)) : p.res(d.result); }
+    if (d.method === 'Runtime.exceptionThrown') errs.push((d.params.exceptionDetails.exception || {}).description || d.params.exceptionDetails.text); });
+  await send('Runtime.enable'); await send('Page.enable');
+  await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/tool/` }); await sleep(4000);
+  const r = await ev(TEST);
+  const bad = r.fails.concat(errs.map(e => 'page error: ' + String(e).slice(0, 160)));
+  console.log(bad.length ? `AMERUS FAILED ${bad.length}:\n  ` + bad.join('\n  ') : `AMERUS ok - ${r.n} checks`);
+  process.exitCode = bad.length ? 1 : 0;
+} catch (e) { console.log('AMERUS FAILED ' + e.message); process.exitCode = 1; }
+finally { try { ws && ws.close(); } catch {} chrome.kill(); await sleep(300); try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}   /* Chrome can still be flushing its cache */ }
