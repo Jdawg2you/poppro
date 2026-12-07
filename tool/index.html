@@ -1439,6 +1439,7 @@ body.client #classicWrap>summary{display:none}
   }
 .cs-pill.am i{background:#1f8a4c}.cs-pill.am.on{border-color:#1f8a4c}
 .bddocs{padding:10px 16px 6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bddocs .bdt{width:100%;margin:0 0 2px}.bddocs a{font-size:12.5px;font-weight:600;text-decoration:none;color:#10233e;background:#f3efe2;border:1px solid #e2d8bb;border-radius:999px;padding:4px 10px}.bddocs a:hover{background:#fff8e6}.bddocs a small{font-size:10px;color:#8a6a1f;text-transform:uppercase;letter-spacing:.04em}
+.sh-how{font:inherit;font-size:12px;font-weight:700;border:1px solid #c3a14e;background:#fffdf7;color:#8a6a1f;border-radius:999px;padding:4px 10px;cursor:pointer;margin-left:auto}.sh-howbox{margin:8px 0 4px;padding:10px 12px;background:#fffdf7;border:1px solid #e6dcc0;border-radius:10px;font-size:12.5px;line-height:1.45}.sh-howbox p{margin:0 0 6px}.sh-howd{border-top:1px solid #e6dcc0;padding:6px 0 4px}.sh-howd summary{cursor:pointer;font-weight:800;font-size:13.5px;color:#10233e}.sh-howd ol{margin:6px 0 0;padding-left:20px}.sh-howd li{margin:4px 0}.sh-howl a{font-weight:700;color:#10233e;margin-right:10px}.sh-howl{margin-top:5px;font-size:12px}.sh-howp{margin-top:8px!important;color:#5b6577}
 .bio-count{font-size:11px;color:#6b7280;margin-top:4px}.bio-count.over{color:#b91c1c;font-weight:700}
 </style>
 </head>
@@ -2359,14 +2360,66 @@ var AMERUS_DOCS=[['VL 500 brochure','https://drive.google.com/file/d/1khZuaZ64KX
   ['Find a doctor — First Health','https://drive.google.com/file/d/1-ctQfrC6hj1rUvUs1XWBy1h7bOwyWFbf/view'],
   ['Reinsurance','https://drive.google.com/file/d/1Iaa7i0FExUvMBY6tpaB5505oESAJyDDL/view'],
   ['App health questions','https://drive.google.com/file/d/1GMSd_8Lly5a1oHyXW40pxGDxLlRIKY2R/view']];
-/* Key facts from the 2027 summary of benefits (1/1-12/31/2027) and the Amerus portal material, 1 Dec 2026. */
-var AMERUS_BEN={code:'the Amerus VL 500 summary of benefits, 2027',key:[
-  {label:'Network',value:'First Health — EPO',note:'Nothing out of network is covered. No referral needed for a specialist.'},
-  {label:'Deductible',value:'$500 · $1,000 family',note:'In network, embedded.'},
-  {label:'Out-of-pocket max',value:'$10,600 · $21,200 family'},
-  {label:'Lab work',value:'$25 lab, or $5 at an independent lab',note:'After the deductible · 3 diagnostic tests a year.'},
-  {label:'Acceptance',value:'Guaranteed issue'}],sections:[],
-  notes:['Not covered: organ transplant services and dialysis — also acupuncture, biofeedback, children’s dental check-ups and children’s glasses.','The pre-existing-condition rule is not printed in the brochure or the summary of benefits. Read the plan document at marpaihealth.com before promising day-one coverage.']};
+/* Jesse, 6 Dec: as full as the ManhattanLife slide-outs. Every line is from the VL500 summary of
+   benefits (Business Benefit Alliance, EPO VL500, coverage 1/1-12/31/2027) and the VL500 First Health
+   brochure (6 pages). Copays are after the deductible unless the line says otherwise. */
+var AMERUS_BEN={code:'the Amerus VL 500 summary of benefits (2027) and the VL500 First Health brochure',key:[
+  {label:'Network',value:'First Health — EPO',note:'Nothing out of network is covered. No referral needed for a specialist. Directory: myfirsthealth.com.'},
+  {label:'Deductible',value:'$500 · $1,000 family',note:'In network, embedded: each person meets their own $500 until the family reaches $1,000. No separate deductibles for specific services.'},
+  {label:'Out-of-pocket max',value:'$10,600 · $21,200 family',note:'Premiums, balance bills, pre-certification penalties, uncovered care and visits beyond the limits do not count toward it.'},
+  {label:'Preventive care',value:'$0 — before the deductible',note:'Covered screenings and immunizations, in network.'},
+  {label:'Doctor visit (primary care or specialist)',value:'$50 copay',note:'After the deductible.'},
+  {label:'Urgent care',value:'$50 copay',note:'After the deductible.'},
+  {label:'Generic prescriptions',value:'$0 copay',note:'Retail or mail order. Brand drugs: patient assistance programs, not a copay.'},
+  {label:'Emergency room',value:'$250 copay',note:'After the deductible. $500 penalty for non-emergency use.'},
+  {label:'Hospital stay',value:'$1,000 per admission',note:'After the deductible, plus $250 for the physician. Pre-certification required.'},
+  {label:'Acceptance',value:'Guaranteed issue'}],sections:[
+  {title:'Doctor visits & tests',rows:[
+    {label:'Primary care visit',value:'$50 copay after deductible'},
+    {label:'Specialist visit',value:'$50 copay after deductible',note:'No referral needed.'},
+    {label:'Preventive care, screening, immunization',value:'No charge',note:'Before the deductible. Non-preventive services in the same visit may cost extra.'},
+    {label:'Lab work',value:'$25 copay · $5 at an independent lab',note:'After deductible. Diagnostic tests limited to 3 per benefit year.'},
+    {label:'X-ray',value:'$50 copay after deductible',note:'Counts toward the 3 diagnostic tests a year.'},
+    {label:'CT, PET, MRI',value:'$200 copay after deductible',note:'3 per benefit year. Pre-certification required for certain imaging.'}]},
+  {title:'Prescriptions',rows:[
+    {label:'Generic drugs',value:'$0 copay',note:'Retail or mail order. Maintenance drugs: first fill is a 30-day retail supply, then up to 90 days by mail.'},
+    {label:'Preferred brand drugs',value:'Patient assistance programs',note:'No set copay is printed.'},
+    {label:'Non-preferred brand drugs',value:'Patient assistance programs',note:'No set copay is printed.'},
+    {label:'Specialty drugs',value:'Through the pharmacy benefit manager',note:'Carved out to the PBM’s advocacy team. Prior authorization may be required; without it the claim is denied. Verus-Rx.com.'}]},
+  {title:'Emergency & urgent care',rows:[
+    {label:'Emergency room',value:'$250 copay after deductible',note:'No prior authorization needed. Notify the plan within 48 hours if admitted. $500 penalty for non-emergency use.'},
+    {label:'Ambulance',value:'$250 copay after deductible',note:'Air ambulance is not covered.'},
+    {label:'Urgent care',value:'$50 copay after deductible'}]},
+  {title:'Surgery & hospital',rows:[
+    {label:'Outpatient surgery — facility',value:'$250 per surgery after deductible',note:'Prior authorization required, or benefits are denied.'},
+    {label:'Outpatient surgery — surgeon',value:'$250 per service after deductible'},
+    {label:'Hospital admission',value:'$1,000 per admission after deductible',note:'Pre-certification required.'},
+    {label:'Inpatient physician and related services',value:'$250 copay after deductible',note:'Includes anesthesia and pathology.'},
+    {label:'Hospital stay limits',value:'2 ICU + 2 non-ICU stays a year',note:'Up to 5 days per stay.'}]},
+  {title:'Pregnancy',rows:[
+    {label:'Prenatal and postnatal office visits',value:'100% after deductible'},
+    {label:'Delivery (vaginal or C-section)',value:'$500 per admission after deductible',note:'Post-certification if the stay runs past 48 hours (vaginal) or 96 hours (C-section).'},
+    {label:'Other maternity care',value:'100% after deductible',note:'Labs and radiology. Genetic testing is excluded unless medically necessary.'}]},
+  {title:'Recovery & therapy',rows:[
+    {label:'Physical, speech, occupational therapy',value:'$50 copay after deductible',note:'16 visits a year combined.'},
+    {label:'Cardiac rehabilitation',value:'$50 copay after deductible',note:'16 visits a year.'},
+    {label:'Applied behavior analysis (ABA)',value:'$50 copay after deductible',note:'16 visits a year.'},
+    {label:'Home health care',value:'$50 copay after deductible',note:'10 visits a year. Prior authorization required.'},
+    {label:'Skilled nursing',value:'$50 per day after deductible',note:'10 days a year. Prior authorization required.'},
+    {label:'Medical equipment',value:'$50 per item after deductible',note:'5 items a year. Pre-certification for certain items.'},
+    {label:'Hospice',value:'$0 after deductible',note:'30 days per lifetime. Prior authorization required.'}]},
+  {title:'Not covered',rows:[
+    {label:'Organ transplants',value:'Not covered'},
+    {label:'Dialysis',value:'Not covered'},
+    {label:'Air ambulance',value:'Not covered'},
+    {label:'Acupuncture, biofeedback',value:'Not covered'},
+    {label:'Children’s eye exams, glasses, dental check-ups',value:'Not covered'},
+    {label:'Out-of-network care',value:'Not covered',note:'EPO: First Health providers only.'}]}],
+  notes:['Visits and stays past the limits above are not paid and do not count toward the out-of-pocket max.',
+    'Skipping a required pre-certification or prior authorization can mean a penalty or a denied claim: outpatient surgery, hospital stays, home health, skilled nursing, hospice, certain scans and equipment.',
+    'The plan is minimum essential coverage and meets the minimum value standard (per the summary of benefits).',
+    'The pre-existing-condition rule is not printed in the brochure or the summary of benefits. Read the plan document at marpaihealth.com before promising day-one coverage.',
+    'The summary of benefits covers 1/1–12/31/2027; the brochure says September 1, 2026 to August 31, 2027. Confirm the plan year at enrollment.']};
 function amerusDocsHTML(){ return '<div style="font-size:11.5px;line-height:1.7"><b>Amerus documents:</b> '+AMERUS_DOCS.map(function(d){ return '<a href="'+d[1]+'" target="_blank" rel="noopener">'+esc(d[0])+' ↗</a>'; }).join(' · ')+'</div>'; }
 function pTRIAD(age,hh,plan){
   if(!TRI) return {price:null,note:'Triad-Cigna rates loading'};
@@ -7627,7 +7680,7 @@ function glp1FromSuite(h){ var one=function(pre){ var k=function(f){ return h[pr
    items the agent hasn't opened yet (localStorage pp_news_seen = newest date they've seen). */
 var NEWS_DAYS=30;
 var NEWS=[
- {d:'2026-12-06',t:'Amerus VL 500 for clients nobody else will take',h:[['A fourth bubble','When ManhattanLife, Triad-Cigna and Bright Life are all red under “Would they take them?”, an <b>Amerus available</b> bubble appears. Amerus VL 500 on the First Health network is guaranteed issue. Open the bubble and press <b>Quote Amerus</b>.'],['From the Decision Tree too','The exception path now has its own <b>Quote Amerus</b> button.'],['Every document behind the ⓘ','Click the <b>ⓘ</b> beside any product while you price it. The slide-out now opens with all its documents at the top: brochure, summary of benefits, drug lists and the provider search. Triad-Cigna and Amerus show them all.'],['The Amerus lineup','Three columns, each Amerus VL 500 with ManhattanLife’s add-ons from Essential, Complete and Comprehensive, plus the VL 500 brochure, summary of benefits and First Health provider search.'],['Your introduction','Setup now says plainly that your bio shows on the first page of the client screen. A long bio is cut to the first sentences that fit.']]},
+ {d:'2026-12-06',t:'Amerus VL 500 for clients nobody else will take',h:[['A fourth bubble','When ManhattanLife, Triad-Cigna and Bright Life are all red under “Would they take them?”, an <b>Amerus available</b> bubble appears. Amerus VL 500 on the First Health network is guaranteed issue. Open the bubble and press <b>Quote Amerus</b>.'],['From the Decision Tree too','The exception path now has its own <b>Quote Amerus</b> button.'],['Every document behind the ⓘ','Click the <b>ⓘ</b> beside any product while you price it. Every document we hold for it is now listed at the bottom of the slide-out: brochure, summary of benefits, drug lists and the provider search. Triad-Cigna and Amerus show them all.'],['The Amerus lineup','Three columns, each Amerus VL 500 with ManhattanLife’s add-ons from Essential, Complete and Comprehensive, plus the VL 500 brochure, summary of benefits and First Health provider search.'],['What Amerus covers','The Amerus <b>ⓘ</b> now has the whole plan: preventive care at $0 before the deductible, $50 doctor and urgent care visits, $0 generics, the ER, hospital, surgery, pregnancy, therapy limits and what is not covered. All of it is taken from the summary of benefits and the brochure.'],['How to share the client screen','On Present, press <b>How to share it</b> in the client-screen bar for step-by-step Google Meet and CrankWheel instructions. Share the “Your plan — …” window, never your script.'],['Your introduction','Setup now says plainly that your bio shows on the first page of the client screen. A long bio is cut to the first sentences that fit.']]},
  {d:'2026-12-06',t:'Triad-Cigna by name everywhere, and your benefits page in texts',h:[['Triad-Cigna, everywhere','The plan is called Triad-Cigna in every screen, script, email and text: the Quote columns, the Decision Tree, the health checks, Enroll, the client screen and the release notes. Plain “Cigna” is left only where it means the network (“the Cigna PPO network”), which Bright Life and Sparkle dental use too.'],['Benefits page in texts','The enrollment text for a Triad-Cigna or Bright Life client now ends with your benefits page for that plan, and the ManhattanLife approval text carries the How to use your plan page. Same links as the emails, from ⚙ Setup.']]},
  {d:'2026-12-05',t:'The presentation script, tidied',h:[['Your Triad-Cigna and Bright Life benefits pages','Two new spots in ⚙ Setup → Client benefits &amp; extras. A Triad-Cigna or Bright Life client’s emails now link to that page instead of the ManhattanLife one, and Enroll shows it (or reminds you to add it).'],
   ['Submission cutoffs','The close page and Enroll now show, for the agent only, when each carrier needs the application in. ManhattanLife has no fixed cutoff (approval sets the date) and a December 29 year-end; Bright Life’s 20th is marked “training only — confirm”.'],
@@ -9320,7 +9373,7 @@ function renderPresent(){ var host=$('presentHost'); if(!host) return; var shb=S
    benefits files as the ⓘ slide-outs - nothing typed here. SANDBOX ONLY until Jesse names the release: SHOW_ON is
    false on mypoppro.com. ===== */
 var SHOW_ON=true;   /* live with the 24 Nov launch (Jesse: "yes"); was sandbox-only since 20 Nov */
-var SHOW_WIN=null, SHOW_AT='', SHOW_PICK_OPEN=false, SHOW_PICK_Y=0;
+var SHOW_HOW=false, SHOW_WIN=null, SHOW_AT='', SHOW_PICK_OPEN=false, SHOW_PICK_Y=0;
 function showFollowOn(){ try{ return localStorage.getItem('mpp_show_follow')!=='0'; }catch(e){ return true; } }
 function showE(x){ return esc(x==null?'':x); }
 function showNames(){ var C=S.client||{}, n=[enSplit(C.pname)[0],enSplit(C.sname)[0]].concat(kidsList().map(function(k){ return String(k.n||'').trim().split(/\s+/)[0]; })).filter(Boolean);
@@ -9634,6 +9687,23 @@ function showShotCards(live){ var L=['rx','docs','aca','other'].reduce(function(
       +'<label><input type="checkbox" data-shpick="shot:'+esc(x.id)+'"'+(on?' checked':'')+'> Show them</label><small><b>'+esc(nm)+'</b> · '+where[x.sec]+'</small></div>'; }).join('')
     +(live?'<button type="button" class="sh-shx" data-shshotx="1">✕ Close it on their screen</button>':'')+'</div></div>'; }
 function showShotsAll(){ return ['rx','docs','aca','other'].reduce(function(a,k){ return a.concat(showShots(k)); },[]); }
+/* How to share the client screen (Jesse, 6 Dec, from the Day 3 onboarding guide). The client screen is its own window,
+   "Your plan — names", so it is shared as a window: Meet "A window", CrankWheel "Application window" (a pop-out has no
+   toolbar, so CrankWheel's Browser tab button isn't there). */
+function showHowHTML(){ var a=function(u,t){ return '<a href="'+u+'" target="_blank" rel="noopener">'+t+' ↗</a>'; };
+  return '<div class="sh-howbox">'
+    +'<p><b>First:</b> click <b>Open client screen</b>. A second window opens, titled <b>“Your plan — ”</b> and their names. That is the one you share. Never share this window: your script and notes are here.</p>'
+    +'<details class="sh-howd" open><summary>Share with Google Meet</summary><ol>'
+      +'<li>Sign in to Google Meet with your professional Gmail. <b>New meeting → Start an instant meeting</b>, then send the client the link (or use <b>Copy meeting invite</b> with your saved link).</li>'
+      +'<li>In the meeting, click <b>Present now → A window</b>. Pick <b>“Your plan — …”</b> and click <b>Share</b>.</li>'
+      +'<li>Run the call from this window. The client screen follows your script. Click <b>Stop presenting</b> when you’re done.</li></ol>'
+      +'<div class="sh-howl">'+a('https://meet.google.com/','Open Google Meet')+' · '+a('https://support.google.com/meet/answer/9308856?hl=en','Google Meet sharing help')+'</div></details>'
+    +'<details class="sh-howd"><summary>Share with CrankWheel</summary><ol>'
+      +'<li>Sign in or create an account with your professional Gmail. Follow the email prompt, then install and pin the CrankWheel extension in Chrome.</li>'
+      +'<li>In this window, click the CrankWheel icon and choose <b>Application window</b>. Pick <b>“Your plan — …”</b>. Send the client the session link and talk by phone.</li>'
+      +'<li>Check the viewer preview shows their plan, not your script. End the session when you’re done.</li></ol>'
+      +'<div class="sh-howl">'+a('https://meeting.is/ss/auth','Sign in or create a CrankWheel account')+' · '+a('https://crankwheel.com/install/','Install the Chrome extension')+' · '+a('https://crankwheel.com/getting-started-screen-sharing-basics/','CrankWheel sharing help')+'</div></details>'
+    +'<p class="sh-howp"><b>Practice first</b> with sample information. Share it with a partner and check they can read it, or open the viewer link on your phone with the sound muted.</p></div>'; }
 function showLive(){ return !!(SHOW_WIN&&!SHOW_WIN.closed); }
 function showOpen(){ var w=window.open('','mppClientScreen','width=1180,height=820');
   if(!w){ alert('Your browser blocked the client screen. Allow pop-ups for MyPopPro (the icon at the right of the address bar), then click again.'); return; }
@@ -9648,9 +9718,11 @@ function showBarPaint(){ var bar=$('showBar'); if(!bar) return; var t=presentTie
   bar.innerHTML='<div class="sh-top"><b>🖥 Client screen</b>'+(location.port==='8767'||location.hostname==='sandbox.mypoppro.com'?'<span class="sh-new">sandbox</span>':'')
     +'<button type="button" class="sh-open" data-sh="open">'+(live?'↻ Refresh it':'Open client screen')+'</button>'
     +'<label class="sh-fol"><input type="checkbox" data-sh="follow"'+(showFollowOn()?' checked':'')+'> Follow my script</label>'
-    +'<span class="sh-st">'+(live?'Open — share <b>that</b> window, not this one.':'Opens a second window for you to share. Your script stays here.')+'</span></div>'
+    +'<span class="sh-st">'+(live?'Open — share <b>that</b> window, not this one.':'Opens a second window for you to share. Your script stays here.')+'</span>'
+    +'<button type="button" class="sh-how" data-sh="how">'+(SHOW_HOW?'Hide how to share':'How to share it')+'</button></div>'+(SHOW_HOW?showHowHTML():'')
     +(function(){ var c=showPickCount(t); return c.length?'<div class="sh-pkrow"><button type="button" class="sh-pkb" data-shpk="open">☑ What to show</button><span>'+c.join(' · ')+'</span></div>':''; })()+showPickModal(t,live)+(live?'<div class="sh-chips">'+plan.map(function(x){ return '<button type="button" data-shgo="'+x.id+'" class="'+(x.id===SHOW_AT?'on':'')+'">'+showE(x.s)+'</button>'; }).join('')+'</div>':'');
   bar.querySelector('[data-sh="open"]').onclick=function(){ if(showLive()) showWrite(); else showOpen(); };
+  bar.querySelector('[data-sh="how"]').onclick=function(){ SHOW_HOW=!SHOW_HOW; showBarPaint(); };
   bar.querySelector('[data-sh="follow"]').onchange=function(){ try{ localStorage.setItem('mpp_show_follow',this.checked?'1':'0'); }catch(e){} if(this.checked){ var pg=presentPages()[+((S.present||{}).pg)||0]; if(pg) showFollow(pg.sc); } };
   bar.querySelectorAll('[data-shgo]').forEach(function(b){ b.onclick=function(){ showGo(b.dataset.shgo); }; });
   bar.querySelectorAll('[data-shshot]').forEach(function(b){ b.onclick=function(){ var x=SHOTS.filter(function(s){ return s.id===b.dataset.shshot; })[0]; if(!x) return;
