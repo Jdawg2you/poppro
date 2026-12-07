@@ -45,7 +45,10 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); for
  amerusQuote(false); await w(300); ok(S.lineup==='mh'&&!amerusOn(),'turning it off goes back to Manhattan only');
  goStep('tree'); await w(500); var tb=document.querySelector('#step-tree [data-amgo]')||document.querySelector('[data-amgo]'); ok(!!tb,'Decision Tree has a Quote Amerus button');
  if(tb){ tb.click(); await w(500); ok(S.lineup==='amerus','tree button quotes Amerus'); }
- return {n:18, fails:fails}; })()`;
+ amerusQuote(true); await w(500); var col=document.querySelector('.pbcol'); var pb=document.getElementById('step-quote').innerHTML;
+ ok(/12o_P4wG3poX7VreTlh6pdJq2hMdkPUT9/.test(pb)||/Summary of benefits/.test(document.body.innerHTML),'VL 500 summary of benefits linked');
+ ok(netOf('good')&&netOf('good').name==='First Health','Amerus uses the First Health provider search');
+ return {n:20, fails:fails}; })()`;
 try {
   let l; for (let i = 0; i < 60 && !l; i++) { await sleep(150); l = await fetch(`http://127.0.0.1:${DBG}/json/list`).then(r => r.json()).catch(() => null); }
   ws = new WebSocket(l.find(t => t.type === 'page').webSocketDebuggerUrl);
