@@ -18,7 +18,7 @@ let ws, id = 0; const pending = new Map(), errs = [];
 const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async e => { const r = await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 500)); return r.result.value; };
 
-const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); await w(1200); window.confirm=()=>true; var fails=[], ok=function(c,m){ if(!c) fails.push(m); };
+const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); await w(1200); window.confirm=()=>true; var fails=[], nOk=0, ok=function(c,m){ nOk++; if(!c) fails.push(m); };
  var sm=document.getElementById('setupModal'); if(sm) sm.classList.remove('open');
  S=blankState(); applySuiteClient({first:'Pat',last:'Review',state:'TX',age:'45',dob:'01/01/1981',kids:[],health:{}});
  S.intake.medList=[{name:'Lipitor (Atorvastatin)',disc:12,cur:40,forP:true},{name:'Metformin',disc:9,cur:15,forP:true}];
@@ -366,9 +366,44 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); awa
    ok(/Minimum Essential Coverage/.test(allPr),'Present says it is Minimum Essential Coverage');
    var chipsT=[].map.call(document.querySelectorAll('#presentHost .trd-chips button'),function(b){ return b.textContent; }).join('|'); ok(prLbMo('best')>0||!/Living benefits/.test(chipsT),'no living benefits page when the package has none (Jesse, 24 Nov)');
    anchorSetTo('aca'); renderPresent(); var c1=document.querySelector('#presentHost .trd-chips').textContent; ok(/Anchor: (the marketplace|what they pay today)/.test(c1),'the Cigna script has an anchor step: '+c1.slice(0,120));
-   var em=triadEmail('best'); ok(/Triad-Cigna PPO 2500/.test(em.body)&&em.body.indexOf('186pV59ok')<0&&em.body.indexOf('1HT8SuqRo1UFiaMYcZRMpD')>=0&&/precertified/.test(em.body)&&/844-257-1955/.test(em.body)&&/1-888-932-4365/.test(em.body)&&em.to==='tara@example.com','the email carries the 2500 plan summary link, the formulary and precertification');
+   var em=triadEmail('best'); ok(/Triad-Cigna PPO 2500/.test(em.body)&&em.body.indexOf('186pV59ok')<0&&em.body.indexOf('1HT8SuqRo1UFiaMYcZRMpD')>=0&&/precertified/.test(em.body)&&/844-257-1955/.test(em.body)&&/Securest Benefits/.test(em.body)&&em.to==='tara@example.com','the email carries the 2500 plan summary link, the formulary and precertification');
+   /* Jesse, 7 Dec: the review and email are built from his Triad page, sent as the agent's own, and say what the plan will send them */
+   S.client.agent='Sam Agent'; S.agency='Agent Co'; S.agentPhone='555-0100'; S.agentEmail='sam@example.com'; S.agentTriadBen=''; S.triad.eff='01/01/2027'; S.triad.member='TRD123';
+   em=triadEmail('best'); var tx=triadText('best');
+   ok(/I’ve got your back/.test(em.body)&&/WHAT YOU’LL HEAR FROM THE PLAN/.test(em.body)&&/no password/.test(em.body)&&/tara@example.com/.test(em.body)&&!/Acuity/.test(em.body),'Triad email: from the agent, says Securest will be in touch and how to sign in (no password, their enrollment email)');
+   ok(/50% less/.test(em.body)&&/\\$2,500/.test(em.body)&&/coupons stop working/.test(em.body)&&/covered from day one/.test(em.body)&&/Friday, January 1, 2027/.test(em.body)&&/TRD123/.test(em.body),'Triad email: the one rule, coupons, pre-existing day one, the start date and member ID');
+   ok(/Sam Agent\\nAgent Co\\n555-0100\\nsam@example.com$/.test(em.body)&&em.body.indexOf('443-895-1832')<0&&em.body.indexOf('optimumprotects.com/triadcigna')<0&&!/HOW TO USE YOUR PLAN/.test(em.body),'Triad email: signed from the agent’s Setup; none of Jesse’s numbers or pages, and no page link without one in Setup');
+   S.agentTriadBen='agentsite.com/triad'; ok(/HOW TO USE YOUR PLAN[^\\n]*\\nhttps:\\/\\/agentsite.com\\/triad/.test(triadEmail('best').body),'Triad email: the agent’s own page goes in when Setup has one');
+   ok(/Your Triad-Cigna plan starts January 1 — how to use it/.test(em.su)&&/Sam/.test(tx)&&/approved/.test(tx)&&/January 1/.test(tx)&&/approved first/.test(tx),'Triad subject and text carry the start date: '+em.su+' | '+tx);
+   S.triad.eff='12/01/2026'; ok(/Acuity, 1-888-932-4365/.test(triadEmail('best').body)&&!/Securest/.test(triadEmail('best').body),'Triad: a December 2026 start still names Acuity (Securest from 1 Jan 2027)'); S.triad.eff='01/01/2027';
+   S.triad.rvpg=0; renderReview(); await w(100); var rvAll='', nchip=document.querySelectorAll('#reviewHost .trd-chips button').length; for(var q=0;q<nchip;q++){ S.triad.rvpg=q; renderReview(); await w(30); rvAll+=document.getElementById('reviewHost').textContent; }
+   ok(nchip===10&&/Cigna is the network, not the insurer/.test(rvAll)&&/no password/.test(rvAll)&&/have you got the approval yet/.test(rvAll)&&/do you take the Cigna PPO network/.test(rvAll)&&/Send it in writing/.test(rvAll)&&!!document.getElementById('trdText'),'Triad review: ten screens from the page, ending in the email and the text ('+nchip+')');
+   ok(/Hospital Indemnity|HI Select/.test(rvAll)&&/only when they file/.test(rvAll),'Triad review: the busters and how they claim');
+
    }catch(e){ fails.push('Triad block threw: '+e.message); }
    window.removeEventListener('error',onErr); ok(!errs.length,'no errors walking the Triad flow: '+errs.join(' | '));
+   S=keep; fill(); })();
+ /* Bright Life Benefits Review (Jesse, 7 Dec): built from his Bright Life page, the agent's own email and text */
+ await (async function(){ var keep=JSON.parse(JSON.stringify(S)), errs=[], onErr=function(e){ errs.push(e.message); }; window.addEventListener('error',onErr); try{
+   S=blankState(); S.client.pname='Bree Test'; S.client.state='TX'; S.client.zip='77095'; S.client.page='45'; S.intake.email='bree@example.com'; S.intake.phone='555-0199';
+   S.client.agent='Sam Agent'; S.agency='Agent Co'; S.agentPhone='555-0100'; S.agentEmail='sam@example.com';
+   fill(); recommendBundles(); autoPriceTiers(); var c=effCfg('best'); c.base='brightlife'; c.blPlan='PPO 1250'; c.his={ben:3000,amb:1,outp:0}; autoPriceTiers(); chooseTier('best'); await w(80);
+   ok(blFlowOn('best')&&!triadFlowOn('best'),'a Bright Life base turns the Bright Life review on');
+   var d=new Date(); d.setDate(d.getDate()+40); var fut=(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear(); S.triad.bl_eff=fut; S.triad.bl_member='BL555';
+   goStep('review'); await w(200); var rv=document.getElementById('reviewHost').textContent;
+   ok(!/This Benefits Review is the ManhattanLife call/.test(rv)&&/The job keeps it/.test(rv)&&/can still decline/.test(rv),'Benefits Review runs the Bright Life review, and warns it isn’t final yet');
+   var all='', n=document.querySelectorAll('#reviewHost .trd-chips button').length; for(var q=0;q<n;q++){ S.triad.blrvpg=q; renderReview(); await w(30); all+=document.getElementById('reviewHost').textContent; }
+   ok(n===11&&/Wellness Associate/.test(all)&&/\\$40 an hour/.test(all)&&/15th/.test(all)&&/Health Risk Assessment/.test(all)&&/940-548-3362/.test(all)&&/elective surgery has a 90-day waiting period/.test(all)&&/generics only/.test(all)&&/preventive or diagnostic/.test(all)&&!!document.getElementById('trdText'),'Bright Life review: eleven screens from the page ('+n+')');
+   var em=blEmail('best'), tx=blText('best');
+   ok(em.to==='bree@example.com'&&/I’ve got your back/.test(em.body)&&/WHAT YOU’LL HEAR FROM BRIGHT LIFE/.test(em.body)&&/Employee Wellness Hub login, the day before you start/.test(em.body)&&/10–14 days/.test(em.body)&&/can still review an enrollment/.test(em.body),'Bright Life email: from the agent, says what Bright Life will send, and that it isn’t final yet');
+   ok(/employeewellnesshub.app\\/login/.test(em.body)&&/Marpai/.test(em.body)&&/844-500-8729/.test(em.body)&&/90-day waiting period/.test(em.body)&&/generics only/.test(em.body)&&em.body.indexOf('1VtGNyRsbswC0oJdndeLECNq7T5LuyFbi')>=0&&em.body.indexOf('1zruCZ9hyPuyehopdAlwAvhEZxYxe_oY9')>=0&&/Support Hub/.test(em.body),'Bright Life email: Hub, Marpai, the rule, the PPO 1250 wait, its summary and the generics list, the Support Hub');
+   ok(/Sam Agent\\nAgent Co\\n555-0100\\nsam@example.com$/.test(em.body)&&em.body.indexOf('443-895-1832')<0&&em.body.indexOf('optimumprotects.com/brightlife')<0,'Bright Life email: signed from the agent’s Setup, none of Jesse’s numbers or pages');
+   ok(/the day you’re admitted/.test(em.body)&&!/they’re/.test(em.body),'Bright Life email: the buster lines speak to the client (you’re, not they’re)');
+   ok(/Welcome to Bright Life — your plan starts /.test(em.su)&&/Sam/.test(tx)&&/Welcome to Bright Life/.test(tx)&&/940-548-3362/.test(tx),'Bright Life subject and text: '+em.su+' | '+tx);
+   var p=new Date(); p.setDate(p.getDate()-1); S.triad.bl_eff=(p.getMonth()+1)+'/'+p.getDate()+'/'+p.getFullYear(); ok(!/can still review/.test(blEmail('best').body),'past the 3-day line, the email drops the not-final note');
+   c.blPlan='MM 5300'; autoPriceTiers(); em=blEmail('best'); ok(!/90-day waiting/.test(em.body)&&!/generics only/.test(em.body)&&em.body.indexOf('1Vaz5x6HkSRL-SwTGVSPKAhcyF87BJr0n')>=0&&em.body.indexOf('1kdb3DWCDzN7xQ6Bxq_MH4_pH6lbhn8SX')>=0,'MM 5300: no 90-day wait, no generics-only, the Major Medical drug list and its own summary');
+   }catch(e){ fails.push('Bright Life block threw: '+e.message); }
+   window.removeEventListener('error',onErr); ok(!errs.length,'no errors walking the Bright Life review: '+errs.join(' | '));
    S=keep; fill(); })();
  /* Jesse, 21 Oct (Joel Richardson): a file with lb / review stored as JSON text blanked the Quote */
  (function(){ var keep=JSON.parse(JSON.stringify(S)); S=blankState(); S.client.state='TX'; S.client.page='57'; S.lb='{"p": {"carrier": "moo", "face": "", "term": ""}, "s": {"carrier": "", "face": "", "term": ""}}'; S.review='{}'; S.follow='{}';
@@ -430,7 +465,7 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); awa
  ok(/The big picture/.test(dtt)&&/Right fit for this client/.test(dtt)&&dtt.indexOf('Talk to your manager')>=0&&/Virtual Basic/.test(dtt)&&dtt.indexOf('$99.00')>=0&&/not an underwriting decision/.test(dtt)&&!!document.getElementById('dtGo'),'Decision tree step renders the big picture, one recommendation, Virtual Basic at $99, manager/mentor and the disclaimer');
  ok(!!dth.querySelector('.dtf-node.x')&&/pregnan/i.test(dth.querySelector('.dtf-node.x').textContent),'pregnant now: Manhattan is crossed out with its reason on the tree');
  S=JSON.parse(JSON.stringify(rfBase));
- return {n:210, fails:fails}; })()`;
+ return {n:nOk, fails:fails}; })()`;
 try {
   let l; for (let i = 0; i < 60 && !l; i++) { await sleep(150); l = await fetch(`http://127.0.0.1:${DBG}/json/list`).then(r => r.json()).catch(() => null); }
   ws = new WebSocket(l.find(t => t.type === 'page').webSocketDebuggerUrl);
