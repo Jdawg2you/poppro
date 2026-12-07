@@ -39,7 +39,7 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); for
  ok(['good','better','best'].every(function(t){ return keys(t).split(',').filter(function(k){ return k!=='base'; }).length>0; }),'ManhattanLife add-ons in every column ('+keys('good')+' | '+keys('better')+' | '+keys('best')+')');
  ok(['good','better','best'].every(function(t){ return !/afc|sdr/.test(keys(t)); }),'no Affordable Choice or its rider beside Amerus');
  ok(/his|gap|acc|dvh/.test(keys('best')),'Comprehensive carries ManhattanLife ancillaries ('+keys('best')+')');
- cb.amDV=true; cb.amDVmo=31.5; pbReprice(); await w(200); ok(Math.abs(pr('better')-620.17)<0.01,'optional Humana dental + vision adds the typed price ('+pr('better')+')'); cb.amDV=false; cb.amDVmo=0; pbReprice();
+ ok(!/Humana/.test(amerusDocsHTML()),'no Humana dental or vision links');
  ok(/Amerus VL 500 · guaranteed issue/.test(document.body.innerText),'Amerus lineup button shows');
  ok(planName('good')==='Amerus Essential','plan name ('+planName('good')+')');
  amerusQuote(false); await w(300); ok(S.lineup==='mh'&&!amerusOn(),'turning it off goes back to Manhattan only');
