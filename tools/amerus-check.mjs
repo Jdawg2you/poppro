@@ -47,6 +47,17 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); for
  ok(!/Humana/.test(amerusDocsHTML()),'no Humana dental or vision links');
  ok(/Amerus VL 500 · guaranteed issue/.test(document.body.innerText),'Amerus lineup button shows');
  ok(planName('good')==='Amerus Essential','plan name ('+planName('good')+')');
+ /* Jesse, 7 Dec: picked for this client it stays with this client - through other steps, Build Quote, another client and back */
+ var A=JSON.parse(JSON.stringify(S)); goStep('intake'); await w(300); goStep('discovery'); await w(200); goStep('quote'); await w(300);
+ ok(amerusOn()&&S.lineup==='amerus','Amerus still on after moving between steps');
+ var real2=csVerdicts; csVerdicts=function(){ var x=real2(); x.ml=Object.assign({},x.ml,{lvl:'red'}); x.cg=Object.assign({},x.cg,{lvl:'amber'}); return x; }; csRouteQuote(); csVerdicts=real2; ok(S.lineup==='amerus','Build Quote leaves a picked Amerus lineup alone, even when the strip would route to Triad-Cigna ('+S.lineup+')');
+ loadQuoteObject(JSON.parse(JSON.stringify(Object.assign(blankState(),{client:{pname:'Other Person',state:'TX',page:'50'}})))); goStep('quote'); await w(400);
+ ok(!amerusOn()&&!/Amerus VL 500 · guaranteed issue/.test(document.body.innerText),'another client does not get Amerus');
+ S=blankState(); goStep('quote'); await w(300); ok(!amerusOn(),'a new client starts without Amerus');
+ loadQuoteObject(JSON.parse(JSON.stringify(A))); goStep('quote'); await w(400);
+ ok(amerusOn()&&S.lineup==='amerus'&&/Amerus VL 500 · guaranteed issue/.test(document.body.innerText),'back on the first client, Amerus is still there');
+ goStep('intake'); await w(300); renderCarrierStrip(); ok(!!document.querySelector('#carrierStrip [data-cs="am"].on'),'its bubble still shows as on the Quote');
+ goStep('quote'); await w(300);
  amerusQuote(false); await w(300); ok(S.lineup==='mh'&&!amerusOn(),'turning it off goes back to Manhattan only');
  goStep('tree'); await w(500); var tb=document.querySelector('#step-tree [data-amgo]')||document.querySelector('[data-amgo]'); ok(!!tb,'Decision Tree has a Quote Amerus button');
  if(tb){ tb.click(); await w(500); ok(S.lineup==='amerus','tree button quotes Amerus'); }
@@ -61,7 +72,7 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); for
  benOpen('good','base'); await w(300); var dh=document.getElementById('benDrawer').innerHTML; ok(dh.indexOf('bddocs')>dh.indexOf('Key benefits'),'documents sit at the bottom of the slide-out'); BEN_VIEW=[]; benRender();
  PB_OPEN['good|base']=true; goStep('quote'); await w(400); var bb=(document.querySelector('#step-quote .pbbody[data-k="base"]')||{}).innerText||''; ok(!/marpaihealth|out-of-pocket max|Brochure, summary/.test(bb),'customizing Amerus shows no plan facts on the card: '+bb.slice(0,120)); ok(AMERUS_BEN.notes.some(function(n){ return /own health questions/.test(n); }),'the slide-out says the ManhattanLife add-ons ask their own questions'); delete PB_OPEN['good|base'];
  var ib=document.querySelector('#step-quote .pbcol [data-ben="base"]'); ok(!!ib,'the i shows beside Amerus VL 500 in the builder');
- return {n:32, fails:fails}; })()`;
+ return {n:38, fails:fails}; })()`;
 try {
   let l; for (let i = 0; i < 60 && !l; i++) { await sleep(150); l = await fetch(`http://127.0.0.1:${DBG}/json/list`).then(r => r.json()).catch(() => null); }
   ws = new WebSocket(l.find(t => t.type === 'page').webSocketDebuggerUrl);
