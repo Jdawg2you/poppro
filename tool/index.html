@@ -7526,7 +7526,9 @@ function amazeEnrollHTML(t){ var first=triadFirst(), am=amazeLink(), bus=((S.pac
 function revSig(){ var agent=(S.client.agent||'').trim(), agency=(S.agency||'').trim();
   return (agent||agency)+(agent&&agency?'\n'+agency:'')+(S.agentPhone?'\n'+S.agentPhone:'')+(S.agentEmail?'\n'+S.agentEmail:''); }
 function revAgentFirst(){ return ((S.client.agent||'').trim().split(/\s+/)[0])||'your agent'; }
-function revUsDate(v){ var m=String(v||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(m) return new Date(+m[3],+m[1]-1,+m[2]); m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?new Date(+m[1],+m[2]-1,+m[3]):null; }
+function revUsDate(v){ var m=String(v||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/), y=0, d=null; if(m){ y=+m[3]; d=new Date(y,+m[1]-1,+m[2]); } else { m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(m){ y=+m[1]; d=new Date(y,+m[2]-1,+m[3]); } }
+  return d&&y>=1900?d:null; }   /* the year as typed: new Date(20,...) is 1920 */   /* a year under 1900 is a half-typed date (Jesse, 7 Dec: 01/01/0020) */
+function revIsoOk(v){ var m=String(v||'').match(/^(\d{4})-\d{2}-\d{2}$/); return !!m&&+m[1]>=1900; }
 function revLong(v){ var d=revUsDate(v); return d?d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):String(v||'').trim(); }
 function revSmsHref(body){ var ph=String((S.intake&&S.intake.phone)||'').replace(/[^\d+]/g,''); return 'sms:'+ph+'?&body='+encodeURIComponent(body); }
 /* the plan's administrator: Acuity until 31 Dec 2026, Securest Benefits from 1 Jan 2027 for every member (new cards) */
@@ -7729,7 +7731,7 @@ function reviewMailWire(){ var ta=$('rvEmailTxt'); if(!ta) return; var rs=$('rvM
 function reviewKind(t){ var b=planBaseSafe(t); return b==='triad'?'triad':b==='brightlife'?'bl':'mh'; }
 function revIsoToUs(v){ var m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?(+m[2])+'/'+(+m[3])+'/'+m[1]:''; }
 function revUsToIso(v){ var d=revUsDate(v); return d?d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2):''; }
-function reviewSyncIn(t){ var k=reviewKind(t); if(k==='mh') return; var R=reviewState(), T=triadState(), ek=k==='bl'?'bl_eff':'eff', mk=k==='bl'?'bl_member':'member', ak=k==='bl'?'bl_accepted':'signed';
+function reviewSyncIn(t){ var R0=reviewState(); ['eff','draft'].forEach(function(f){ if(R0[f]&&!revIsoOk(R0[f])) R0[f]=''; }); var k=reviewKind(t); if(k==='mh') return; var R=reviewState(), T=triadState(), ek=k==='bl'?'bl_eff':'eff', mk=k==='bl'?'bl_member':'member', ak=k==='bl'?'bl_accepted':'signed';
   if(!R.eff&&revUsToIso(T[ek])) R.eff=revUsToIso(T[ek]); if(!R.member&&T[mk]) R.member=T[mk]; if(!R.appr&&String(T[ak]||'').trim()) R.appr='as'; }
 function reviewSyncOut(t){ var k=reviewKind(t); if(k==='mh') return; var R=reviewState(), T=triadState();
   if(R.eff) T[k==='bl'?'bl_eff':'eff']=revIsoToUs(R.eff); T[k==='bl'?'bl_member':'member']=R.member||''; }
@@ -7750,10 +7752,11 @@ function reviewConfHTML(t){ var R=reviewState(), k=reviewKind(t), nm=k==='triad'
    +'<div class="fld rv-wide"><label>Your client’s '+(nm?nm+' ':'')+'resource page <small>'+linkNote+'</small></label><input id="rv_link" placeholder="'+esc(own||'yoursite.com/'+(k==='triad'?'triadcigna':k==='bl'?'brightlife':'manhattanlife'))+'" value="'+esc(R.link||'')+'"></div>'
    +'</div><div id="rv_warn" class="rv-warn"></div><div id="rvActual" class="rv-actual"></div></div>'; }
 function reviewConfWire(t){ var R=reviewState(), k=reviewKind(t);
-  var save=function(){ R.appr=$('rv_appr').value; R.eff=$('rv_eff').value; var pv=moneyNum($('rv_prem').value)||0; R.prem=(Math.abs(pv-reviewPremTool())<0.005)?0:pv; R.draft=$('rv_draft').value;
+  var dv=function(id){ var v=$(id).value; return (!v||revIsoOk(v))?v:null; };   /* null = the year is still being typed: keep what was saved */
+  var save=function(){ R.appr=$('rv_appr').value; var e=dv('rv_eff'), d=dv('rv_draft'); if(e!==null) R.eff=e; var pv=moneyNum($('rv_prem').value)||0; R.prem=(Math.abs(pv-reviewPremTool())<0.005)?0:pv; if(d!==null) R.draft=d;
     R.month=$('rv_month').value; R.link=$('rv_link').value.trim(); if($('rv_member')) R.member=$('rv_member').value.trim(); reviewSyncOut(t); autosave(); reviewCheck(); renderActual();
     var fr=$('rvFrame'); if(fr&&fr.contentDocument&&fr.contentDocument.body&&fr.contentDocument.body.dataset.rvp) reviewWire(fr.contentDocument,t); };
-  var later=function(){ if(k!=='mh'){ var keep=window.scrollY; triadRerender(); window.scrollTo(0,keep); } };
+  var later=function(){ if(k==='mh') return; var host=$('reviewHost'), box=host&&host.querySelector(':scope > .trd'); if(!box) return; var w=document.createElement('div'); w.innerHTML=(k==='bl'?blReviewHTML:triadReviewHTML)(t); box.replaceWith(w.firstChild); triadBind(host); };
   ['rv_appr','rv_eff','rv_prem','rv_draft','rv_month','rv_link','rv_member'].forEach(function(id){ var el=$(id); if(!el) return; el.addEventListener('change',save); el.addEventListener('input',function(){ if(id!=='rv_prem') save(); }); el.addEventListener('change',reviewEmailPaint); el.addEventListener('change',approvedPaint); el.addEventListener('change',later); }); }
 function renderReview(){ var host=$('reviewHost'); if(!host) return; var t=chosenTier(), R=reviewState(), C=S.client||{};
   if(t&&(!tierNonMh(t)||triadFlowOn(t)||blFlowOn(t))&&(!actualOn()||S.actual.from!==t)) actualSeed(t);

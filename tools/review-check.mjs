@@ -408,6 +408,11 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); awa
    S.review={}; S.triad.bl_accepted='12/05/2026'; S.triad.bl_eff=fut; renderReview(); await w(150);
    ok(!!document.getElementById('rv_member')&&S.review.member==='BL555'&&S.review.appr==='as'&&!!S.review.eff,'Bright Life review: the confirmation panel on top, filled from Enroll');
    document.getElementById('rv_draft').value='2027-01-15'; document.getElementById('rv_draft').dispatchEvent(new Event('change')); await w(80);
+   /* Jesse, 7 Dec (01/01/0020): a date box changes on every year digit - a half-typed year is never saved and the panel is never redrawn under the agent */
+   var effEl=document.getElementById('rv_eff'), seen=[]; ['0002-01-01','0020-01-01','0202-01-01','2027-01-01'].forEach(function(v){ effEl.value=v; effEl.dispatchEvent(new Event('input')); effEl.dispatchEvent(new Event('change')); seen.push(S.review.eff); }); await w(80);
+   ok(document.getElementById('rv_eff')===effEl&&S.review.eff==='2027-01-01'&&seen.slice(0,3).every(function(x){ return !/^0/.test(x||''); })&&S.triad.bl_eff==='1/1/2027','typing a year digit by digit: no 0002/0020 saved, the same box stays, Enroll gets 1/1/2027 ('+seen.join(',')+')');
+   var keepR=JSON.parse(JSON.stringify(S.review)), keepB=S.triad.bl_eff; S.review.eff='0020-01-01'; S.review.draft='0002-12-08'; S.triad.bl_eff='1/1/0020'; renderReview(); await w(80);
+   ok(S.review.eff===''&&S.review.draft===''&&document.getElementById('rv_eff').value==='','a file saved with a half-typed date opens blank, not 1920 or 0020'); S.review=keepR; S.triad.bl_eff=keepB; renderReview(); await w(80);
    var am=approvedMsgs(); ok(/Bright Life has accepted/.test(am.body)&&/Wellness Hub/.test(am.body)&&/can still review/.test(am.body)&&/drafted on January 15, 2027/.test(am.body)&&/Bright Life accepted you/.test(am.sms),'Bright Life: the acceptance text and email, with the draft date and the not-final note');
    ok(/no Bright Life page yet/.test(document.getElementById('reviewHost').textContent),'no Bright Life page: the panel says so');
    ok(!/Custom draft date/.test(document.getElementById('rv_warn').textContent),'Bright Life: drafting on the 15th is not flagged as a custom draft date');
