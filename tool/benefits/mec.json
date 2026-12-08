@@ -7,25 +7,28 @@
     "values": [
       "1",
       "2",
-      "3"
+      "3",
+      "6"
     ]
   },
   "brochures": [
     {
-      "code": "SB/A MEC Plan brochure (USA Health Plans, L1224)",
-      "file": "Brochure - USA MEC Version 8-1.pdf (from Jesse, 12 Nov 2026), served as tool/docs/sba-mec-brochure.pdf",
+      "code": "2027 MEC Plans brochure (USA Health Plans; SB/A Cooperative)",
+      "file": "MEC_Plans_2027_Design1128.pdf (from Jesse, 8 Dec 2026), served as tool/docs/sba-mec-brochure.pdf",
       "states": [
         "*"
       ],
-      "page": "1, 3-8",
+      "page": "1-10",
       "notes": [
-        "An add-on in MyPopPro beside any Manhattan plan, in every state. It is ACA minimum essential coverage, and Plans 2 and 3 add $0 Quest labs, so some clients layer it for ongoing testing.",
-        "A group plan: the client joins through the SB/A Cooperative (a non-profit agency cooperative) and completes the Group Health Application. Guaranteed issue, no medical questions. The agent must be appointed with USA Health Plans.",
-        "Preventive care is in network only (First Health PPO), limited to Family Practice, Internal Medicine and Pediatrics — office and other outpatient services.",
-        "Quest labs (Plans 2 and 3) are a separate subscription, not insurance. They do not cover labs ordered in the hospital, emergency (STAT) labs, testing sent to another lab, or esoteric tests such as fertility, bone marrow and spinal fluid. Imaging, X-ray, mammography and dental are not lab work.",
-        "Primary care and urgent care (Plan 3) are provided by HC2U, separate from the MEC plan. Telemedicine first; members book every appointment through the Patient Advocacy Line.",
-        "The RX copay card add-on is never included: the client's prescriptions are handled elsewhere.",
-        "The brochure is written for licensed agents. The Schedule of Benefits governs if anything differs."
+        "An add-on in MyPopPro beside any Manhattan plan, in every state (pre-added to Manhattan columns in California). It is ACA minimum essential coverage, and Plans 2, 3 and MEC Choice 6 add $0 Quest labs, so some clients layer it for ongoing testing.",
+        "Four options on the same SB/A Cooperative preventive foundation: Plans 1, 2, 3 and MEC Choice 6. No pre-existing condition limitations.",
+        "A group plan: the client joins through the SB/A Cooperative (a non-profit agency cooperative, since 2017). The Loomis Company pays the claims; USA Health Plans handles enrollment, billing and support. The agent must be appointed with USA Health Plans.",
+        "Preventive care is in network only (First Health Network). MEC Choice 6 adds non-preventive office visits on First Health: up to 6 combined visits a year per person, $500 maximum benefit per visit.",
+        "Quest labs (Plans 2, 3 and MEC Choice 6) are a membership, not insurance: over 1,200 outpatient tests. Hospital, emergency/STAT, certain specialized tests, non-lab work and tests outside Quest are excluded.",
+        "Primary care and urgent care on Plan 3 are HC2U, separate from the MEC plan: telemedicine first, every appointment through the Patient Advocacy Line, providers assigned by HC2U, First Health does not apply. Children 0-2: no in-office pediatric visits.",
+        "Virtual behavioral health (MEC Choice 6 only) is Lyric: master's-level counselors, short-term support. State requirements may vary.",
+        "The SimpleScripts Rx $5 card is an optional add-on in the brochure ($9.95 / $12.95 / $15.95 a month). MyPopPro does not include it: the client's prescriptions are handled elsewhere.",
+        "Limited benefit plans, not comprehensive major medical coverage. Official plan guidelines govern if anything differs."
       ],
       "sections": [
         {
@@ -34,14 +37,7 @@
             {
               "label": "Deductible",
               "values": {
-                "*": "None"
-              },
-              "key": true
-            },
-            {
-              "label": "Out-of-pocket maximum",
-              "values": {
-                "*": "None"
+                "*": "None for preventive care"
               },
               "key": true
             },
@@ -53,7 +49,7 @@
               "key": true
             },
             {
-              "label": "ACA-mandated prescriptions (e.g. birth control)",
+              "label": "ACA-mandated preventive prescriptions",
               "values": {
                 "*": "Covered 100%"
               },
@@ -63,17 +59,29 @@
               "label": "Quest Diagnostics labs",
               "values": {
                 "1": "Not included",
-                "2": "$0 copay — unlimited outpatient labs at any Quest location",
-                "3": "$0 copay — unlimited outpatient labs at any Quest location"
+                "2": "$0 copay — unlimited labs at Quest",
+                "3": "$0 copay — unlimited labs at Quest",
+                "6": "$0 copay — unlimited labs at Quest"
               },
               "key": true
             },
             {
-              "label": "Telemedicine, 24/7",
+              "label": "Telemedicine",
               "values": {
                 "1": "Not included",
                 "2": "Not included",
-                "3": "$0 consult fee — unlimited, English and Spanish"
+                "3": "$0 consult — unlimited",
+                "6": "$0 consult — unlimited"
+              },
+              "key": true
+            },
+            {
+              "label": "Virtual behavioral health (Lyric)",
+              "values": {
+                "1": "Not included",
+                "2": "Not included",
+                "3": "Not included",
+                "6": "$0 consult — unlimited"
               },
               "key": true
             },
@@ -82,7 +90,18 @@
               "values": {
                 "1": "Not included",
                 "2": "Not included",
-                "3": "$35 copay — unlimited (HC2U)"
+                "3": "$35 copay — unlimited (HC2U)",
+                "6": "$50 copay — First Health, up to 6 visits a year combined, $500 max per visit"
+              },
+              "key": true
+            },
+            {
+              "label": "Specialist office visit",
+              "values": {
+                "1": "Not included",
+                "2": "Not included",
+                "3": "Not included",
+                "6": "$75 copay — counts toward the 6 visits"
               },
               "key": true
             },
@@ -91,7 +110,18 @@
               "values": {
                 "1": "Not included",
                 "2": "Not included",
-                "3": "$75 copay — unlimited (HC2U)"
+                "3": "$75 copay — unlimited (HC2U)",
+                "6": "$100 copay — counts toward the 6 visits"
+              },
+              "key": true
+            },
+            {
+              "label": "Diagnostic X-ray (First Health)",
+              "values": {
+                "1": "Not included",
+                "2": "Not included",
+                "3": "Not included",
+                "6": "$150 copay — 1 test a year, $500 max, per person"
               },
               "key": true
             },
@@ -100,25 +130,20 @@
               "values": {
                 "1": "Not included",
                 "2": "Not included",
-                "3": "13 of the most common chronic conditions, without a specialist (HC2U)"
+                "3": "13 common chronic conditions (HC2U)",
+                "6": "Not included"
               }
             },
             {
-              "label": "Annual maximum of covered services",
+              "label": "Annual maximum of covered preventive services",
               "values": {
                 "*": "No annual maximum"
               }
             },
             {
-              "label": "Waiting periods",
+              "label": "Pre-existing conditions",
               "values": {
-                "*": "None"
-              }
-            },
-            {
-              "label": "Who can join",
-              "values": {
-                "*": "Guaranteed issue — no medical questions"
+                "*": "No pre-existing condition limitations"
               }
             },
             {
@@ -137,7 +162,8 @@
               "values": {
                 "1": "$99",
                 "2": "$119",
-                "3": "$149"
+                "3": "$149",
+                "6": "$179"
               }
             },
             {
@@ -145,7 +171,8 @@
               "values": {
                 "1": "$135",
                 "2": "$165",
-                "3": "$209"
+                "3": "$209",
+                "6": "$275"
               }
             },
             {
@@ -153,7 +180,8 @@
               "values": {
                 "1": "$125",
                 "2": "$159",
-                "3": "$219"
+                "3": "$219",
+                "6": "$275"
               }
             },
             {
@@ -161,7 +189,19 @@
               "values": {
                 "1": "$159",
                 "2": "$209",
-                "3": "$275"
+                "3": "$275",
+                "6": "$355"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Routine well care — covered 100%",
+          "rows": [
+            {
+              "label": "Well care",
+              "values": {
+                "*": "Well child · well adult · well women · mammograms (including 3D) · GYN & Pap · PSA testing · colonoscopy — eligible office visits, physical exams, lab tests, X-rays, immunizations and cancer screenings"
               }
             }
           ]
@@ -172,7 +212,7 @@
             {
               "label": "Screenings and services",
               "values": {
-                "*": "Abdominal aortic aneurysm · alcohol misuse · aspirin · blood pressure · cholesterol · colorectal cancer · depression · type 2 diabetes · diet counseling · obesity · sexually transmitted infections · syphilis · HIV · tobacco use · immunization vaccines"
+                "*": "Abdominal aortic aneurysm · alcohol misuse · aspirin · blood pressure · cholesterol · colonoscopy · depression · type 2 diabetes · diet counseling · immunization vaccines · obesity · PSA testing · sexually transmitted infection · tobacco use"
               }
             }
           ]
@@ -183,7 +223,7 @@
             {
               "label": "Screenings and services",
               "values": {
-                "*": "Anemia · urinary tract bacteriuria · BRCA · mammography · breast cancer chemoprevention · breastfeeding · cervical cancer · chlamydia · contraception · domestic and interpersonal violence · folic acid supplements · gestational diabetes · gonorrhea · hepatitis B · HIV · HPV DNA test · osteoporosis · Rh incompatibility · tobacco use · sexually transmitted infections · syphilis · well-woman visits"
+                "*": "Anemia · urinary tract bacteriuria · BRCA · breast cancer chemoprevention · breastfeeding · cervical cancer · contraception · domestic and interpersonal violence · folic acid supplements · gestational diabetes · GYN & Pap · HPV DNA test · mammogram (including 3D) · osteoporosis · Rh incompatibility · well-woman care"
               }
             }
           ]
@@ -194,28 +234,30 @@
             {
               "label": "Screenings and services",
               "values": {
-                "*": "Alcohol and drug use · autism · behavioral · blood pressure · cervical dysplasia · congenital hypothyroidism · depression · developmental · dyslipidemia · fluoride supplements · gonorrhea · hearing · height, weight and BMI · hematocrit or hemoglobin · hemoglobinopathies or sickle cell · HIV · immunization vaccines · iron supplements · lead exposure · medical history · obesity · oral health · phenylketonuria (PKU) · sexually transmitted infections · tuberculin testing · vision"
+                "*": "Alcohol and drug use · autism · behavioral · blood pressure · cervical dysplasia · congenital hypothyroidism · depression · developmental · dyslipidemia · fluoride supplements · hearing · height, weight and BMI · hematocrit or hemoglobin · hemoglobinopathies or sickle cell · immunization vaccines · iron supplements · lead exposure · medical history · obesity · oral health · phenylketonuria (PKU) · sexually transmitted infection · tuberculin testing · vision"
               }
             }
           ]
         },
         {
-          "title": "Quest labs — how they work (Plans 2 and 3)",
+          "title": "Quest labs — how they work (Plans 2, 3 and MEC Choice 6)",
           "rows": [
             {
               "label": "Covered lab work",
               "values": {
                 "1": "Not included in Plan 1",
-                "2": "Over 1,200 outpatient tests: blood (cholesterol, CBC), urine, cytology and pathology (pap smears, biopsies), cultures",
-                "3": "Over 1,200 outpatient tests: blood (cholesterol, CBC), urine, cytology and pathology (pap smears, biopsies), cultures"
+                "2": "Over 1,200 tests: blood and urine tests, cytology, pathology and cultures",
+                "3": "Over 1,200 tests: blood and urine tests, cytology, pathology and cultures",
+                "6": "Over 1,200 tests: blood and urine tests, cytology, pathology and cultures"
               }
             },
             {
               "label": "How to use it",
               "values": {
                 "1": "—",
-                "2": "Show the member ID card and ask for the lab work to go to Quest, or take a written order to any Quest Patient Service Center. Quest: 1-800-646-7788, QuestSelect.com",
-                "3": "Show the member ID card and ask for the lab work to go to Quest, or take a written order to any Quest Patient Service Center. Quest: 1-800-646-7788, QuestSelect.com"
+                "2": "Show the QuestSelect ID card and ask for Quest testing; ask for a written order for a Quest Patient Service Center if needed. Quest sends the results to the provider.",
+                "3": "Show the QuestSelect ID card and ask for Quest testing; ask for a written order for a Quest Patient Service Center if needed. Quest sends the results to the provider.",
+                "6": "Show the QuestSelect ID card and ask for Quest testing; ask for a written order for a Quest Patient Service Center if needed. Quest sends the results to the provider."
               }
             }
           ]
