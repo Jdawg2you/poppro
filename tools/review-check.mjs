@@ -429,6 +429,32 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); awa
    }catch(e){ fails.push('Bright Life block threw: '+e.message); }
    window.removeEventListener('error',onErr); ok(!errs.length,'no errors walking the Bright Life review: '+errs.join(' | '));
    S=keep; fill(); })();
+ /* Amerus Benefits Review (Jesse, 9 Dec): built from his Amerus page, the agent's own email and text, his page never linked */
+ await (async function(){ var keep=JSON.parse(JSON.stringify(S)), errs=[], onErr=function(e){ errs.push(e.message); }; window.addEventListener('error',onErr); try{
+   S=blankState(); S.client.pname='Andy Test'; S.client.state='TX'; S.client.zip='77095'; S.client.page='45'; S.intake.email='andy@example.com'; S.intake.phone='555-0199';
+   S.client.agent='Sam Agent'; S.agency='Agent Co'; S.agentPhone='555-0100'; S.agentEmail='sam@example.com';
+   fill(); recommendBundles(); autoPriceTiers(); var c=effCfg('best'); c.base='amerus'; c.his={ben:5000,amb:1,outp:0}; autoPriceTiers(); chooseTier('best'); await w(80);
+   ok(amFlowOn('best')&&!blFlowOn('best')&&!triadFlowOn('best')&&reviewKind('best')==='am','an Amerus base turns the Amerus review on');
+   goStep('review'); await w(200); var rv=document.getElementById('reviewHost').textContent;
+   ok(!/This Benefits Review is the ManhattanLife call/.test(rv)&&/Before you dial/.test(rv)&&!!document.getElementById('rv_member')&&/no Amerus page yet/.test(rv),'Benefits Review runs the Amerus review, with the panel on top and no Amerus page yet');
+   var effEl=document.getElementById('rv_eff'); effEl.value='2027-01-01'; effEl.dispatchEvent(new Event('change')); document.getElementById('rv_member').value='AM777'; document.getElementById('rv_member').dispatchEvent(new Event('change'));
+   document.getElementById('rv_appr').value='as'; document.getElementById('rv_appr').dispatchEvent(new Event('change')); await w(80);
+   ok(S.review.eff==='2027-01-01'&&S.review.member==='AM777'&&S.review.appr==='as','Amerus panel: approval, date and member ID saved with the client');
+   var all='', n=document.querySelectorAll('#reviewHost .trd-chips button').length; for(var q=0;q<n;q++){ S.triad.amrvpg=q; renderReview(); await w(30); all+=document.getElementById('reviewHost').textContent; }
+   ok(n===12&&/844-694-7200/.test(all)&&/844-573-5540/.test(all)&&/denied outright/.test(all)&&/48 hours/.test(all)&&/180 days/.test(all)&&/First Health network/.test(all)&&/Verus/.test(all)&&/16 visits combined/.test(all)&&/Bariatric surgery/.test(all)&&/Hospital Indemnity/.test(all)&&!!document.getElementById('trdText'),'Amerus review: twelve screens from the page ('+n+')');
+   var em=amEmail('best'), tx=amText('best');
+   ok(em.to==='andy@example.com'&&/I’ve got your back/.test(em.body)&&/START HERE/.test(em.body)&&/GET IT APPROVED FIRST/.test(em.body)&&/AM777/.test(em.body)&&/\\$10,600/.test(em.body)&&/verus-rx.com/.test(em.body)&&/Bariatric/.test(em.body)&&/WHAT PAYS YOU/.test(em.body),'Amerus email: from the agent, the four first things, the rule, the money, Rx, limits, not covered, the extras');
+   ok(/Sam Agent\\nAgent Co\\n555-0100\\nsam@example.com$/.test(em.body)&&em.body.indexOf('443-895-1832')<0&&em.body.indexOf('optimumprotects.com/amerus')<0&&!/HOW TO USE YOUR PLAN/.test(em.body),'Amerus email: signed from the agent’s Setup, none of Jesse’s numbers or pages, no page line while Setup is blank');
+   ok(/the day you’re admitted/.test(em.body)&&!/they’re/.test(em.body),'Amerus email: the buster lines speak to the client');
+   ok(/Your Amerus plan — starts January 1 — how to use it/.test(em.su)&&/Sam/.test(tx)&&/Amerus plan starts January 1/.test(tx)&&/844-694-7200/.test(tx),'Amerus subject and text: '+em.su+' | '+tx);
+   var am=approvedMsgs(); ok(/Amerus Premier VL 500 plan on the First Health network is approved/.test(am.body)&&/844-573-5540/.test(am.body)&&/your Amerus plan is approved/.test(am.sms)&&am.subject==='You’re approved — your Amerus plan','Amerus: the approval text and email');
+   S.agentAmerusBen='https://agent.example.com/amerus'; ok(/HOW TO USE YOUR PLAN[^]*agent.example.com.amerus/.test(amEmail('best').body)&&/agent.example.com.amerus/.test(approvedMsgs().sms),'the agent’s Amerus page from Setup goes in the email and the text'); S.agentAmerusBen='';
+   AMERUS_BEN_DEFAULT='https://shared.example.com/amerus'; ok(/shared.example.com.amerus/.test(amEmail('best').body),'the shared Amerus page fills in when the agent has none'); AMERUS_BEN_DEFAULT='';
+   var f=document.getElementById('in_aamerusben'); ok(!!f,'Setup has the Amerus benefits page box');
+   if(f){ f.value='https://mine.example.com/amerus'; f.dispatchEvent(new Event('input',{bubbles:true})); await w(60); ok(S.agentAmerusBen==='https://mine.example.com/amerus','the Setup box saves the Amerus page ('+S.agentAmerusBen+')'); }
+   }catch(e){ fails.push('Amerus block threw: '+e.message); }
+   window.removeEventListener('error',onErr); ok(!errs.length,'no errors walking the Amerus review: '+errs.join(' | '));
+   S=keep; fill(); })();
  /* Jesse, 21 Oct (Joel Richardson): a file with lb / review stored as JSON text blanked the Quote */
  (function(){ var keep=JSON.parse(JSON.stringify(S)); S=blankState(); S.client.state='TX'; S.client.page='57'; S.lb='{"p": {"carrier": "moo", "face": "", "term": ""}, "s": {"carrier": "", "face": "", "term": ""}}'; S.review='{}'; S.follow='{}';
    var err=''; try{ fill(); compute(); }catch(e){ err=e.message; }
