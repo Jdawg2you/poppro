@@ -967,7 +967,7 @@
   .en-f{display:flex;align-items:center;gap:8px;font-size:13px;border-bottom:1px dotted #e7dfcb;padding:3px 0}
   .en-f span{flex:0 0 110px;color:var(--muted)}.en-f input,.en-f select{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit;font-size:13px;background:#fff}
   .en-f.miss input,.en-f.miss select{border-color:#f0b9b9}.en-f .cp{flex:none}
-  .en-list{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.en-f.add input{border-style:dashed}
+  .en-list{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.en-bp{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;background:#fdf3f1;border:1px solid #f0c9c2;border-left:4px solid #b4412f;border-radius:8px;padding:8px 10px;margin:2px 0 6px}.en-bp>.en-f{min-width:0}.en-bp .en-f input{min-width:0;flex:1 1 auto;width:100%}.en-bp .en-f span{flex:0 0 auto;max-width:46%}.en-bp-h{grid-column:1/-1;font-size:12px;font-weight:700;color:#8a2c1e}@media(max-width:700px){.en-bp{grid-template-columns:1fr}}.en-f.add input{border-style:dashed}
   .en-sec{margin-top:10px;background:#faf7ef;border-radius:8px;padding:8px 10px}.en-say{font-size:12px;color:#5b4a1f;font-style:italic;margin-top:4px}
   .en-tip{font-style:normal;color:var(--muted);margin-top:3px}
   .en-pnote{display:block;margin-top:10px;font-size:13px}.en-pnote span{display:block;color:var(--navy);font-weight:600;margin-bottom:3px}
@@ -7971,6 +7971,7 @@ function glp1FromSuite(h){ var one=function(pre){ var k=function(f){ return h[pr
    items the agent hasn't opened yet (localStorage pp_news_seen = newest date they've seen). */
 var NEWS_DAYS=30;
 var NEWS=[
+ {d:'2026-12-09',t:'Blood pressure check on Enroll',h:[['Asked under the medication','When anyone on the application takes a medication linked to high blood pressure — any ACE inhibitor, ARB, beta blocker, calcium-channel blocker, diuretic and the rest, by generic or brand name — two fields open right under it on Enroll: the date of their last doctor visit and their most recent blood pressure reading. Asked once per person, saved with the client, and on the printed profile.']]},
  {d:'2026-12-09',t:'A Benefits Review for Amerus',h:[['Amerus gets its own call','Step 6 now walks an Amerus client through their plan: the ID card and member services, the one rule (get surgery, hospital stays and scans approved first, or the claim can be denied), finding a First Health doctor, what they pay, prescriptions on Verus, the visit limits and what isn’t covered, then the ManhattanLife extras and how they claim.'],['The same panel on top','Approved, effective date, premium, draft date and member ID, saved with the client — like Triad-Cigna and Bright Life — plus the approval text and email.'],['Your Amerus page','A new spot in ⚙ Setup → Client benefits &amp; extras: your Amerus benefits page (VL 500 and VL 1500). It goes in every Amerus email and text. Blank = left out.']]},
  {d:'2026-12-08',t:'The SB/A MEC Plan for 2027: MEC Choice 6',h:[['A fourth plan','The SB/A MEC Plan now has <b>MEC Choice 6</b> beside Plans 1, 2 and 3: $0 telemedicine, $0 virtual counseling, $0 Quest labs, up to 6 office visits a year on First Health ($50 primary care, $75 specialist, $100 urgent care, up to $500 a visit) and one X-ray a year. $179 member only, $275 with a spouse or children, $355 family. Pick it in the Plan menu after + Add.'],['The 2027 brochure','Plans 1, 2 and 3 keep the same prices. The benefits drawer and the brochure link now show the 2027 brochure.']]},
  {d:'2026-12-07',t:'A Benefits Review for Bright Life and Triad-Cigna',h:[['Bright Life gets its own call','Step 6 now walks a Bright Life client through it: the job that keeps their coverage (monthly activities, the premium on the 15th), the Employee Wellness Hub and the Health Risk Assessment, the approval rule, Our Live Doc, prescriptions, and labs and imaging.'],['Triad-Cigna, redone','The one rule (get it approved first, or the plan pays 50% less), the Securest member portal from 1 January, copay coupons, and dental and extras.'],['The same panel on top','Like ManhattanLife: approved or accepted, the start date, the premium, the draft date, the member ID and the resource page, typed off the carrier’s confirmation and saved with the client. Then the approval text and email, and what they actually have.'],['Your email and text','The last screen builds the email and the text from you, signed with your Setup. It tells the client what the carrier will send them, with their start date and member ID from Enroll. Until Bright Life’s 3-day line passes, it says the enrollment isn’t final yet.']]},
@@ -9129,6 +9130,13 @@ function enNotesSync(){ var I=S.intake, pn=I.personNotes||{}, all=String(I.notes
     rest=all.slice(ix+EN_NOTES_HEAD.length).split('\n').filter(function(l){ return l.trim()&&!pre.some(function(p){ return l.indexOf(p)===0; }); }); }
   var lines=Object.keys(pn).filter(function(k){ return String(pn[k]||'').trim(); }).map(function(k){ return enWho(k)+': '+String(pn[k]).trim(); });
   I.notes=(lines.length?(base?base+'\n\n':'')+EN_NOTES_HEAD+'\n'+lines.join('\n'):base)+(rest.length?((lines.length||base)?'\n\n':'')+rest.join('\n'):''); if($('in_notes')) $('in_notes').value=I.notes; if($('enNotes')&&document.activeElement!==$('enNotes')) $('enNotes').value=I.notes; autosave(); }
+/* Blood-pressure check on Enroll (Jesse, 9 Dec): any medication linked to high blood pressure in any way - the
+   condition map (MED_FOR), every BP drug class by name ending (-pril ACE, -sartan ARB, -olol beta blocker, -dipine
+   calcium blocker) and the rest by name and brand - opens two fields under it: date of the last doctor visit and the
+   most recent reading. One answer per person (S.intake.bpCheck[who]), however many BP medications they take. */
+var BP_MED_RE=/(pril|sartan|olol|dipine|thiazide)\b|\b(hctz|verapamil|diltiazem|chlorthalidone|indapamide|metolazone|furosemide|bumetanide|torsemide|triamterene|amiloride|spironolactone|eplerenone|doxazosin|prazosin|terazosin|clonidine|methyldopa|guanfacine|hydralazine|minoxidil|aliskiren|sacubitril|zestril|prinivil|zestoretic|vasotec|altace|lotensin|lotrel|accupril|cozaar|hyzaar|diovan|exforge|benicar|azor|tribenzor|avapro|avalide|micardis|atacand|edarbi|edarbyclor|norvasc|procardia|adalat|plendil|cardizem|tiazac|calan|verelan|lopressor|toprol|coreg|tenormin|tenoretic|bystolic|inderal|zebeta|ziac|microzide|lasix|bumex|demadex|aldactone|inspra|hygroton|lozol|zaroxolyn|dyazide|maxzide|catapres|tenex|cardura|minipress|hytrin|apresoline|tekturna|entresto)\b/i;
+function isBpMed(n){ n=String(n||'').trim(); if(!n) return false; if(BP_MED_RE.test(n)) return true;
+  var lab=typeof popMedResolve==='function'?popMedResolve(n):null; return !!(lab&&(MED_FOR[lab]||[]).indexOf('High blood pressure')>=0); }
 function enrollPeople(){ var host=$('enPeople'); if(!host) return; var C=S.client||{}, I=S.intake||{}, w=I.who||{}, q=function(x){ return esc(x==null?'':String(x)).replace(/"/g,'&quot;'); };
   var cp=function(v){ return '<button type="button" class="cp" data-cpfrom="1"'+(String(v||'').trim()?'':' style="visibility:hidden"')+'>copy</button>'; };
   var field=function(f){ var v=f[1]==null?'':String(f[1]), ctl;
@@ -9136,7 +9144,13 @@ function enrollPeople(){ var host=$('enPeople'); if(!host) return; var C=S.clien
     else if(f[3]==='yn') ctl='<select data-enw="'+f[2]+'">'+['No','Yes'].map(function(o){ return '<option'+(v===o?' selected':'')+'>'+o+'</option>'; }).join('')+'</select>';
     else ctl='<input data-enw="'+f[2]+'" value="'+q(v)+'" placeholder="add it">';
     return '<label class="en-f'+(v.trim()?'':' miss')+'"><span>'+esc(f[0])+'</span>'+ctl+cp(v)+'</label>'; };
-  var listRows=function(title,items,kind,id){ return '<div class="en-sub">'+title+'</div><div class="en-list">'+items.map(function(x,j){ return '<label class="en-f"><input data-enl="'+kind+':'+id+':'+j+'" value="'+q(x)+'">'+cp(x)+'</label>'; }).join('')
+  var bpBlock=function(id,items){ var bp=items.filter(isBpMed); if(!bp.length) return ''; var v=((I.bpCheck||{})[id])||{};
+    return '<div class="en-bp"><div class="en-bp-h">❤ Blood pressure medication'+(bp.length>1?'s':'')+' — '+esc(bp.join(', '))+'. Ask:</div>'
+      +'<label class="en-f'+(String(v.visit||'').trim()?'':' miss')+'"><span>Date of last doctor visit</span><input data-enbp="'+id+':visit" value="'+q(v.visit)+'" placeholder="MM/DD/YYYY">'+cp(v.visit)+'</label>'
+      +'<label class="en-f'+(String(v.bp||'').trim()?'':' miss')+'"><span>Most recent blood pressure reading</span><input data-enbp="'+id+':bp" value="'+q(v.bp)+'" placeholder="e.g. 128/82">'+cp(v.bp)+'</label>'
+      +(id==='p'&&I.bp&&!String(v.bp||'').trim()?'<div class="note" style="grid-column:1/-1;padding:0">Intake has their typical reading as '+esc(I.bp)+' — ask for the most recent one.</div>':'')+'</div>'; };
+  var listRows=function(title,items,kind,id){ var bpAt=kind==='med'?items.findIndex(isBpMed):-1;
+    return '<div class="en-sub">'+title+'</div><div class="en-list">'+items.map(function(x,j){ return '<label class="en-f"><input data-enl="'+kind+':'+id+':'+j+'" value="'+q(x)+'">'+cp(x)+'</label>'+(j===bpAt?bpBlock(id,items):''); }).join('')
       +'<label class="en-f add"><input data-enl="'+kind+':'+id+':new" placeholder="+ add '+(kind==='med'?'a medication':'a condition')+'"></label></div>'; };
   var medsOf=function(id){ if(id[0]==='k'){ var k=(I.kids||[])[+id.slice(1)]||{}; return String(k.meds||'').split(/\s*;\s*/).filter(Boolean); } var f=id==='p'?'forP':'forS'; return (I.medList||[]).filter(function(m){ return m&&m[f]&&String(m.name||'').trim(); }).map(function(m){ return m.name; }); };
   var condsOf=function(id){ if(id[0]==='k'){ var k=(I.kids||[])[+id.slice(1)]||{}; return String(k.conds||'').split(/\s*;\s*/).filter(Boolean); } var f=id==='p'?'forP':'forS'; return (I.conds||[]).filter(function(c2){ return c2&&c2[f]; }).map(function(c2){ return c2.name+(c2.yr?' ('+c2.yr+')':''); }); };
@@ -9177,6 +9191,9 @@ function enrollPeople(){ var host=$('enPeople'); if(!host) return; var C=S.clien
   host.querySelectorAll('[data-bene]').forEach(function(inp){ inp.onchange=function(){ var q2=inp.dataset.bene.split(':'), bs=benesOf(q2[0]).slice(); bs[+q2[1]]=Object.assign({},bs[+q2[1]]); bs[+q2[1]][q2[2]]=inp.value.trim(); bset(q2[0],bs); }; });
   host.querySelectorAll('[data-beneadd]').forEach(function(b){ b.onclick=function(){ var id=b.dataset.beneadd, bs=benesOf(id).slice(); bs.push({}); bset(id,bs); enrollPeople(); }; });
   host.querySelectorAll('[data-benex]').forEach(function(b){ b.onclick=function(){ var q2=b.dataset.benex.split(':'), bs=benesOf(q2[0]).slice(); bs.splice(+q2[1],1); bset(q2[0],bs); enrollPeople(); }; });
+  host.querySelectorAll('[data-enbp]').forEach(function(inp){ inp.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } };
+    inp.onchange=function(){ var q2=inp.dataset.enbp.split(':'); I.bpCheck=I.bpCheck||{}; var o=I.bpCheck[q2[0]]=Object.assign({},I.bpCheck[q2[0]]); o[q2[1]]=inp.value.trim(); autosave();
+      var lab=inp.closest('.en-f'); if(lab) lab.classList.toggle('miss',!inp.value.trim()); var c2=inp.nextElementSibling; if(c2) c2.style.visibility=inp.value.trim()?'visible':'hidden'; }; });
   host.querySelectorAll('[data-pnote]').forEach(function(ta){ ta.oninput=function(){ I.personNotes=I.personNotes||{}; I.personNotes[ta.dataset.pnote]=ta.value; enNotesSync(); }; });
   var mm=host.querySelector('[data-mmn]'); if(mm) mm.onchange=function(){ S.intake.mmn=mm.value.trim(); autosave(); var c2=mm.nextElementSibling; if(c2) c2.style.visibility=S.intake.mmn?'visible':'hidden'; };
   /* the one Notes box sits at the bottom of Enroll - the same field as the bottom of Intake (Jesse, 2026-10-08) */
@@ -9185,7 +9202,8 @@ function enrollPeople(){ var host=$('enPeople'); if(!host) return; var C=S.clien
   host.querySelector('[data-enprof="save"]').onclick=function(){ saveQuote(); };
   host.querySelector('[data-enprof="print"]').onclick=function(){ enPrintProfile(); }; }
 /* the old [label,value] rows for the printed profile */
-function enPersonRows(who,i){ return enFieldsFor(who==='k'?'k'+i:who).map(function(f){ return [f[0],f[3]==='sex'?({M:'Male',F:'Female'}[f[1]]||''):f[1]]; }); }
+function enPersonRows(who,i){ var id=who==='k'?'k'+i:who, r=enFieldsFor(id).map(function(f){ return [f[0],f[3]==='sex'?({M:'Male',F:'Female'}[f[1]]||''):f[1]]; }), b=((S.intake||{}).bpCheck||{})[id];
+  if(b&&(b.visit||b.bp)) r.push(['Last doctor visit (BP)',b.visit||''],['Most recent BP reading',b.bp||'']); return r; }
 /* Jesse, 21 Nov: an SSN or driver's licence from the call may sit in the notes - it stays on the agent's computer - but
    anything printed shows only the last 4. SSN-shaped (3-2-4, with dashes, dots or spaces), a bare 9 digits after an SSN/social
    label, and the number after a DL / driver's licence label. The saved file keeps the full value. */
