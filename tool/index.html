@@ -2232,11 +2232,19 @@ function wnCarriers(){ return CARRIER_LINKS.map(function(C){ return {base:C.base
 function licOf(v){ var o={}; if(v&&typeof v==='object') Object.keys(v).forEach(function(k){ var r=v[k]||{}; if(!/^[A-Z]{2}$/.test(k)) return; var x={l:!!r.l,h:!!r.h,no:String(r.no||'').trim(),exp:String(r.exp||'').trim(),n:!!r.n}; if(x.l||x.h||x.no||x.exp) o[k]=x; }); return o; }
 function wnOf(v){ v=v&&typeof v==='object'?v:{}; var c={}, x=[];
   Object.keys(v.c||{}).forEach(function(k){ var r=v.c[k]||{}, no=String(r.no||'').trim(), u=String(r.user||'').trim(); if(no||u) c[k]={no:no,user:u}; });
-  (Array.isArray(v.x)?v.x:[]).forEach(function(r){ r=r||{}; x.push({name:String(r.name||''),no:String(r.no||''),user:String(r.user||''),url:String(r.url||''),t:wnType(r.t)}); });
-  return {c:c,x:x}; }
+  (Array.isArray(v.x)?v.x:[]).forEach(function(r){ r=r||{}; x.push({name:String(r.name||''),no:String(r.no||''),user:String(r.user||''),url:String(r.url||''),t:v.tv===2?wnType(r.t):wnTypeFix(r.t,r.name)}); });
+  return {c:c,x:x,tv:2}; }
 /* Jesse, 11 Dec: every carrier is Health, Life or both, so writing numbers can be shown by kind. The carriers MyPopPro
    lists are all health; one the agent adds is Health until they say otherwise. */
 function wnType(t){ return t==='l'||t==='hl'?t:'h'; }
+/* Jesse, 11 Dec ("Americo is just life, but it says health now"): the first typed release filled a missing type in as
+   Health AND SAVED IT, so a list saved before tv:2 can't tell his choice from that default. Those lists are re-read once
+   by carrier name: a Life or Both he set stands; Health stands only for a health carrier's name. tv:2 marks a list
+   written after this, where every type is the agent's own choice. */
+var WN_HEALTH=/health|detego|\bpsm\b|population science|cigna|triad|united ?health|\buhc\b|golden rule|humana|blue ?cross|bcbs|anthem|oscar|ambetter|molina|manhattan|bright ?life|ameristead|amerus|amaze|lifex|ameribenefit|aither|philadelphia american|national general|pivot|sparkle|careington|choice health|\bcho\b|usa health|\bmec\b|\bdental\b|\bvision\b/i,
+    WN_BOTH=/aetna|mutual of omaha/i;
+function wnGuess(name){ name=String(name||''); return WN_BOTH.test(name)?'hl':WN_HEALTH.test(name)?'h':'l'; }
+function wnTypeFix(t,name){ return t==='l'||t==='hl'?t:wnGuess(name); }
 var WN_SHOW='h';
 function wnShowHit(t,f){ return f==='all'||String(t).indexOf(f)>=0; }
 function wnFilter(){ document.querySelectorAll('#wnHost tr[data-wt]').forEach(function(tr){ tr.hidden=!wnShowHit(tr.dataset.wt,WN_SHOW); }); }
@@ -2295,7 +2303,7 @@ function wnRender(){ var host=$('wnHost'); if(!host) return; var W=wnOf(S.agentW
 function wnRead(){ if(!document.querySelector('#wnHost .wn-r')) return; var c={}, x=[];
   document.querySelectorAll('#wnHost .wn-r').forEach(function(tr){ var no=String(tr.querySelector('[data-wk="no"]').value||'').trim(), u=String(tr.querySelector('[data-wk="user"]').value||'').trim(); if(no||u) c[tr.dataset.wc]={no:no,user:u}; });
   document.querySelectorAll('#wnHost .wn-x').forEach(function(tr){ var g=function(k){ return String(tr.querySelector('[data-wk="'+k+'"]').value||'').trim(); }; x.push({name:g('name'),no:g('no'),user:g('user'),url:g('url'),t:wnType(g('t'))}); });
-  S.agentWN={c:c,x:x}; }
+  S.agentWN={c:c,x:x,tv:2}; }
 function myInfoFill(){ licRender(); wnRender(); }
 document.addEventListener('click',function(e){ var t=e.target;
   if(t.id==='wnAdd'){ wnRead(); var W=wnOf(S.agentWN); W.x.push({name:'',no:'',user:'',url:'',t:WN_SHOW==='l'?'l':'h'}); S.agentWN=W; wnRender(); autosave(); var r=document.querySelectorAll('#wnHost .wn-x'), last=r[r.length-1]; if(last) last.querySelector('input').focus(); }
