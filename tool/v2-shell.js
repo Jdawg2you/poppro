@@ -83,8 +83,18 @@
   }
   function v2Go(p,sub){
     closeOverlays();
+    /* Jesse, 11 Dec: a tab or Explore click inside the same carrier (or between the Carrier Hub sections) must not throw
+       him back to the top. Keep the tab bar where it sits on screen and let the new content open below it; if the bar
+       was scrolled off the top (an Explore card further down), bring it to just under the top bar. A new page - another
+       carrier, Home, Clients - still starts at the top. */
+    var fam=function(r){ r=String(r||'').split('/'); return r[0]==='carrier'?'carrier/'+r[1]:r[0]==='hub'&&r[1]!=='commissions'?'hub':String(r.join('/')); };
+    var keep=p==='hub'&&PAGE==='hub'&&fam(sub||'hub')===fam(HUBR), tb=keep&&document.querySelector('#v2home .v2-tabs'), was=tb?tb.getBoundingClientRect().top:null;
     if(p==='hub') HUBR=sub||'hub';
-    PAGE=p; render(); sync(); window.scrollTo(0,0);
+    PAGE=p; render(); sync();
+    var nb=keep&&document.querySelector('#v2home .v2-tabs');
+    if(nb){ var bar=document.querySelector('.v2-crumb'), head=bar?Math.max(0,bar.parentNode.getBoundingClientRect().bottom):0, at=(was!=null&&was>=head)?was:head+8;
+      window.scrollTo(0,Math.max(0,window.scrollY+nb.getBoundingClientRect().top-at)); }
+    else window.scrollTo(0,0);
     try{ sessionStorage.setItem('v2_seen','1'); }catch(e){}
   }
   window.v2Go=v2Go;
