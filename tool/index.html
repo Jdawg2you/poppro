@@ -2540,7 +2540,7 @@ var CMP_ROWS=[['Deductible',/deductible(?!.*(elective|apply))/i],['Out-of-pocket
   ['Telemedicine',/telemedicine|virtual/i],['Visit limits',/visit limit/i],['Childbirth',/childbirth|delivery.*facility/i],['Network',/^network/i]];
 function cmpRowsOf(m){ var all=[].concat((m&&m.key)||[]); ((m&&m.sections)||[]).forEach(function(s){ all=all.concat(s.rows||[]); });
   var out={}; CMP_ROWS.forEach(function(R){ for(var i=0;i<all.length;i++){ if(R[1].test(String(all[i].label||''))&&String(all[i].value||'').trim()){ out[R[0]]=String(all[i].value); var u=String(all[i].label).match(/\(([^)]*per[^)]*)\)/i); if(u) out[R[0]+'|u']=u[1]; break; } } });
-  all.forEach(function(x){ if(out._adm==null&&/hospital admission benefit/i.test(x.label||'')) out._adm=cmpNums(x.value)[0]||0; });
+  all.forEach(function(x){ if(out._adm==null&&/hospital admission benefit/i.test(x.label||'')) out._adm=cmpNums(x.value)[0]||0; if(out._coins==null&&/^coinsurance$/i.test(x.label||'')){ var cm=String(x.value).match(/(\d+)\s*\/\s*(\d+)/); if(cm) out._coins=(+cm[2])/100; } });
   if(!out['Network']&&m&&/Triad|Cigna/i.test(JSON.stringify(m.code||''))) out['Network']='Cigna PPO';
   if(!out['Primary care']){ all.forEach(function(x){ if(!out['Primary care']&&/everyday care/i.test(x.label||'')) out['Primary care']=String(x.value); }); }
   return out; }
@@ -2564,9 +2564,10 @@ function cmpYears(t,R){ var mo=tierTotals(t).mo, y0=mo*12, fam=acaPeople().lengt
   var ded=cmpPair(R['Deductible']), oop=cmpPair(R['Out-of-pocket max']);
   if(c.base==='aca'){ ded={i:+((S.aca||{}).ded)||0,f:+((S.aca||{}).ded)||0}; oop={i:+((S.aca||{}).oop)||0,f:+((S.aca||{}).oop)||0}; }
   var d=fam?ded.f:ded.i, o=fam?oop.f:oop.i, pb=cmpPayback(t,R), hs=String(R['Hospital stay']||''), adm=/copay/i.test(hs)?(cmpNums(hs).filter(function(x){ return x>=100; })[0]||0):0;
-  var co=(hs.match(/(\d+)\s*%/)||[])[1], coins=co!=null?(+co)/100:0, BILL=CMP_BILL;
+  var co=(hs.match(/(\d+)\s*%/)||[])[1], coins=co!=null?(+co)/100:(R._coins!=null?R._coins:0), BILL=CMP_BILL;
+  if(co==null&&R._coins!=null) adm=0;   /* plan-wide coinsurance: deductible + coinsurance, as Health ZONE's model.py does - the admission copay is not stacked on top */
   var major=d>0||o>0||/Major medical|Marketplace/.test(k), vl=/Visit-limited/.test(k);
-  var raw=Math.min(BILL,d)+Math.max(0,BILL-d)*coins+adm, bad=major?(o?Math.min(o,raw):raw):null, worst=major&&o?o:null;
+  var raw=Math.min(BILL,d)+Math.max(0,BILL-d)*coins+adm, bad=major?(o?Math.min(o,raw):raw):(pb.v?BILL:null), worst=major&&o?o:null;   /* indemnity: they owe the bill, the plan pays them cash */
   return {y0:y0,bad:bad==null?null:y0+bad,worst:worst==null?null:y0+worst,pb:pb,d:d,o:o,major:major,vl:vl,k:k,coins:coins,adm:adm}; }
 var CMP_BILL=30000;   /* a bad year: one 3-day hospital stay billed $30,000 - an assumption, said on the row */
 function cmpOpen(){ var T=cmpTiers(); if(T.length<2){ alert('Tick Compare on at least two columns.'); return; }
@@ -2599,7 +2600,8 @@ function cmpRender(T,Ms){ var old=$('cmpView'); if(old) old.remove();
   var v0=verdict(cols.map(function(c){ return c.Y.y0; }));
   h+=row('A healthy year<small>premiums only · preventive care is $0</small>',cols.map(function(c,i){ return showMoney(c.Y.y0)+v0(i); }));
   var stay=cols.map(function(c){ var Y=c.Y; return Y.bad==null?null:Y.bad-Y.pb.v; }), v1=verdict(stay);
-  h+=row('One hospital stay<small>3 days, billed '+showMoney(CMP_BILL)+': the deductible, then coinsurance'+(anyCopay?' or the admission copay':'')+', up to the cap. The add-ons pay cash on the same stay, all at once.</small>',cols.map(function(c,i){ var Y=c.Y;
+  h+=row('One hospital stay<small>3 days, billed '+showMoney(CMP_BILL)+'. Major medical: the deductible, then coinsurance'+(anyCopay?' (or the admission copay)':'')+', up to the cap. Fixed-benefit plans and add-ons pay cash on the same stay, all at once. Priced in '+esc((S.client&&S.client.state)||'no state')+': riders differ by state.</small>',cols.map(function(c,i){ var Y=c.Y;
+    if(!Y.major&&Y.bad!=null){ var sh=CMP_BILL-Y.pb.v, t2=Y.y0+sh; return showMoney(t2)+v1(i)+'<small>If the full '+showMoney(CMP_BILL)+' billed is owed: '+showMoney(CMP_BILL)+' − '+showMoney(Y.pb.v)+' cash ('+esc(Y.pb.why.join(' + '))+') = '+showMoney(sh)+' their share. A network discount lowers what’s owed, so this is the high end.</small>'; }
     if(Y.bad==null) return '<span class="cmp-na">No deductible or cap</span><small>'+(Y.pb.v?'Pays '+showMoney(Y.pb.v)+' cash on the stay ('+esc(Y.pb.why.join(' + '))+'). What they owe is the network price of the stay, which this can’t know.':'Pays set amounts only.')+'</small>';
     var oo=Y.bad-Y.y0, net=oo-Y.pb.v; var tot=Y.y0+net; return (tot<0?'−'+showMoney(-tot)+' <small style="display:inline">(ahead for the year)</small>':showMoney(tot))+v1(i)+'<small>'+showMoney(oo)+' their share'+(Y.pb.v?' − '+showMoney(Y.pb.v)+' cash back ('+esc(Y.pb.why.join(' + '))+')'+(net<0?'. They end '+showMoney(-net)+' ahead on the stay':''):'')+'</small>'; }),'cmp-yr');
   var w=cols.map(function(c){ return c.Y.worst; }), v2=verdict(w);
