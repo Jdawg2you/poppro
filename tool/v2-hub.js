@@ -191,7 +191,6 @@
   function infoRows(L){ return (L||[]).map(function(x){ return '<div class="v2-hr"><strong>'+h(x[0])+'</strong>'+(x[1]?'<p>'+link(x[1],x[1].replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))+'</p>':'')+(x[2]?'<p class="gi-n">'+h(x[2])+'</p>':'')+'</div>'; }).join(''); }
   function telOrText(v){ return h(v).replace(/\b([\w.+-]+@[\w-]+\.[\w.]+)/g,'<a class="v2-a" href="mailto:$1">$1</a>').replace(/(\(?\d{3}\)?[ -]\d{3}-\d{4}|1-\d{3}-\d{3}-\d{4})/g,function(m){ return '<a class="v2-a" href="tel:'+m.replace(/[^0-9]/g,'')+'">'+m+'</a>'; }); }
   function infoCard(id){ var I=(window.CARRIER_INFO||{})[id]; if(!I) return '';
-    var a=I.addState;
     return '<div class="v2-card gi"><h2>Get in · contracting · phone</h2>'
       +'<div class="v2-grid2 v2-g2eq"><div>'
         +(I.login?'<h3>🔑 Where you log in</h3>'+infoRows(I.login):'')
@@ -200,7 +199,6 @@
         +(I.client?'<h3>👤 For the client</h3>'+infoRows(I.client):'')
         +(I.support?'<h3>🎫 Support</h3>'+infoRows(I.support):'')
       +'</div><div>'
-        +(a?'<h3>🗺️ Adding a state license</h3><p>'+h(a.how)+(a.email?' '+link('mailto:'+a.email,a.email):'')+(a.url&&!a.email?' '+link(a.url,'Open'):'')+'</p>':'')
         +(I.phones?'<h3>☎️ If you get stuck</h3>'+I.phones.map(function(p){ return '<div class="v2-hr"><strong>'+h(p[0])+'</strong><p>'+telOrText(p[1])+'</p></div>'; }).join(''):'')
         +(I.hours?'<p class="gi-n">'+h(I.hours)+'</p>':'')
         +(I.wnNote?'<h3>Writing number</h3><p>'+h(I.wnNote)+'</p>':'')
@@ -238,6 +236,7 @@
       +'<div class="v2-grid2 v2-g2eq"><div class="v2-card"><h3>Your carrier connection</h3>'+(my||'<p class="v2-empty" style="padding:8px 0">No personal link for '+h(c.name)+' in your Setup yet.</p>')+'<p style="margin:12px 0 0"><button type="button" class="v2-btn" data-setup="1">Manage in Setup</button></p></div>'
       +'<div class="v2-card"><h3>Quick access</h3>'+((c.portalLinks&&c.portalLinks.length?c.portalLinks.map(function(x){ return [x.label,x.url]; }):(((window.CARRIER_INFO||{})[id]||{}).login||[])).slice(0,3).map(function(x){ return x[1]?'<div class="v2-hr">'+link(x[1],x[0])+'</div>':''; }).join('')||'<p class="v2-empty" style="padding:8px 0">Portal links pending a verified source.</p>')+'</div></div>'
       +infoCard(id)
+      +(window.licGuideFor?licGuideFor(id):'')   /* this carrier's own steps for a new state (Jesse, 11 Dec) */
       +tabs(tab,CATS.map(function(t){ return [t,t]; }),'carrier/'+id+'/')
       +'<div class="v2-card"><h2 style="margin-bottom:14px">'+h(tab)+'</h2>'+body+SRC(id)+'</div>'; }
 

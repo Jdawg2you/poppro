@@ -257,10 +257,10 @@
     var lic='<div class="v2-card"><div class="v2-head"><h2>State licenses</h2>'+edit('lic',mine.length?'Edit licenses':'Add your licenses')+'</div>'
       +(mine.length?'<p class="mi-sum">Life in <b>'+nl+'</b> state'+(nl===1?'':'s')+' · Health in <b>'+nh+'</b></p>'
         +(soon.length?'<div class="mi-alert">Renew soon: '+h(soon.join(', '))+'</div>':'')
-        +(unn.length?'<div class="mi-notify"><b>Health carriers not told yet: '+h(unn.join(', '))+'.</b> Every health carrier needs to hear about a new health license: contact each one’s agent support or contracting team, then tick <b>Notified</b> in Setup. ManhattanLife checks your license status itself, so it doesn’t need telling.</div>':'')
+        +(unn.length?'<div class="mi-notify"><b>Health carriers not told yet: '+h(unn.join(', '))+'.</b> Every health carrier needs to hear about a new health license: contact each one’s agent support or contracting team, then tick <b>Notified</b> in Setup. ManhattanLife and Amerus check your license themselves, so they don’t need telling.</div>':'')
         +'<div class="mi-fil" role="group" aria-label="Show"><button type="button" data-mifil="h" aria-pressed="true">Health</button><button type="button" data-mifil="l" aria-pressed="false">Life</button><button type="button" data-mifil="" aria-pressed="false">All</button><span>Click a state to copy its license number.</span></div>'
         +'<div class="mi-sts">'+chips+'</div>'
-        :'<p class="v2-empty">No licenses yet. Tick your states in Setup and they show here, with a warning 60 days before one expires.</p>')+'</div>';
+        :'<p class="v2-empty">No licenses yet. Tick your states in Setup and they show here, with a warning 60 days before one expires.</p>')+(window.licGuideHTML?licGuideHTML():'')+'</div>';
     var rows=(window.wnCarriers?wnCarriers():[]).map(function(c){ var r=W.c[c.base]||{}; return {t:'h',name:c.name,no:r.no,user:r.user,links:window.wnLinks?wnLinks(c.base):[]}; })
       .concat(W.x.filter(function(r){ return String(r.name||r.no).trim(); }).map(function(r){ var u=String(r.url||'').trim(); if(u&&!/^https?:\/\//i.test(u)) u='https://'+u; return {t:r.t||'h',name:r.name||'Other carrier',no:r.no,user:r.user,links:u?[{l:'Portal',t:'Portal',u:u}]:[]}; }));
     /* Jesse, 11 Dec: writing numbers sort by kind, Health first */

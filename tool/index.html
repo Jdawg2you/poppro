@@ -1370,7 +1370,13 @@ body.client #classicWrap>summary{display:none}
   .cp-cell{display:flex;align-items:center;gap:6px}.cp-btn{flex:none;border:1px solid #d8dde6;background:#fff;border-radius:7px;padding:5px 9px;font:600 12px -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--navy);cursor:pointer}.cp-btn:hover{border-color:var(--navy)}.cp-btn.ok{background:#1f7a46;border-color:#1f7a46;color:#fff}
   .lic-in:placeholder-shown+.cp-btn{display:none}
   .wn-note{display:block;white-space:normal;max-width:220px;font-size:11.5px;line-height:1.35;color:var(--muted);margin-top:3px}
-  .lic-routes{margin-top:8px}.lic-routes summary{cursor:pointer;font-weight:700;color:var(--navy)}.lic-routes ul{margin:6px 0;padding-left:20px}.lic-routes li{margin:3px 0}.lic-routes p{margin:4px 0}.lic-flag{color:#8a5a00}
+  .lic-guide{border:1px solid #cddcee;border-radius:10px;margin:0 0 12px;background:#fff}.lic-guide>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:11px 13px;font-size:14px}.lic-guide[open]>summary{border-bottom:1px solid #e3eaf2}.lic-guide>.lh{padding:4px 13px 12px}
+  .lh{font-size:14px;line-height:1.5;color:var(--ink)}.lh section{margin-top:14px}.lh h4{margin:0;font:700 14.5px Arial,sans-serif;color:var(--navy)}.lh h4 small{font-weight:400;color:var(--muted)}.lh p{margin:6px 0}.lh .lh-w{margin:2px 0 6px;font-size:13px;color:var(--muted)}.lh ol{margin:6px 0;padding-left:20px}
+  .v2-card.lh-one{margin:18px 0}.mi-sts+.lic-guide,.v2-empty+.lic-guide{margin-top:16px}
+  .lh-c,.lh-n{border-top:1px solid #eef1f5}.lh-c>summary,.lh-n{cursor:pointer;padding:8px 2px;font-weight:600}.lh-n{cursor:default;font-weight:400}.lh-c>div{padding:0 2px 10px 16px}
+  .lh-k{font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;margin-left:7px;background:#e8f3ec;color:#17663a}.lh-k.l{background:#e8effa;color:#23508f}
+  .lh .lh-b{display:flex;gap:8px;flex-wrap:wrap}.lh-b a,.lh-b button{font:600 13px Arial,sans-serif;border:1px solid #c9d4e0;border-radius:7px;background:#fff;color:var(--navy);padding:7px 11px;text-decoration:none;cursor:pointer}
+  .lh .lh-f{background:#fff6e5;border-radius:8px;padding:8px 11px;font-size:13px;color:#5b4a1e}.lh .lh-s{font-size:12px;color:var(--muted);margin-top:12px}.lh .lh-way{font-weight:700;color:#17663a;margin:0 0 4px}
   .wn-safe{background:#fff6e5;border:1px solid #f0d9a8;border-radius:10px;padding:10px 13px;font-size:13.5px;line-height:1.45;color:#5b4a1e;margin:0 0 12px}
   .wn-go{display:block;font-size:13px;font-weight:600;color:var(--navy);white-space:nowrap}.wn-go+.wn-go{margin-top:4px}.wn-go.own{color:#0b7a5a}.wn-nogo{color:#b6c1ca}.wn-del{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px}.wn-del:hover{color:#b42318}
   #wnAdd{margin-top:10px}
@@ -2261,15 +2267,11 @@ function licRender(){ var host=$('licHost'); if(!host) return; var n=licCount();
   host.innerHTML='<div class="sg-h"><b>Your state licenses</b><span>Tick Life, Health or both for every state you hold a license in. The number and expiry date are optional.</span></div>'
     +'<div class="lic-bar"><span class="lic-sum" id="licSum">'+licSumText(n)+'</span><input type="search" id="licFind" placeholder="Find a state" aria-label="Find a state">'
     +'<span class="lic-show" role="group" aria-label="Show">'+[['health','Health'],['life','Life'],['mine','My states'],['all','All states']].map(function(o){ return '<button type="button" data-licshow="'+o[0]+'" aria-pressed="'+(LIC_SHOW===o[0])+'">'+o[1]+'</button>'; }).join('')+'</span></div>'
-    +'<div class="lic-notify"><b>Notify your carriers of every new license.</b> Carriers require it: when you add a state, reach out to each carrier’s agent support or contracting team and tell them. Tick <b>Notified</b> once you have. <span class="lic-ml">ManhattanLife is the exception: it checks your license status for you on every new license, so you don’t need to tell it.</span>'+licRoutes()+'</div>'
+    +'<div class="lic-notify"><b>Notify your carriers of every new license.</b> Carriers require it: when you add a state, reach out to each carrier’s agent support or contracting team and tell them. Tick <b>Notified</b> once you have. <span class="lic-ml">ManhattanLife and Amerus are the exceptions: they check your license themselves, so you don’t need to tell them.</span></div>'
+    +(window.licGuideHTML?licGuideHTML():'')
     +'<div class="lic-wrap"><table class="lic-t"><thead><tr><th>State</th><th>Life</th><th>Health</th><th>License number</th><th>Expires</th><th>Carriers notified</th></tr></thead><tbody>'+US_STATES.map(licRow).join('')+'</tbody></table></div>'
     +'<p class="lic-none" id="licNone" hidden>No states match. Choose “All states” to see them all.</p>';
   licFilter(); }
-/* how each carrier takes a new state (Jesse, 11 Dec, from tool/carrier-info.js) */
-function licRoutes(){ var I=window.CARRIER_INFO||{}, ks=Object.keys(I).filter(function(k){ return I[k].addState; }); if(!ks.length) return '';
-  return '<details class="lic-routes"><summary>How each carrier takes a new state</summary><ul>'+ks.map(function(k){ var a=I[k].addState;
-    return '<li><b>'+esc(I[k].name)+':</b> '+esc(a.how)+(a.email?' <a href="mailto:'+esc(a.email)+'">'+esc(a.email)+'</a>':'')+(a.url&&!a.email?' <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Open ↗</a>':'')+'</li>'; }).join('')
-    +'</ul><p>Not on file yet for Amerus, Ameristead, AmeriBenefit, LifeX or Amaze: ask their agent support.</p><p class="lic-flag">⚠️ ManhattanLife: this list says email marketing mail for a new state, and the note above says it checks your license itself. Jesse is confirming which applies.</p></details>'; }
 function licSumText(n){ return n.any?'Life in <b>'+n.l+'</b> state'+(n.l===1?'':'s')+' · Health in <b>'+n.h+'</b>':'No licenses entered yet'; }
 function licFilter(){ var q=String(($('licFind')||{}).value||'').trim().toLowerCase(), shown=0;
   document.querySelectorAll('#licHost .lic-r').forEach(function(tr){ var st=tr.dataset.st, nm=(US_STATES.filter(function(s){ return s[0]===st; })[0]||[])[1]||'';
@@ -13030,6 +13032,7 @@ function sgSend(){ var t=document.getElementById('sgText'), txt=(t&&t.value||'')
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.getElementById('sgModal')) sgClose(); });
 </script>
 <script src="carrier-info.js"></script>
+<script src="license-howto.js"></script>
 <script src="pop-icons.js"></script>
 <script src="v2-shell.js"></script>
 </body>
