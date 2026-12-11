@@ -2521,7 +2521,11 @@ var AMST={
 function amstName(k){ return AMST.name[String(k||'bronze')]||'Bronze'; }
 function amstPlan(c){ var k=String((c&&c.amstPlan)||'bronze'); return AMST.rates[k]?k:'bronze'; }
 function amstSold(st){ return AMST.states.split(' ').indexOf(String(st||'').toUpperCase())>=0; }
-function agentExp(){ return S.agentLevel==='exp'; }   /* Jesse, 10 Dec: New (default) or Experienced - Setup */
+function triadDedLabel(tp){ tp=String(tp||'7350'); return (parseInt(tp,10)||0).toLocaleString('en-US')+(/HSA/i.test(tp)?' HSA':''); }   /* '3500 HSA' read as a number was $NaN */
+function agentExp(){ return S.agentLevel==='exp'; }
+/* Jesse, 10 Dec: the ✕ on a back-door bubble takes it out of the lineup only. A plan already chosen or saved keeps its record. */
+function lineupOff(id){ if(!confirm('Take '+(id==='amst'?'Ameristead':'Amerus')+' out of the lineup? The Decision tree link brings it back.')) return;
+  if(id==='amst') S.amstOn=false; else S.amerusOn=false; if(S.lineup===id) pbApplyLineup('mh'); else { autosave(); if(typeof renderBuilder==='function') renderBuilder(); } }   /* Jesse, 10 Dec: New (default) or Experienced - Setup */
 function amstOn(){ return !!(S.amstOn||S.lineup==='amst'); }
 function amstRx(k){ return AMST.rx[k]||AMST.rx._copay; }
 /* Composite — age is never read. Returns {price,note} like every other product. */
@@ -3936,7 +3940,7 @@ function buildTierProducts(c,byKey,extras){
   else if(c.base==='amerus') add('base','Health Plan — Amerus VL 500 (First Health)'+(c.amDV?' + Humana dental & vision':''), pAMERUS(hh,c));
   else if(c.base==='aca') add('base','ACA marketplace plan — theirs, after subsidy (not sold by us)', {price:acaNetPrem()>0?Math.round(acaNetPrem()*100)/100:null,note:acaNetPrem()>0?'':'Add the marketplace premium on the ACA panel'});
   else if(c.base==='amaze') add('base','Amaze telehealth — care access, not insurance', {price:AMAZE_MO,note:''});   /* Virtual Basic (Jesse, 2 Nov): Amaze's $99 counts in the package price */
-  else if(c.base==='triad') add('base','Health Plan — Triad-Cigna $'+Number(c.triadPlan||'7350').toLocaleString('en-US')+' deductible', pTRIAD(age,hh,c.triadPlan||'7350'));
+  else if(c.base==='triad') add('base','Health Plan — Triad-Cigna $'+triadDedLabel(c.triadPlan||'7350')+' deductible', pTRIAD(age,hh,c.triadPlan||'7350'));
   else {
   add('afc','Core Health Plan — AFC '+LVLNAME[c.afc], pAFC(R,st,age,hh,c.afc));
   if(c.sdr){ var sd=pSDR(R,st,age,hh,c.sdr,false);
@@ -4086,7 +4090,7 @@ function popInputsFor(c,prods){ c=c||{}; prods=prods||[];
   if(has('afc')){ x.afcLevel=c.afc; var m=BEN_DATA.afc?benModel(BEN_DATA.afc,st,c.afc,c):null; x.afc=m?afcEventNums(evFlatRows(m)):POP_AFC_FALLBACK[c.afc]; }
   if(has('base')&&c.base==='triad'){ var tm=BEN_DATA.triad?benModel(BEN_DATA.triad,st,'Triad Cigna '+(c.triadPlan||'7350'),c):null, rows=evFlatRows(tm);
     var get=function(re){ var r=rows.filter(function(q){ return re.test(q.label); })[0]; return r?r.value:''; }, oo=evMoneyAll(get(/^Out-of-pocket maximum/i));
-    x.major={oop:oo[0]||7350,ded:evMoney(get(/^Calendar-year deductible/i))||+(c.triadPlan||3500),coins:(String(get(/^Hospital facility/i)).match(/(\d+)%/)||[,20])[1]*1,visit:evMoney(get(/^Primary care visit/i)),urgent:evMoney(get(/^Urgent care/i))}; x.base='triad'; }   // one person's event: individual OOP
+    x.major={oop:oo[0]||7350,ded:evMoney(get(/^Calendar-year deductible/i))||+(parseInt(c.triadPlan,10)||3500),coins:(String(get(/^Hospital facility/i)).match(/(\d+)%/)||[,20])[1]*1,visit:evMoney(get(/^Primary care visit/i)),urgent:evMoney(get(/^Urgent care/i))}; x.base='triad'; }   // one person's event: individual OOP
   if(has('base')&&c.base==='lifex'){ var lxd=LIFEX_PPO.ded[c.lifexPlan||'$500 PPO']||500;
     x.major={oop:fam?LIFEX_OOP_BOUND.family:LIFEX_OOP_BOUND.self,ded:lxd*(fam?2:1),copay:true,
              visit:LIFEX_PPO.visit,urgent:LIFEX_PPO.urgent,er:LIFEX_PPO.er,adm:LIFEX_PPO.adm,
@@ -6224,7 +6228,8 @@ function enBaseOpts(){ var G=[['ManhattanLife',[['mh','good','Essential'],['mh',
     [blOn()?'Bright Life':'LifeX',[['lx-mh-cg','good',blOn()?'Bright Life':'LifeX']]],['Triad-Cigna',[['lx-mh-cg','best','Triad-Cigna PPO']]]];
   if(DT_ON){ var AN=LINEUP_NAMES.aca, VN=LINEUP_NAMES.vb; G.push(['Amaze (Virtual Basic)',[['vb','better',VN.better[0]],['vb','best',VN.best[0]]]]);
     G.push(['ACA + protection',[['aca','good',AN.good[0]],['aca','better',AN.better[0]],['aca','best',AN.best[0]]]]); }
-  if(amerusOn()){ var MN=LINEUP_NAMES.amerus; G.push(['Amerus (guaranteed issue)',[['amerus','good',MN.good[0]],['amerus','better',MN.better[0]],['amerus','best',MN.best[0]]]]); }
+  if(amstOn()||agentExp()){ var TN=LINEUP_NAMES.amst; G.push(['Ameristead (Cigna PPO)',[['amst','good',TN.good[0]],['amst','better',TN.better[0]],['amst','best',TN.best[0]]]]); }
+  if(amerusOn()||agentExp()){ var MN=LINEUP_NAMES.amerus; G.push(['Amerus (guaranteed issue)',[['amerus','good',MN.good[0]],['amerus','better',MN.better[0]],['amerus','best',MN.best[0]]]]); }
   var ln=(S.actual&&S.actual.lineup)||S.lineup||'mh';
   if(ln==='custom'||ln==='cg') G.push([lineupLabel(ln),['good','better','best'].filter(function(t){ return S.packages[t]; }).map(function(t){ return [ln,t,tierDisp(t)||TIER_NAME[t]]; })]);
   return G; }
@@ -11271,18 +11276,18 @@ function pbControls(k,c){
   if(k==='base'&&c.base==='lifex') return '<div class="f">LifeX plan<select data-f="lifexPlan">'+pbOpts([['$500 PPO','$500 copay PPO']],'$500 PPO')+'</select></div><div style="font-size:11.5px;color:var(--muted)">The $500 copay PPO is the only LifeX plan we show — the others just create confusion.</div>'
     +'<div style="font-size:11.5px;color:var(--maroon)">Screen with the LifeX questionnaire first — pregnancy is a decline. The client becomes a W-2 employee of LifeX.</div>';
   if(k==='base'&&c.base==='brightlife'){ var all=BLR?Object.keys(BLR.plans):[BL_DEFAULT];
-    var opts=all.filter(function(n){ return n===BL_DEFAULT||n===c.blPlan||(/HSA/.test(n)&&S.intake&&S.intake.hasHSA); }),   /* the PPO, plus a saved plan so it isn't lost */ P=BLR&&BLR.plans[c.blPlan||BL_DEFAULT]||{};
+    var opts=all.filter(function(n){ return agentExp()||n===BL_DEFAULT||n===c.blPlan||(/HSA/.test(n)&&S.intake&&S.intake.hasHSA); }),   /* the PPO, plus a saved plan so it isn't lost */ P=BLR&&BLR.plans[c.blPlan||BL_DEFAULT]||{};
     var dn=function(t){ return blDentalName(t)||t; };
     return '<div class="f">Plan<select data-f="blPlan">'+pbOpts(opts.map(function(n){ return [n,n+' — '+((BLR&&BLR.plans[n]||{}).net||'')]; }),c.blPlan||BL_DEFAULT)+'</select></div>'
       +'<div class="f"><span style="display:flex;align-items:center">Humana dental<button type="button" class="pbinfo" data-blinfo="dental" title="What the Humana dental plan covers">i</button></span><i style="display:block;font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;margin-bottom:3px">(Bright Life clients only)</i><select data-f="blDental">'+pbOpts([['','None'],['silver',dn('silver')],['gold',dn('gold')]],c.blDental||'')+'</select></div>'
       +'<div style="font-size:12.5px"><div style="display:flex;align-items:center"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-act="blx" data-x="blVision"'+(c.blVision?' checked':'')+'> Humana vision</label><button type="button" class="pbinfo" data-blinfo="vision" title="What Humana vision covers">i</button></div><i style="display:block;font-size:11px;margin-left:22px">(Bright Life clients only)</i></div>'
       +'<div style="font-size:11.5px;color:var(--maroon)">'+(/^VL/.test(c.blPlan||BL_DEFAULT)?'<b>Visit Limit plan:</b> 10 office visits a year combined (PCP, specialist, urgent care and mental health), labs/X-rays/imaging 3 each, PHCS network only — nothing out of network, and no out-of-pocket cap past the visit limits. No ManhattanLife product buys an 11th visit.':/^PPO/.test(c.blPlan||'')?'<b>Health Shield Copay PPO 1250:</b> Cigna PPO, in and out of network. Before the deductible: $50 PCP · $75 specialist · $90 urgent care · $0 Our Live Doc telemedicine · $0 generics. After the $1,250 deductible: $2,500 a hospital admission or outpatient surgery, $1,000 ER, $500 MRI/CT. Out-of-pocket max $9,200 / $18,400 family. Out of network adds 40% and has its own $2,500 deductible. Brand-name and specialty drugs aren’t covered (patient assistance program instead); elective surgery waits 90 days.':'<b>Major Medical:</b> Cigna network, unlimited visits, in and out of network.')+'</div>'
       +'<div style="font-size:11.5px;color:var(--muted)">The client is hired as a W-2 Wellness Associate of a research company and answers its health form first — nothing is guaranteed. Premium drafts on the 15th (no custom date). No GLP-1 for weight loss, no specialty drugs. Past $35,000 in bills a member can be moved to an ACA plan (CARES).</div>'; }
-  if(k==='base'&&c.base==='triad') return '<div class="f">Deductible<select data-f="triadPlan">'+pbOpts(Object.keys(triadBook().plans).filter(function(n){ return !/HSA/.test(n)||(S.intake&&S.intake.hasHSA); }).map(function(n){ var d=n.replace('Triad Cigna ',''); return [d,'$'+d.replace(/(\d+)/,function(x){return Number(x).toLocaleString('en-US');})]; }),c.triadPlan||'7350')+'</select></div>'
+  if(k==='base'&&c.base==='triad') return '<div class="f">Deductible<select data-f="triadPlan">'+pbOpts(Object.keys(triadBook().plans).filter(function(n){ return !/HSA/.test(n)||agentExp()||(S.intake&&S.intake.hasHSA)||n.replace('Triad Cigna ','')===String(c.triadPlan||''); }).map(function(n){ var d=n.replace('Triad Cigna ',''); return [d,'$'+d.replace(/(\d+)/,function(x){return Number(x).toLocaleString('en-US');})]; }),c.triadPlan||'7350')+'</select></div>'
     +'<label style="display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600"><input type="checkbox" data-act="hsa"'+(S.intake&&S.intake.hasHSA?' checked':'')+'> Client already has an HSA (shows the HSA plans)</label>'
       +(S.intake&&S.intake.hasHSA?'<div style="font-size:12px;color:var(--muted);margin:2px 0 4px 22px">Still putting money into it? Only an HSA-qualifying plan allows new contributions — a non-HSA plan keeps the balance spendable but stops the yearly deduction. Say so before they choose.</div>':'')
     +'<div style="font-size:11.5px;color:var(--muted)">Pre-underwritten rate — the approved rate can come in higher. HI Select is sized to this deductible.</div>'
-    +'<div style="font-size:12px;color:#8a6a1f;font-weight:600">Ask: “How comfortable are you paying a $'+Number(c.triadPlan||3500).toLocaleString('en-US')+' deductible tomorrow?” If they don’t have it saved, add Out-of-Pocket (it pays on outpatient surgery, which HI Select doesn’t).</div>';
+    +'<div style="font-size:12px;color:#8a6a1f;font-weight:600">Ask: “How comfortable are you paying a $'+triadDedLabel(c.triadPlan||'3500')+' deductible tomorrow?” If they don’t have it saved, add Out-of-Pocket (it pays on outpatient surgery, which HI Select doesn’t).</div>';
   if(k==='afc') return '<div class="f">Plan<select data-f="afc">'+pbOpts([['ElitePlus','Elite Plus'],['Elite','Elite'],['ClassicPlus','Classic Plus'],['Classic','Classic']],c.afc)+'</select></div>';
   if(k==='sdr') return '<div class="two"><div class="f">Annual max<select data-f="sdr.max">'+pbOpts(pbAmt([250000,500000]),c.sdr.max)+'</select></div><div class="f">Deductible<select data-f="sdr.ded">'+pbOpts(pbAmt([25000,50000,75000,100000]),c.sdr.ded)+'</select></div></div>';
   if(k==='his') return '<div class="two"><div class="f">Per hospital stay<select data-f="his.ben">'+pbOpts(pbAmt([1000,2000,3000,4000,5000,6000,7000,8000,9000,10000]),c.his.ben)+'</select></div><div class="f">Outpatient surgery<select data-f="his.outp">'+pbOpts(pbAmt([0,250,500,750,1000,1250,1500]),c.his.outp)+'</select></div></div>'
@@ -11338,7 +11343,7 @@ function pbSummary(k,c,live){
   if(k==='base'&&c.base==='aca'){ var aa=S.aca||{}, ap=+aa.prem||0, as=+aa.subsidy||0;
     return ap&&as?'their marketplace plan: '+fmt2(ap)+' − '+fmt2(as)+' subsidy = '+fmt2(acaNetPrem())+'/mo net':'their marketplace plan, priced on the ACA panel'; }
   if(k==='base'&&c.base==='amaze') return fmt2(AMAZE_MO)+'/mo · virtual primary & urgent care';
-  if(k==='base') return c.base==='amst'?amstName(amstPlan(c))+' · $'+AMST.ded[amstPlan(c)].split(' / ')[0].replace(/^\$/,'')+' deductible · Cigna PPO network':c.base==='amerus'?'$500 deductible EPO · First Health network':c.base==='lifex'?(c.lifexPlan||'$500 PPO')+' · '+((LX&&LX.plans[c.lifexPlan||'$500 PPO']||{}).family||''):c.base==='brightlife'?blPlanName(c)+' · '+((BLR&&(BLR.plans[c.blPlan||BL_DEFAULT]||{}).net)||'')+' network':'$'+Number(c.triadPlan||3500).toLocaleString('en-US')+' deductible PPO';
+  if(k==='base') return c.base==='amst'?amstName(amstPlan(c))+' · $'+AMST.ded[amstPlan(c)].split(' / ')[0].replace(/^\$/,'')+' deductible · Cigna PPO network':c.base==='amerus'?'$500 deductible EPO · First Health network':c.base==='lifex'?(c.lifexPlan||'$500 PPO')+' · '+((LX&&LX.plans[c.lifexPlan||'$500 PPO']||{}).family||''):c.base==='brightlife'?blPlanName(c)+' · '+((BLR&&(BLR.plans[c.blPlan||BL_DEFAULT]||{}).net)||'')+' network':'$'+triadDedLabel(c.triadPlan||'3500')+' deductible PPO';
   if(k==='afc') return LVLNAME[c.afc]+' plan';
   if(k==='sdr') return m(c.sdr.max)+' annual max · '+m(c.sdr.ded)+' deductible';
   if(k==='his') return m(c.his.ben)+' per hospital stay'+(+c.his.outp?' · '+m(c.his.outp)+' outpatient surgery':'')+' · ambulance';
@@ -11502,7 +11507,7 @@ function evTierCarrier(t){ var c=effCfg(t);
   if(c.base==='amerus') return {co:'Amerus', plan:'VL 500'};
   if(c.base==='lifex') return {co:'LifeX', plan:String(c.lifexPlan||'$500 PPO').replace(/\s*PPO$/,'')+' PPO'};
   if(c.base==='brightlife') return {co:'Bright Life', plan:c.blPlan||BL_DEFAULT};
-  if(c.base==='triad') return {co:'Triad-Cigna', plan:'$'+Number(c.triadPlan||3500).toLocaleString('en-US')};
+  if(c.base==='triad') return {co:'Triad-Cigna', plan:'$'+triadDedLabel(c.triadPlan||'3500')};
   return {co:'ManhattanLife', plan:(LVLNAME&&LVLNAME[c.afc])||c.afc||''}; }
 function evTierName(t,mixed,fallback){ var LN=LINEUP_NAMES[S.lineup]; if(LN&&LN[t]) return LN[t][0]; if(S.lineup==='custom'&&effCfg(t).pick) return effCfg(t).pick.short; if(!mixed) return fallback;
   var x=evTierCarrier(t); return x.plan?x.co+' '+x.plan:x.co; }
@@ -11912,12 +11917,13 @@ function renderBuilder(){
   var LINEUPS=[['mh','Manhattan only'],['lx-mh-cg',blOn()?'Bright Life · Manhattan · Triad-Cigna':'LifeX · Manhattan · Triad-Cigna'],['custom',blOn()?'Create your custom plan':'Custom — you choose each']];
   if(DT_ON) LINEUPS.splice(2,0,['aca','ACA + protection'],['vb','Virtual Basic']);
   if(S.lineup==='cg') LINEUPS.splice(2,0,['cg','Triad-Cigna base · Manhattan add-ons']);
-  if(amerusOn()) LINEUPS.splice(LINEUPS.length-1,0,['amerus','Amerus VL 500 · guaranteed issue']);   /* Jesse, 6 Dec: only once the bubble or the tree turned Amerus on */   /* Jesse, 29 Oct: three lineups - Custom covers the Cigna start; kept only for saved files */
+  if(amerusOn()) LINEUPS.splice(LINEUPS.length-1,0,['amerus','Amerus VL 500 · guaranteed issue']);
+  if(amstOn()) LINEUPS.splice(LINEUPS.length-1,0,['amst','Ameristead · Cigna PPO']);   /* Jesse, 10 Dec: its own bubble once the tree link turns it on */   /* Jesse, 6 Dec: only once the bubble or the tree turned Amerus on */   /* Jesse, 29 Oct: three lineups - Custom covers the Cigna start; kept only for saved files */
   var presentBtn='<button type="button" data-act="present" class="presentbtn" style="margin-left:auto">'+presentBtnLabel()+'</button>';
   var pb2=$('presentBtn2'); if(pb2) pb2.innerHTML=presentBtnLabel();
   var lineupBar='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px"><span style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase">Lineup</span>'
     +'<button type="button" data-act="reload" title="Put all three packages back to MyPopPro’s recommendation" style="font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer;border:1.5px solid var(--gold);background:#fffdf7;color:#8a6a1f;margin-right:6px">↺ Reload our recommendation</button>'
-    +LINEUPS.map(function(L){ var on=(S.lineup||'mh')===L[0]; return '<button type="button" data-lineup="'+L[0]+'" style="font:inherit;font-size:13px;font-weight:600;border-radius:999px;padding:7px 14px;cursor:pointer;border:1px solid '+(on?'var(--navy)':'#d6cdb4')+';background:'+(on?'var(--navy)':'#fff')+';color:'+(on?'#fff':'var(--ink)')+'">'+L[1]+'</button>'; }).join('')+'</div>';
+    +LINEUPS.map(function(L){ var on=(S.lineup||'mh')===L[0]; return '<button type="button" data-lineup="'+L[0]+'" style="font:inherit;font-size:13px;font-weight:600;border-radius:999px;padding:7px 14px;cursor:pointer;border:1px solid '+(on?'var(--navy)':'#d6cdb4')+';background:'+(on?'var(--navy)':'#fff')+';color:'+(on?'#fff':'var(--ink)')+'">'+L[1]+((L[0]==='amerus'||L[0]==='amst')?'<span data-lineupoff="'+L[0]+'" title="Take this out of the lineup" style="margin-left:8px;padding:0 5px;border-radius:999px;opacity:.75">✕</span>':'')+'</button>'; }).join('')+'</div>';
   lineupBar=lineupBar.replace(/<\/div>$/,presentBtn+'</div>');
   if(BQ_KEPT) lineupBar+='<div class="hidein-client noprint" style="margin:-4px 0 12px;padding:8px 12px;border:1px solid #b7dfc6;background:#effaf3;border-radius:9px;font-size:13px">✓ Your packages are as you built them, repriced for any Intake changes. <b>↺ Reload our recommendation</b> rebuilds them from the Intake.</div>';
   var CH=S.chosen; if(CH&&CH.tier&&CH.lineup&&CH.lineup!==(S.lineup||'mh')) lineupBar+='<div class="hidein-client noprint" style="margin:-4px 0 12px;padding:8px 12px;border:1px solid #b7dfc6;background:#effaf3;border-radius:9px;font-size:13px">✓ <b>Presenting: '+esc(CH.name||TIER_NAME[CH.tier]||'')+'</b> on the <b>'+esc(lineupLabel(CH.lineup))+'</b> lineup — this lineup is for comparing. <button type="button" data-lineup="'+esc(CH.lineup)+'" style="font:inherit;font-size:12.5px;font-weight:700;margin-left:6px;padding:4px 10px;border-radius:999px;border:1px solid #17824a;background:#fff;color:#17824a;cursor:pointer">Back to it</button></div>';
@@ -11962,7 +11968,8 @@ function renderBuilder(){
   var pb=host.querySelector('[data-act="present"]'); if(pb) pb.onclick=function(){ presentOpen(); };
   var rl=host.querySelector('[data-act="reload"]'); if(rl) rl.onclick=function(){ BQ_KEPT=false; ['good','better','best'].forEach(pbResetTier); pbReprice(); };
   host.querySelectorAll('[data-act="reset1"]').forEach(function(b){ b.onclick=function(){ pbResetTier(b.closest('.pbcol').dataset.t); pbReprice(); }; });
-  host.querySelectorAll('[data-lineup]').forEach(function(b){ b.onclick=function(){ pbApplyLineup(b.dataset.lineup); }; });
+  host.querySelectorAll('[data-lineup]').forEach(function(b){ b.onclick=function(e){ var off=e.target&&e.target.closest&&e.target.closest('[data-lineupoff]');
+    if(off){ e.stopPropagation(); lineupOff(off.dataset.lineupoff); return; } pbApplyLineup(b.dataset.lineup); }; });
   var dco=host.querySelector('[data-act="dentalco"]'); if(dco) dco.onchange=function(){ S.dentalCo=dco.value; pbReprice(); autosave(); };
   host.querySelectorAll('[data-act="dvhr"]').forEach(function(el){ el.onchange=function(){ ['good','better','best'].forEach(function(t){ var c=effCfg(t); c.dvh=c.dvh||{max:'1500',ded:'0'}; c.dvh[el.dataset.f]=el.checked; }); pbReprice(); }; });
   host.querySelectorAll('[data-act="dvh"]').forEach(function(el){ el.onchange=function(){ ['good','better','best'].forEach(function(t){ pbSet(effCfg(t),el.dataset.f,el.value); }); pbReprice(); }; });
