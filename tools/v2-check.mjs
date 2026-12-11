@@ -117,7 +117,7 @@ const TEST = `(async function(){
 
   /* 11. Carrier Hub: every carrier, every tab, the three wall pages */
   nav('hub'); await wait(1500);
-  ok('Hub loads 7 carriers', qa('#v2home .v2-carrier').length===7, qa('#v2home .v2-carrier').length);
+  ok('Hub loads 8 carriers (7 imported + Amaze)', qa('#v2home .v2-carrier').length===8, qa('#v2home .v2-carrier').length);
   var hq=$('v2hubq'); hq.value='bright'; hq.oninput(); ok('Hub search filters', qa('#v2home .v2-carrier').filter(vis).length===1); hq.value=''; hq.oninput();
   var CATS=['Overview','Plans','Requirements','Application questions','Providers & Rx','Claims & care','Contacts & portals','Updates','Training'], bad=[];
   HUB.carriers.forEach(function(c){ CATS.forEach(function(t){ try{ v2Go('hub','carrier/'+c.id+'/'+t); if(h1()!==c.name||!q('#v2home .v2-tabs button.on')||q('#v2home .v2-tabs button.on').textContent!==t) bad.push(c.id+'/'+t); }catch(e){ bad.push(c.id+'/'+t+' '+e.message); } }); });
@@ -125,17 +125,24 @@ const TEST = `(async function(){
   v2Go('hub','carrier/bright-life'); q('#v2home .v2-tabs button:nth-child(7)').click(); ok('Hub: clicking a tab button works', q('#v2home .v2-tabs button.on').textContent==='Contacts & portals');
   ok('Hub: Bright Life contacts list phone or email links', qa('#v2home a[href^="tel:"],#v2home a[href^="mailto:"]').length>=3);
   ok('Hub: every page says the import is unverified', /not checked against the carrier/.test(q('#v2home').textContent));
-  q('#v2home [data-hub="hub/carriers"]').click(); ok('Hub: back to the list', qa('#v2home .v2-carrier').length===7);
+  q('#v2home [data-hub="hub/carriers"]').click(); ok('Hub: back to the list', qa('#v2home .v2-carrier').length===8);
   ['deadlines','rx','training'].forEach(function(m){ q('#v2home [data-hub="hub/'+m+'"]').click(); ok('Hub: '+m+' page has content', q('#v2home').querySelectorAll('a').length>3&&q('#v2home .v2-tabs button.on').dataset.hub==='hub/'+m); });
   ok('Hub: the tab says Carrier Deadlines', /Carrier Deadlines/.test(q('#v2home .v2-tabs').textContent)&&!/Deadline Wall/.test(q('#v2home').textContent));
   var acc=qa('#v2home details.v2-acc'); ok('Hub: training folds by carrier, all closed', acc.length>=10&&acc.every(function(d){ return !d.open; }), acc.length);
-  v2Go('hub','carrier/bright-life/Plans'); var pl=qa('#v2home .v2-plan'), pi=qa('#v2home .v2-pill');
+  var lvl0=S.agentLevel; S.agentLevel='new'; v2Go('hub','carrier/bright-life/Plans');
+  ok('Hub: a new agent sees Bright Life PPO 1250 only, with the note', qa('#v2home .v2-plan').length===1&&/PPO 1250/.test(q('#v2home .v2-plan').textContent)&&/new agent/.test((q('#v2home .v2-newnote')||{}).textContent||''));
+  v2Go('hub','carrier/manhattan-life/Plans'); ok('Hub: ManhattanLife lists no plans', !qa('#v2home .v2-plan').length&&/aren’t listed here/.test(q('#v2home').textContent));
+  S.agentLevel='exp'; v2Go('hub','carrier/bright-life/Plans'); var pl=qa('#v2home .v2-plan'), pi=qa('#v2home .v2-pill');
+  ok('Hub: an experienced agent sees every Bright Life plan, no note', pl.length===16&&!q('#v2home .v2-newnote'), pl.length);
   ok('Hub: one jump button per plan', pl.length>0&&pi.length===pl.length, pi.length+'/'+pl.length);
   ok('Hub: every jump button has its plan', pi.every(function(b){ return !!document.getElementById(b.dataset.jump); }));
-  ok('Hub: benefit summaries linked, with the built-in note', qa('#v2home .v2-plan a.v2-chip').some(function(a){ return /drive\.google/.test(a.href); })&&!!q('#v2home .v2-bennote'));
-  ok('Hub: a back-to-top button exists', !!$('v2top'));
+  ok('Hub: benefit summaries linked, with the built-in note', qa('#v2home .v2-plan a.v2-act').some(function(a){ return /drive\.google/.test(a.href); })&&!!q('#v2home .v2-bennote'));
+  ok('Hub: a back-to-top button exists', !!$('v2top')); S.agentLevel=lvl0;
   v2Go('hub','carrier/bright-life/Updates'); var up=qa('#v2home details.v2-acc'); ok('Hub: updates are stacked folding rows', up.length>=2&&up.every(function(d){ return !d.open; }), up.length);
-  var links=qa('#v2home a.v2-a, #v2home a.v2-chip'); ok('Hub links open in a new tab', links.every(function(a){ return a.target==='_blank'||/^(tel|mailto):/.test(a.getAttribute('href')); }));
+  v2Go('hub','hub/carriers'); qa('#v2home .v2-carrier').filter(function(b){ return /Amaze/.test(b.textContent); })[0].click();
+  ok('Hub: Amaze has its own page', h1()==='Amaze'&&qa('#v2home .v2-send').length===3&&qa('#v2home a.v2-act').length>=6&&/720-577-5251/.test(q('#v2home').textContent));
+  ok('Hub: Amaze links open in a new tab and copy buttons carry the link', qa('#v2home a.v2-act').every(function(a){ return a.target==='_blank'; })&&qa('#v2home [data-copy]').some(function(b){ return b.dataset.copy.indexOf('onelink.to/amazehealth')>=0; }));
+  var links=qa('#v2home a.v2-a, #v2home a.v2-chip, #v2home a.v2-act'); ok('Hub links open in a new tab', links.every(function(a){ return a.target==='_blank'||/^(tel|mailto):/.test(a.getAttribute('href')); }));
   v2Go('hub','carrier/amerus'); q('#v2home [data-setup]').click(); ok('Hub: Manage in Setup opens Setup', setupOpen()); nav('hub');
   v2Go('hub','carrier/amerus'); q('#v2home [data-quote]').click(); ok('Hub: Use with client → Quote', !page()&&S.step==='quote');
 
