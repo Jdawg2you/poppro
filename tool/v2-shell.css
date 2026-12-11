@@ -1,0 +1,145 @@
+/* MyPopPro v2 - the connected-workspace frame (v2.mypoppro.com, branch `connected`).
+   A skin and layout over the existing tool: every button, id and handler underneath is the one the sandbox uses.
+   Loaded after the tool's own styles, so these win. Design tokens from the Connected design package (Dec 2026). */
+:root{
+  --navy:#10273e; --navy-strip:#20364a; --navy-band:#10273e; --v2deep:#0a1b2d;
+  --gold:#d0ad57; --gold-brand:#d0ad57; --gold-pill:#d0ad57; --gold-lt:#dcc07a; --gold-soft:#f5edda;
+  --green:#296456; --green-soft:#edf5f0;
+  --ink:#182c3f; --muted:#586a78; --line:#dce3e7; --line2:#e7edf0;
+  --paper:#f4f6f7; --blue-soft:#edf3f9;
+  --v2rail:224px;
+}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--paper);color:var(--ink)}
+.card{border-radius:14px;border-color:var(--line);box-shadow:0 8px 30px #10273e07}
+.sectitle{font-family:Georgia,serif;font-weight:500;letter-spacing:-.01em}
+.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;font-weight:600}
+.btn-ghost:hover{background:#f5f8fa;border-color:#a7bac5}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:var(--v2deep);border-radius:8px;font-weight:700}
+
+/* ---------- the stage bar: the seven steps as tabs under the client ---------- */
+#v2stage{background:#fff;border:1px solid var(--line);border-radius:14px;margin:0 0 26px;box-shadow:0 8px 30px #10273e07}
+html body #v2stage .stepper{position:static;display:flex;flex-direction:row;justify-content:space-between;align-items:stretch;gap:0;margin:0;padding:0 10px;background:transparent;border:none;border-radius:0;overflow-x:auto;scrollbar-width:none}
+html body #v2stage .stepper button{flex:none;display:flex;align-items:center;gap:8px;background:transparent;border:none;border-bottom:3px solid transparent;border-radius:0;padding:17px 12px 15px;color:var(--muted);font:400 13.5px Arial,Helvetica,sans-serif;letter-spacing:0;white-space:nowrap;cursor:pointer;min-width:0}
+html body #v2stage .stepper button .n{width:24px;height:24px;min-width:24px;border-radius:50%;background:#edf1f3;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font:700 12px Arial,sans-serif}
+html body #v2stage .stepper button:hover{color:var(--navy);background:transparent}
+html body #v2stage .stepper button.on{background:transparent;color:var(--navy);font-weight:700;border-bottom-color:var(--gold)}
+html body #v2stage .stepper button.on .n{background:var(--gold);color:var(--v2deep)}
+html body #v2stage .stepper .lgl{display:inline}html body #v2stage .stepper .sml{display:none}
+body.client #v2stage{display:none}
+
+/* ---------- Home, Clients, Carrier Hub, Ask Poppy ---------- */
+#v2home{display:none}
+body.v2-page-on #v2home{display:block}
+body.v2-page-on .step,body.v2-page-on #clientStrip,body.v2-page-on #v2stage,body.v2-page-on #fabSave,body.v2-page-on #qnTab,body.v2-page-on #qnPad,body.v2-page-on #presentBack{display:none!important}
+.v2p{max-width:1550px;margin:0 auto;padding:6px 0 48px;color:var(--ink);font-size:15px;line-height:1.5}
+.v2p h1,.v2p h2,.v2p h3{font-family:Georgia,serif;font-weight:500;color:var(--ink);margin:0;line-height:1.18}
+.v2p h1{font-size:38px;letter-spacing:-.035em}.v2p h2{font-size:26px;letter-spacing:-.02em}.v2p h3{font-size:20px}
+.v2p p{margin:8px 0 14px}
+.v2-eyebrow{font:700 12px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7a6028;margin-bottom:10px}
+.v2-lede{color:var(--muted);font-size:16px;margin:10px 0 26px}
+.v2-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 8px 30px #10273e07}
+.v2-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 16px;background:#fff;color:var(--ink);font:600 14px Arial,sans-serif;cursor:pointer;text-decoration:none;line-height:1.4}
+.v2-btn:hover{background:#f5f8fa;border-color:#a7bac5}
+.v2-btn.gold{background:var(--gold);border-color:var(--gold);color:var(--v2deep)}.v2-btn.gold:hover{background:#c49f45}
+.v2-btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}.v2-btn.navy:hover{background:#23445f}
+.v2-btn.ghostw{background:transparent;color:#fff;border-color:#ffffff55}.v2-btn.ghostw:hover{background:#ffffff14}
+.v2-btn.link{border:0;background:transparent;padding:0;color:var(--green);font-weight:700}.v2-btn.link:hover{background:transparent;text-decoration:underline}
+.v2-hero{position:relative;overflow:hidden;background:var(--navy);border-radius:14px;padding:34px 34px 32px;color:#fff;margin-bottom:22px;min-height:250px}
+.v2-hero .v2-eyebrow{color:#d9bb79}
+.v2-hero h2{color:#fff;font-size:32px;max-width:520px}
+.v2-hero p{color:#cfdae3;max-width:470px;font-size:16px}
+.v2-hero .v2-row{position:relative;z-index:1}
+.v2-hero-copy{position:relative;z-index:1;padding-right:330px}
+.v2-hero-art{position:absolute;right:34px;top:30px;width:280px;background:#203b52;border:1px solid #526373;border-radius:14px;padding:22px;transform:rotate(-3deg);box-shadow:0 16px 45px #0002}
+.v2-hero-art small{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#b2c7d3}
+.v2-hero-art b{display:block;font:500 24px/1.2 Georgia,serif;margin:10px 0 14px}
+.v2-hero-art span{display:inline-block;font:700 12px Arial,sans-serif;border-radius:5px;padding:4px 8px;margin:0 6px 8px 0;background:var(--green-soft);color:var(--green)}
+.v2-hero-art span.g{background:var(--gold-soft);color:#705317}.v2-hero-art span.w{background:#eef2f4;color:#4a5f70}
+.v2-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.v2-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:22px}
+.v2-grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr);gap:22px;margin-bottom:22px}
+.v2-dest{display:flex;flex-direction:column;align-items:flex-start;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:transform .15s,box-shadow .15s}
+.v2-dest:hover{transform:translateY(-3px);box-shadow:0 12px 30px #10273e10}
+.v2-dest p{color:var(--muted);flex:1;margin-bottom:22px}
+.v2-dest strong{color:var(--green);font-size:14px}
+.v2-ico{width:44px;height:44px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:19px;background:var(--blue-soft);color:var(--navy);margin-bottom:16px}
+.v2-ico.g{background:var(--gold-soft);color:#8c6a22}.v2-ico.gr{background:var(--green-soft);color:var(--green)}
+.v2-badge{display:inline-flex;align-items:center;border-radius:5px;padding:3px 8px;font:700 11.5px Arial,sans-serif;background:#eef2f4;color:#4a5f70;white-space:nowrap;margin-left:8px;vertical-align:middle}
+.v2-badge.g{background:var(--gold-soft);color:#705317}.v2-badge.gr{background:var(--green-soft);color:var(--green)}
+.v2-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px}
+.v2-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.v2-tbl th{text-align:left;font:500 12px Arial,sans-serif;color:var(--muted);padding:0 14px 12px 0;border-bottom:1px solid var(--line)}
+.v2-tbl td{padding:15px 14px 15px 0;border-bottom:1px solid #e7edf0;vertical-align:middle}
+.v2-tbl tr:last-child td{border-bottom:0}
+.v2-tbl td b{display:block;font-size:14.5px}.v2-tbl td small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.v2-tbl tr.cur td{background:#fbfaf4}
+.v2-empty{color:var(--muted);padding:18px 0 4px}
+.v2-res{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.v2-res:last-of-type{border-bottom:0}
+.v2-res b{display:block;font-size:14.5px}.v2-res small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.v2-news{display:flex;justify-content:space-between;align-items:center;gap:18px}
+.v2-search{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:12px 14px;font:15px Arial,sans-serif;margin:0 0 18px;background:#fff}
+.v2-plan li{margin:6px 0}
+.v2-note{border-left:3px solid var(--gold);background:#fffcf3;border-radius:10px;padding:16px 20px;color:#5d4a1c;margin:0 0 22px;font-size:14.5px}
+
+/* ---------- laptop and up: the navy rail and the white top bar ---------- */
+@media screen and (min-width:1000px){
+  html body:not(.client){padding-left:var(--v2rail)}
+  html body:not(.client).rail-min{padding-left:64px}
+  html body:not(.client) #rail{width:var(--v2rail);background:var(--v2deep);padding:24px 14px 14px;gap:2px;box-shadow:none}
+  html body:not(.client).rail-min #rail{width:64px;padding:22px 8px 14px}
+  html body:not(.client) #rail::before{content:none;display:none}
+  #setupModal.page{left:var(--v2rail)!important;background:var(--paper)}
+  body.rail-min #setupModal.page{left:64px!important}
+  .v2-brand{display:flex;align-items:center;gap:9px;padding:0 10px;color:#fff;font:700 22px Arial,sans-serif;letter-spacing:-.04em;white-space:nowrap}
+  .v2-brand em{font-style:normal;font-size:12px;letter-spacing:0;background:var(--gold);color:var(--v2deep);border-radius:4px;padding:2px 6px}
+  .v2-sub{font:700 10.5px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#94aaba;margin:10px 10px 20px;white-space:nowrap}
+  .v2-label{font:700 10.5px Arial,sans-serif;letter-spacing:.14em;color:#94aaba;padding:18px 12px 8px;white-space:nowrap;text-transform:uppercase}
+  body.rail-min .v2-brand{font-size:0;justify-content:center;padding:0}body.rail-min .v2-brand em{font-size:11px}
+  body.rail-min .v2-sub,body.rail-min .v2-label,body.rail-min .v2-agent div{display:none}
+  html body:not(.client) #rail .rail-x{color:#b9cad7;font:400 14px Arial,sans-serif;padding:10px 12px;border-radius:7px;gap:12px;border:none}
+  html body:not(.client) #rail .rail-x .ri{color:inherit;font-size:15px;min-width:20px;text-align:center}
+  html body:not(.client) #rail .rail-x:hover{background:#20364a;color:#fff}
+  html body:not(.client) #rail .rail-x.v2-on{background:#20364a;color:#fff;font-weight:700;box-shadow:inset 3px 0 var(--gold)}
+  html body:not(.client) #rail .v2-nav{font-size:15px;padding:12px 12px}
+  html body:not(.client) #rail .rail-actions{display:none}
+  html body:not(.client) .v2-bottom{margin-top:auto;border-top:1px solid #ffffff20;padding-top:10px;display:flex;flex-direction:column;gap:1px;flex:none}
+  html body:not(.client) .v2-bottom .rail-x{font-size:13px!important;padding:7px 12px!important;margin:0!important}
+  html body:not(.client) #rail .rail-onpage{border-top:1px solid #ffffff18}
+  .v2-agent{display:flex;align-items:center;gap:10px;padding:12px 10px 2px;color:#fff;font-size:13.5px;white-space:nowrap;overflow:hidden}
+  .v2-agent i{font-style:normal;background:#e4d8b5;color:var(--navy);width:34px;height:34px;min-width:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:700 12px Arial,sans-serif}
+  .v2-agent small{display:block;color:#aebfc9;font-size:12px}
+  body.rail-min .v2-agent{justify-content:center;padding-left:0;padding-right:0}
+
+  /* the client strip: "Working with" */
+  body.v2-strip #v2stage{border-top:none;border-radius:0 0 14px 14px}
+  html body:not(.client) .clientbar{background:#fff;border:1px solid var(--line);border-radius:14px 14px 0 0;margin:0;padding:16px 22px}
+  html body:not(.client) .cs-sum{flex-direction:column;align-items:flex-start;gap:2px}
+  html body:not(.client) .cs-sum::before{content:'Working with';font:700 11px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7a6028}
+  html body:not(.client) #csSum{font:500 21px/1.25 Georgia,serif;color:var(--ink);letter-spacing:-.01em}
+  html body:not(.client) .clientbar .seg button.on{background:var(--navy)}
+  /* the top bar runs edge to edge in white; the page sits under it */
+  html body:not(.client) .wrap{max-width:none;padding:0 36px 48px}
+  html body:not(.client) .wrap>.step,html body:not(.client) .wrap>#clientStrip,html body:not(.client) .wrap>#v2stage{max-width:1550px;margin-left:auto;margin-right:auto}
+  html body:not(.client) .brandbar{background:#fff;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);margin:0 -36px 28px;padding:0 36px!important;min-height:72px;grid-template-columns:auto 1fr auto}
+  html body:not(.client) .brandbar .brand{display:none}
+  html body:not(.client) .brandbar .v2-crumb{display:block;grid-column:1;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html body:not(.client) .brandbar .v2-crumb b{color:var(--ink);font-weight:600}
+  html body:not(.client) .brandbar .goatpill{background:var(--gold-soft);color:#705317;border:1px solid #ead9ad;box-shadow:none;font-size:12.5px}
+  html body:not(.client) .brandbar .toolbar .btn-ghost,html body:not(.client) .brandbar .toolbar .btn-gold{padding:9px 14px;font-size:13.5px}
+  html body:not(.client) .brandbar #newBtn{background:var(--navy);border-color:var(--navy);color:#fff}
+  html body:not(.client) .brandbar #newBtn:hover{background:#23445f}
+  html body:not(.client) .brandbar #printBtn{background:#fff;border-color:var(--line);color:var(--ink)}
+  html body:not(.client) .brandbar #newsBtn{display:none}   /* What's new lives in the sidebar */
+  html body:not(.client) .brandbar:has(+ #clientStrip:not([style*="none"])){padding-bottom:0!important}
+}
+.v2-crumb{display:none}
+@media screen and (min-width:1000px) and (max-width:1699px){html body:not(.client) .brandbar .goatpill{display:none}}   /* the free-website offer moves to Home's agent tools on narrower screens */
+@media (max-width:1250px){.v2-hero-copy{padding-right:0}.v2-hero-art{display:none}.v2-grid2{grid-template-columns:1fr}}
+@media (max-width:999px){.v2-grid3{grid-template-columns:1fr}}
+@media print{#v2home,#v2stage,.v2-bottom,.v2-brand,.v2-sub{display:none!important}}
+@media (max-width:999px){.v2-top .v2-brand,.v2-top .v2-sub,.v2-agent{display:none}}
+@media screen and (min-width:1000px) and (max-width:1349px){html body:not(.client) .brandbar{grid-template-columns:minmax(0,1fr) auto!important}html body:not(.client) .brandbar .toolbar{grid-column:2!important}}
+body.v2-page-on #rail .rail-onpage{display:none!important}
+@media screen and (min-width:1000px){html body:not(.client) .cs-sum{min-width:0;overflow:hidden}html body:not(.client) #csSum{white-space:normal;overflow-wrap:anywhere;display:block}}
+@media screen and (min-width:1000px) and (max-width:1349px){html body #v2stage .stepper button{padding-left:7px;padding-right:7px;font-size:13px}}

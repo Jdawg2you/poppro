@@ -1442,6 +1442,7 @@ body.client #classicWrap>summary{display:none}
 .sh-how{font:inherit;font-size:12px;font-weight:700;border:1px solid #c3a14e;background:#fffdf7;color:#8a6a1f;border-radius:999px;padding:4px 10px;cursor:pointer;margin-left:auto}.sh-howbox{margin:8px 0 4px;padding:10px 12px;background:#fffdf7;border:1px solid #e6dcc0;border-radius:10px;font-size:12.5px;line-height:1.45}.sh-howbox p{margin:0 0 6px}.sh-howd{border-top:1px solid #e6dcc0;padding:6px 0 4px}.sh-howd summary{cursor:pointer;font-weight:800;font-size:13.5px;color:#10233e}.sh-howd ol{margin:6px 0 0;padding-left:20px}.sh-howd li{margin:4px 0}.sh-howl a{font-weight:700;color:#10233e;margin-right:10px}.sh-howl{margin-top:5px;font-size:12px}.sh-howp{margin-top:8px!important;color:#5b6577}
 .bio-count{font-size:11px;color:#6b7280;margin-top:4px}.bio-count.over{color:#b91c1c;font-weight:700}
 </style>
+<link rel="stylesheet" href="v2-shell.css">
 </head>
 <body>
 <button type="button" id="fabSave" class="fab-save noprint hidein-client" onclick="saveQuote()" title="Save client — downloads this client as a file you can load later"><span class="fs-ico">💾</span><span class="fs-txt"><b>Save any time</b><span>Each save makes a new file — when you load later, pick the newest one.</span><small id="fabSaved"></small></span></button>
@@ -12795,5 +12796,6 @@ function sgSend(){ var t=document.getElementById('sgText'), txt=(t&&t.value||'')
   fetch(SG_FORM,{method:'POST',mode:'no-cors',body:fd}).then(function(){ done(true); },function(){ done(false); }); }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.getElementById('sgModal')) sgClose(); });
 </script>
+<script src="v2-shell.js"></script>
 </body>
 </html>
