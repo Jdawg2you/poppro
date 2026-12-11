@@ -221,20 +221,25 @@
     var you='<div class="v2-card"><div class="v2-head"><h2>You</h2>'+edit('identity','Edit')+'</div>'
       +row('Name',C.agent)+row('Agency',S.agency)+row('NPN',S.agentNPN)+row('Phone',S.agentPhone)+row('Email',S.agentEmail)+'</div>';
     var today=new Date(); today.setHours(0,0,0,0);
-    var mine=ST.filter(function(s){ var r=L[s[0]]; return r&&(r.l||r.h); }), nl=0, nh=0, soon=[];
+    var mine=ST.filter(function(s){ var r=L[s[0]]; return r&&(r.l||r.h); }), nl=0, nh=0, soon=[], unn=[];
     var chips=mine.map(function(s){ var r=L[s[0]]; if(r.l) nl++; if(r.h) nh++; var flag='';
       if(r.exp){ var d=Math.round((new Date(r.exp+'T00:00:00')-today)/864e5); if(d<0){ flag='<em class="mi-bad">expired</em>'; soon.push(s[1]+' expired'); } else if(d<=60){ flag='<em class="mi-warn">'+d+' day'+(d===1?'':'s')+'</em>'; soon.push(s[1]+' in '+d+' day'+(d===1?'':'s')); } }
-      return '<div class="mi-st" title="'+h(s[1])+(r.no?' · #'+h(r.no):'')+(r.exp?' · expires '+h(r.exp):'')+'"><b>'+s[0]+'</b>'+(r.l?'<span class="mi-l">Life</span>':'')+(r.h?'<span class="mi-h">Health</span>':'')+flag+'</div>'; }).join('');
+      if(!r.n) unn.push(s[0]);
+      /* Jesse, 11 Dec: click a state and it gives you the state and its license number, copied */
+      return '<button type="button" class="mi-st" data-lic="'+(r.l?'l':'')+(r.h?'h':'')+'"'+(r.no?' data-copy="'+h(r.no)+'"':'')+' title="'+h(s[1])+(r.no?' · license #'+h(r.no)+' · click to copy':'')+(r.exp?' · expires '+h(r.exp):'')+'"><b>'+s[0]+'</b>'+(r.l?'<span class="mi-l">Life</span>':'')+(r.h?'<span class="mi-h">Health</span>':'')+flag+'<small>'+h(s[1])+(r.no?' · #'+h(r.no):'')+'</small></button>'; }).join('');
     var lic='<div class="v2-card"><div class="v2-head"><h2>State licenses</h2>'+edit('lic',mine.length?'Edit licenses':'Add your licenses')+'</div>'
       +(mine.length?'<p class="mi-sum">Life in <b>'+nl+'</b> state'+(nl===1?'':'s')+' · Health in <b>'+nh+'</b></p>'
-        +(soon.length?'<div class="mi-alert">Renew soon: '+h(soon.join(', '))+'</div>':'')+'<div class="mi-sts">'+chips+'</div>'
+        +(soon.length?'<div class="mi-alert">Renew soon: '+h(soon.join(', '))+'</div>':'')
+        +(unn.length?'<div class="mi-notify"><b>Carriers not told yet: '+h(unn.join(', '))+'.</b> Every carrier needs to hear about a new license: contact each one’s agent support or contracting team, then tick <b>Notified</b> in Setup. ManhattanLife checks your license status itself, so it doesn’t need telling.</div>':'')
+        +'<div class="mi-fil" role="group" aria-label="Show"><button type="button" data-mifil="" aria-pressed="true">All</button><button type="button" data-mifil="l" aria-pressed="false">Life</button><button type="button" data-mifil="h" aria-pressed="false">Health</button><span>Click a state to copy its license number.</span></div>'
+        +'<div class="mi-sts">'+chips+'</div>'
         :'<p class="v2-empty">No licenses yet. Tick your states in Setup and they show here, with a warning 60 days before one expires.</p>')+'</div>';
     var rows=(window.wnCarriers?wnCarriers():[]).map(function(c){ var r=W.c[c.base]||{}; return {name:c.name,no:r.no,user:r.user,links:window.wnLinks?wnLinks(c.base):[]}; })
       .concat(W.x.filter(function(r){ return String(r.name||r.no).trim(); }).map(function(r){ var u=String(r.url||'').trim(); if(u&&!/^https?:\/\//i.test(u)) u='https://'+u; return {name:r.name||'Other carrier',no:r.no,user:r.user,links:u?[{l:'Portal',t:'Portal',u:u}]:[]}; }));
     var have=rows.filter(function(r){ return r.no||r.user; }).length;
     var wn='<div class="v2-card"><div class="v2-head"><h2>Writing numbers</h2>'+edit('wn',have?'Edit writing numbers':'Add your writing numbers')+'</div>'
       +'<table class="mi-t"><thead><tr><th>Carrier</th><th>Writing number</th><th>Portal username</th><th></th></tr></thead><tbody>'
-      +rows.map(function(r){ return '<tr'+(r.no||r.user?'':' class="mi-empty"')+'><th>'+h(r.name)+'</th><td>'+(r.no?'<b>'+h(r.no)+'</b> '+cp(r.no,'writing number'):'<i>—</i>')+'</td><td>'+(r.user?h(r.user)+' '+cp(r.user,'username'):'<i>—</i>')+'</td><td class="mi-links">'+r.links.map(function(x){ return '<a href="'+h(x.u)+'" target="_blank" rel="noopener" title="'+h(x.t||'')+'">'+h(x.l)+' ↗</a>'; }).join('')+'</td></tr>'; }).join('')
+      +rows.map(function(r){ return '<tr'+(r.no||r.user?'':' class="mi-empty"')+'><th>'+h(r.name)+'</th><td>'+(r.no?'<button type="button" class="mi-val" data-copy="'+h(r.no)+'" title="Click to copy"><b>'+h(r.no)+'</b></button> '+cp(r.no,'writing number'):'<i>—</i>')+'</td><td>'+(r.user?'<button type="button" class="mi-val" data-copy="'+h(r.user)+'" title="Click to copy">'+h(r.user)+'</button> '+cp(r.user,'username'):'<i>—</i>')+'</td><td class="mi-links">'+r.links.map(function(x){ return '<a href="'+h(x.u)+'" target="_blank" rel="noopener" title="'+h(x.t||'')+'">'+h(x.l)+' ↗</a>'; }).join('')+'</td></tr>'; }).join('')
       +'</tbody></table><p class="mi-note">Passwords don’t go in MyPopPro. Your browser’s password manager keeps them and fills them in on each portal.</p></div>';
     return '<div class="v2-eyebrow">Resources</div><h1>My info</h1><p class="v2-lede">Your licenses and writing numbers, ready to copy onto an application.</p>'
       +you+lic+wn
@@ -318,12 +323,14 @@
     box.querySelectorAll('[data-setup]').forEach(function(b){ b.onclick=function(){ openSetup('setup'); }; });
     box.querySelectorAll('[data-stab]').forEach(function(b){ b.onclick=function(){ openSetup('setup'); if(window.setupTabGo) setupTabGo(b.dataset.stab); sync(); }; });
     box.querySelectorAll('[data-savesetup]').forEach(function(b){ b.onclick=function(){ if(window.saveSetup) saveSetup(); }; });
-    box.querySelectorAll('[data-copy]').forEach(function(b){ b.onclick=function(){ var v=b.dataset.copy, done=function(){ b.textContent='✓ Copied'; setTimeout(function(){ b.textContent='Copy'; },1400); };
+    box.querySelectorAll('[data-copy]').forEach(function(b){ b.onclick=function(){ var v=b.dataset.copy, was=b.innerHTML, done=function(){ var sm=b.querySelector('small'); if(b.classList.contains('mi-cp')) b.textContent='✓ Copied'; else if(sm) sm.textContent='✓ Copied license #'+v; else b.innerHTML='<b>✓ Copied</b>'; b.classList.add('mi-ok'); setTimeout(function(){ b.innerHTML=was; b.classList.remove('mi-ok'); },1600); };
       if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done,function(){ prompt('Copy:',v); }); else prompt('Copy:',v); }; });
     box.querySelectorAll('[data-news]').forEach(function(b){ b.onclick=function(){ if(window.openNews) openNews(); }; });
     box.querySelectorAll('[data-hub]').forEach(function(b){ b.onclick=function(e){ e.preventDefault(); v2Go('hub',b.dataset.hub); }; });
     box.querySelectorAll('[data-quote]').forEach(function(b){ b.onclick=function(){ goStep('quote'); }; });
     aiWire(box);
+    box.querySelectorAll('[data-mifil]').forEach(function(b){ b.onclick=function(){ var f=b.dataset.mifil; b.parentNode.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed',x===b); });
+      box.querySelectorAll('.mi-st[data-lic]').forEach(function(c){ c.hidden=!!f&&c.dataset.lic.indexOf(f)<0; }); }; });
     var wq=el('v2whq'); if(wq) wq.oninput=function(){ var v=wq.value.trim().toLowerCase(), n=0; box.querySelectorAll('.wh-card').forEach(function(c){ var on=!v||c.dataset.search.indexOf(v)>=0; c.style.display=on?'':'none'; if(on) n++; }); el('v2whnone').style.display=n?'none':''; };
     var hq=el('v2hubq'); if(hq) hq.oninput=function(){ var v=hq.value.trim().toLowerCase(); box.querySelectorAll('[data-search]').forEach(function(c){ c.style.display=!v||c.dataset.search.indexOf(v)>=0?'':'none'; }); };
     var ask=function(q){ var c=el('v2conv'); if(!c) return; c.innerHTML='<div class="v2-bubble me">'+h(q)+'</div><div class="v2-bubble"><b>Here’s where to look.</b><p>Poppy isn’t connected yet, so it won’t make up an answer. For carrier contacts and portals, open the carrier in the Carrier Hub; your own enrollment links are in Setup & connections.</p><div class="v2-row"><button type="button" class="v2-btn link" data-hub="hub">Open the Carrier Hub</button><button type="button" class="v2-btn link" data-setup="1">Setup & connections</button></div></div>';

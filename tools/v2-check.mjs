@@ -164,6 +164,11 @@ const TEST = `(async function(){
   S.agentLic={TX:{l:true,h:true,no:'123',exp:''},FL:{l:true,h:false,no:'',exp:''}}; S.agentWN={c:{afc:{no:'ML-9',user:'me'}},x:[{name:'Other Co',no:'OC-1',user:'',url:'other.com'}]};
   var ag=agentOf(S), cf=stripAgent(JSON.parse(JSON.stringify(S)));
   ok('My info: licenses and writing numbers go in the Setup file, never a client file', !!ag.lic.TX&&ag.wn.c.afc.no==='ML-9'&&!('agentLic' in cf)&&!('agentWN' in cf));
+  myInfoFill(); var hb=q('#licHost [data-licshow="health"]'); hb.click(); var visH=qa('#licHost .lic-r').filter(function(t){ return !t.hidden; }).map(function(t){ return t.dataset.st; });
+  q('#licHost [data-licshow="life"]').click(); var visL=qa('#licHost .lic-r').filter(function(t){ return !t.hidden; }).map(function(t){ return t.dataset.st; }); q('#licHost [data-licshow="all"]').click();
+  ok('Licenses: show Health or Life only', visH.join()==='TX'&&visL.sort().join()==='FL,TX'&&qa('#licHost .lic-r').every(function(t){ return !t.hidden; }));
+  q('#licHost .lic-r[data-st="TX"] [data-lk="n"]').checked=true; licRead();
+  ok('Licenses: a Carriers notified tick per state, saved, with the ManhattanLife note', licOf(S.agentLic).TX.n===true&&licOf(S.agentLic).FL.n===false&&/ManhattanLife/.test(q('#licHost .lic-notify').textContent)&&qa('#wnHost .cp-btn').length>=18);
   v2Go('myinfo'); ok('My info: the page shows licenses and writing numbers with Copy', location.hash==='#/myinfo'&&qa('#v2home .mi-st').length===2&&q('#v2home').textContent.indexOf('ML-9')>=0&&q('#v2home').textContent.indexOf('Other Co')>=0&&qa('#v2home [data-copy]').length>=2);
   S.agentTriadEnroll=''; var t0=triadEnrollUrl()===CIGNA_URL&&sparkleEnrollUrl()===SPARKLE.enroll&&mecEnrollUrl()==='';
   S.agentTriadEnroll='www.1enrollment.com/index.cfm?id=555'; var mine='https://www.1enrollment.com/index.cfm?id=555';
