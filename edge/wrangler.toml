@@ -24,3 +24,11 @@ name = "mypoppro-sandbox"
 routes = [ { pattern = "sandbox.mypoppro.com/*", zone_name = "mypoppro.com" } ]
 [env.sandbox.vars]
 ACCESS_URL = "https://script.google.com/macros/s/AKfycbw34Ky6U6EyRx8r814a9rN4EXKB6BhSZb2uvoQUlSW-VCcS4YvuWM2hPgBJ3vmAzWS4/exec"
+
+# v2 = the connected-workspace redesign (Jesse, 10 Dec 2026): a full copy of the sandbox on its own address, so the
+# two can be compared side by side. Own origin = own localStorage, so v2 can never overwrite the sandbox's saved client.
+[env.v2]
+name = "mypoppro-v2"
+routes = [ { pattern = "v2.mypoppro.com", custom_domain = true } ]
+[env.v2.vars]
+ACCESS_URL = "https://script.google.com/macros/s/AKfycbw34Ky6U6EyRx8r814a9rN4EXKB6BhSZb2uvoQUlSW-VCcS4YvuWM2hPgBJ3vmAzWS4/exec"
