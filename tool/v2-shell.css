@@ -12,8 +12,6 @@
 body{font-family:Arial,Helvetica,sans-serif;background:var(--paper);color:var(--ink)}
 .card{border-radius:14px;border-color:var(--line);box-shadow:0 8px 30px #10273e07}
 .sectitle{font-family:Georgia,serif;font-weight:500;letter-spacing:-.01em}
-.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;font-weight:600}
-.btn-ghost:hover{background:#f5f8fa;border-color:#a7bac5}
 .btn-gold{background:var(--gold);border-color:var(--gold);color:var(--v2deep);border-radius:8px;font-weight:700}
 
 /* ---------- the stage bar: the seven steps as tabs under the client ---------- */
@@ -143,3 +141,37 @@ body.v2-page-on .step,body.v2-page-on #clientStrip,body.v2-page-on #v2stage,body
 body.v2-page-on #rail .rail-onpage{display:none!important}
 @media screen and (min-width:1000px){html body:not(.client) .cs-sum{min-width:0;overflow:hidden}html body:not(.client) #csSum{white-space:normal;overflow-wrap:anywhere;display:block}}
 @media screen and (min-width:1000px) and (max-width:1349px){html body #v2stage .stepper button{padding-left:7px;padding-right:7px;font-size:13px}}
+
+/* white buttons only in the white top bar; dark headers (Setup / How to use) keep their light-on-navy Close */
+@media screen and (min-width:1000px){html body:not(.client) .brandbar .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;font-weight:600}html body:not(.client) .brandbar .btn-ghost:hover{background:#f5f8fa;border-color:#a7bac5}}
+html body .wl-head .btn-ghost,html body .wl-head #closeSetup{background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:8px;font-weight:700}
+html body .wl-head #closeSetup:hover{background:#ffffff1f}
+
+/* the step bar stays at the top while you scroll, and glows gold once it's pinned so it's easy to find */
+@media screen and (min-width:1000px){
+  html body:not(.client) #v2stage{position:sticky;top:0;z-index:40;transition:box-shadow .25s,border-color .25s}
+  html body:not(.client) #v2stage.v2-stuck{border:1px solid var(--gold);border-radius:0 0 14px 14px;box-shadow:0 0 0 3px #d0ad5755,0 8px 26px #d0ad5733}
+}
+
+/* Carrier Hub */
+.v2-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 20px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.v2-tabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 13px;font:600 13.5px Arial,sans-serif;color:var(--ink);cursor:pointer}
+.v2-tabs button:hover{border-color:#a7bac5}.v2-tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.v2-logo{width:46px;height:46px;border-radius:10px;background:var(--navy);color:#fff;font:500 20px Georgia,serif;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}
+.v2-carrier h2{font-size:23px;margin-bottom:4px}
+.v2-hr{padding:10px 0;border-bottom:1px solid #edf1f3;overflow-wrap:anywhere;font-size:14.5px}
+.v2-hr .v2-hr{margin-left:12px;padding:7px 0}.v2-hr .v2-hr .v2-hr .v2-hr{margin-left:0}
+.v2-hr:last-child{border-bottom:0}.v2-hr strong{display:block;font-size:13.5px;color:var(--ink)}.v2-hr p{margin:4px 0;color:var(--muted)}
+.v2-a{color:var(--green);font-weight:600;text-underline-offset:3px}
+.v2-src{background:var(--blue-soft);border-radius:8px;padding:14px 16px;font-size:13px;color:#456175;margin-top:20px;line-height:1.6}
+.v2-mini{padding:18px;box-shadow:none}.v2-mini h3{font-size:17px;margin-bottom:6px}.v2-mini p{margin:4px 0;color:var(--muted);font-size:14px}
+.v2-g2eq{grid-template-columns:1fr 1fr}
+.v2p h3{margin-top:6px}.v2p .v2-card>h3:first-child{margin-top:0}
+@media (max-width:1250px){.v2-g2eq{grid-template-columns:1fr}}
+/* Ask Poppy */
+.v2-poppy{max-width:850px;margin:10px auto;text-align:center}
+.v2-orb{width:58px;height:58px;background:var(--navy);color:var(--gold);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:26px}
+.v2-ask{margin:24px 0 8px;flex-wrap:nowrap}.v2-ask input{flex:1;padding:15px;border:1px solid var(--line);border-radius:9px;font:15px Arial,sans-serif;min-width:0}
+.v2-bubble{border:1px solid var(--line);background:#fff;border-radius:12px;padding:18px 20px;margin:14px 0;text-align:left}.v2-bubble.me{background:var(--blue-soft);margin-left:50px}
+.v2-bubble p{color:var(--muted)}
+.v2-poppy .v2-src{text-align:center}

@@ -5,7 +5,7 @@
 (function(){
   function el(id){ return document.getElementById(id); }
   function h(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  var PAGE=null;   /* 'home' | 'clients' | 'hub' | 'poppy' | null (working on a client) */
+  var PAGE=null, HUBR='hub', SETUP_FROM=null;   /* 'home' | 'clients' | 'hub' | 'poppy' | null (working on a client) */
   var NAMES={home:'Home',clients:'Clients',hub:'Carrier Hub',poppy:'Ask Poppy'};
   var STEPS={call:'Discovery',intake:'Intake',tree:'Decision Tree',quote:'Quote',present:'Present',enroll:'Enroll',review:'Benefits Review'};
 
@@ -20,7 +20,7 @@
     var stage=document.createElement('div'); stage.id='v2stage'; stage.className='noprint';
     strip.parentNode.insertBefore(stage,strip.nextSibling); stage.appendChild(stepper);
     stage.addEventListener('click',function(e){   /* same as the sidebar did: a step click closes Setup */
-      if(e.target.closest('#stepper button')&&el('setupModal').classList.contains('open')){ try{ setupMode(''); readAgent(); localStorage.setItem('pp_welcome_v',WELCOME_V); }catch(x){} el('setupModal').classList.remove('open'); }
+      if(e.target.closest('#stepper button')&&el('setupModal').classList.contains('open')){ SETUP_FROM=null; try{ setupMode(''); readAgent(); localStorage.setItem('pp_welcome_v',WELCOME_V); }catch(x){} el('setupModal').classList.remove('open'); }
     },true);
 
     /* the sidebar: brand, the four places, then this client's sections, then the agent's tools at the foot */
@@ -59,7 +59,16 @@
   }
 
   /* ---------- pages ---------- */
-  function v2Go(p){
+  /* Home (or any sidebar place) always wins: close whatever sits on top - Setup, How to use, What's new, a pop-up */
+  function closeOverlays(){
+    var sm=el('setupModal'); if(sm&&sm.classList.contains('open')){ try{ setupMode(''); readAgent(); localStorage.setItem('pp_welcome_v',WELCOME_V); }catch(x){} sm.classList.remove('open'); }
+    SETUP_FROM=null;
+    if(el('newsPanel')&&el('newsPanel').classList.contains('open')&&window.closeNews) closeNews();
+    document.querySelectorAll('.ppm').forEach(function(m){ m.remove(); });
+  }
+  function v2Go(p,sub){
+    closeOverlays();
+    if(p==='hub') HUBR=sub||'hub';
     PAGE=p; render(); sync(); window.scrollTo(0,0);
     try{ sessionStorage.setItem('v2_seen','1'); }catch(e){}
   }
@@ -67,6 +76,14 @@
   function leave(){ if(PAGE){ PAGE=null; sync(); } }
   window.v2Leave=leave;
 
+  /* their own clock: this runs on the agent's computer, so getHours() is their local time */
+  function greet(hr,a){ var n=a?', '+a:'';
+    if(hr>=22||hr<4) return 'Good evening'+n+', night owl 🙂';
+    if(hr<7) return 'Good morning'+n+'. You’re up bright and early ☀️';
+    if(hr<12) return 'Good morning'+n+'.';
+    if(hr<17) return 'Good afternoon'+n+'.';
+    return 'Good evening'+n+'.'; }
+  window.v2Greet=greet;
   function resumeBtn(cls){ var n=clientName(), S=window.S||{}; if(!n) return '';
     return '<button type="button" class="v2-btn '+cls+'" data-resume="1">Resume '+h(n)+' · '+h(STEPS[S.step]||'Quote')+'</button>'; }
 
@@ -83,20 +100,20 @@
 
   function tools(){ var S=window.S||{};
     var T=[['Agent website',S.agentWebsite],['Digital business card',S.agentCard],['Booking calendar',S.agentBooking],['Meeting link',S.agentMeet]];
-    return T.map(function(t){ var u=String(t[1]||'').trim(), ok=/^https?:\/\//i.test(u);
+    return T.map(function(t){ var u=String(t[1]||'').trim(), ok=!!u&&!/\s/.test(u); if(ok&&!/^https?:\/\//i.test(u)) u='https://'+u.replace(/^\/+/,'');
       return '<div class="v2-res"><div><b>'+h(t[0])+'</b><small>'+(ok?'Set in Setup':'Not added yet')+'</small></div>'
         +(ok?'<a class="v2-btn" href="'+h(u)+'" target="_blank" rel="noopener">Open</a>':'<button type="button" class="v2-btn" data-setup="1">Add</button>')+'</div>'; }).join(''); }
 
   function render(){
     var box=el('v2home'); if(!box) return; var S=window.S||{}, out='';
     if(PAGE==='home'){
-      var a=agentName().split(/\s+/)[0], hr=new Date().getHours(), hi=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+      var a=agentName().split(/\s+/)[0], g=greet(new Date().getHours(),a);
       var news=(window.NEWS||[])[0];
-      out='<div class="v2-eyebrow">Your day, in one place</div><h1>'+h(hi+(a?', '+a:''))+'.</h1><p class="v2-lede">Pick up a conversation. Build the next package. Find what you need.</p>'
+      out='<div class="v2-eyebrow">Your day, in one place</div><h1>'+h(g)+'</h1><p class="v2-lede">Pick up a conversation. Build the next package. Find what you need.</p>'
         +'<div class="v2-hero"><div class="v2-hero-copy"><div class="v2-eyebrow">Every client. Every step.</div><h2>Make the next conversation your best one.</h2>'
         +'<p>Your guided workspace, from the first hello to a confident Benefits Review.</p>'
         +'<div class="v2-row"><button type="button" class="v2-btn gold" data-new="1">Start a new client</button><button type="button" class="v2-btn ghostw" data-load="1">Load a saved client</button>'+resumeBtn('ghostw')+'</div></div>'
-        +'<div class="v2-hero-art" aria-hidden="true"><small>The client journey</small><b>Compare. Layer. Protect.</b><span>Discovery</span><span class="g">Quote</span><span class="w">Benefits Review</span></div></div>'
+        +'<div class="v2-hero-art" aria-hidden="true"><small>The client journey</small><b>Compare. Layer. Protect.</b><span>Discovery</span><span class="g">Build POP</span><span class="w">Present</span><span>Enroll</span><span class="g">Benefits Review</span></div></div>'
         +'<div class="v2-grid3">'
         +'<button type="button" class="v2-card v2-dest" data-go="clients"><span class="v2-ico gr">◎</span><h3>Your clients</h3><p>Start, resume and follow through, every client on this computer.</p><strong>Open clients</strong></button>'
         +'<button type="button" class="v2-card v2-dest" data-go="hub"><span class="v2-ico g">▦</span><h3>Carrier Hub <span class="v2-badge g">Coming next</span></h3><p>Contacts, requirements, service and training for every carrier, from one source.</p><strong>See what’s planned</strong></button>'
@@ -112,17 +129,14 @@
         +'<div class="v2-card"><input type="search" class="v2-search" id="v2q" placeholder="Search by name or state" aria-label="Search clients"><div id="v2recent"><p class="v2-empty">Loading…</p></div></div>'
         +'<p style="color:var(--muted);font-size:13.5px">Kept in this browser only, the last 20. A different computer or a cleared browser won’t have them, so still save the file at the big steps.</p>';
     } else if(PAGE==='hub'){
-      out='<div class="v2-eyebrow">Carrier Hub</div><h1>Every carrier, one source</h1><p class="v2-lede">Coming next in v2. Here is what it will hold.</p>'
-        +'<div class="v2-note">Until it’s built, carrier documents are where they are today: the Benefits and brochure buttons on the Quote, and the Benefits Review step.</div>'
-        +'<div class="v2-card"><ul class="v2-plan"><li><b>One page per carrier</b>: plans, states, documents, contacts, enrollment and service links, training.</li>'
-        +'<li><b>The same source as your quotes</b>: what the Hub shows is what the Quote, script, Enroll and Benefits Review use.</li>'
-        +'<li><b>Your own links stay yours</b>: your enrollment and benefits links come from Setup & connections.</li>'
-        +'<li><b>Adding a carrier is one package</b>: when a new carrier goes in, it shows up everywhere at once; retiring one hides it from new quotes and keeps every saved client’s plan as it was.</li></ul></div>';
+      if(!window.HUB||!window.v2Hub){ out='<div class="v2-eyebrow">Carrier Hub</div><h1>Loading the Carrier Hub…</h1>'; hubLoad(); }
+      else out=v2Hub(HUBR);
     } else if(PAGE==='poppy'){
-      out='<div class="v2-eyebrow">Ask Poppy</div><h1>A little help from Poppy</h1><p class="v2-lede">Planned. Nothing here talks to an AI yet.</p>'
-        +'<div class="v2-card"><ul class="v2-plan"><li>Answers about carriers, plans and the process, with the source document beside each answer.</li>'
-        +'<li>Paired with the assistant you already use in Discord, so both answer from the same knowledge.</li>'
-        +'<li>No client’s medical, identity or money details are sent to it automatically.</li></ul></div>';
+      out='<div class="v2-eyebrow">Ask Poppy</div><h1>A little clarity, right when you need it.</h1><p class="v2-lede">Search the shared carrier knowledge with sources beside the answer.</p>'
+        +'<div class="v2-poppy"><div class="v2-orb">✦</div><h2>What can I help you find?</h2><p class="v2-lede" style="margin-top:6px">A preview of how it will work. No AI is connected yet.</p>'
+        +'<div class="v2-row" style="justify-content:center"><button type="button" class="v2-btn" data-pq="Bright Life contacts">Bright Life contacts</button><button type="button" class="v2-btn" data-pq="Where is my enrollment link?">Where is my enrollment link?</button><button type="button" class="v2-btn" data-pq="How do I present?">How do I present?</button></div>'
+        +'<form class="v2-row v2-ask" id="v2ask"><input id="v2askq" placeholder="Ask about a carrier or your workflow" aria-label="Ask Poppy"><button type="submit" class="v2-btn navy">Ask Poppy</button></form><div id="v2conv"></div>'
+        +'<div class="v2-src">When it’s built: answers cite the carrier record and its date, it pairs with the assistant you use in Discord, and nothing about a client is sent to it without you choosing to.</div></div>';
     }
     box.innerHTML='<div class="v2p">'+out+'</div>';
     box.querySelectorAll('[data-go]').forEach(function(b){ b.onclick=function(){ v2Go(b.dataset.go); }; });
@@ -130,6 +144,13 @@
     box.querySelectorAll('[data-load]').forEach(function(b){ b.onclick=function(){ el('loadBtn').click(); }; });
     box.querySelectorAll('[data-setup]').forEach(function(b){ b.onclick=function(){ openSetup('setup'); }; });
     box.querySelectorAll('[data-news]').forEach(function(b){ b.onclick=function(){ if(window.openNews) openNews(); }; });
+    box.querySelectorAll('[data-hub]').forEach(function(b){ b.onclick=function(e){ e.preventDefault(); v2Go('hub',b.dataset.hub); }; });
+    box.querySelectorAll('[data-quote]').forEach(function(b){ b.onclick=function(){ goStep('quote'); }; });
+    var hq=el('v2hubq'); if(hq) hq.oninput=function(){ var v=hq.value.trim().toLowerCase(); box.querySelectorAll('[data-search]').forEach(function(c){ c.style.display=!v||c.dataset.search.indexOf(v)>=0?'':'none'; }); };
+    var ask=function(q){ var c=el('v2conv'); if(!c) return; c.innerHTML='<div class="v2-bubble me">'+h(q)+'</div><div class="v2-bubble"><b>Here’s where to look.</b><p>Poppy isn’t connected yet, so it won’t make up an answer. For carrier contacts and portals, open the carrier in the Carrier Hub; your own enrollment links are in Setup & connections.</p><div class="v2-row"><button type="button" class="v2-btn link" data-hub="hub">Open the Carrier Hub</button><button type="button" class="v2-btn link" data-setup="1">Setup & connections</button></div></div>';
+      c.querySelectorAll('[data-hub]').forEach(function(b){ b.onclick=function(){ v2Go('hub',b.dataset.hub); }; }); c.querySelectorAll('[data-setup]').forEach(function(b){ b.onclick=function(){ openSetup('setup'); }; }); };
+    box.querySelectorAll('[data-pq]').forEach(function(b){ b.onclick=function(){ ask(b.dataset.pq); }; });
+    var af=el('v2ask'); if(af) af.onsubmit=function(e){ e.preventDefault(); var q=el('v2askq').value.trim(); if(q) ask(q); };
     box.querySelectorAll('[data-resume]').forEach(function(b){ b.onclick=function(){ goStep((window.S||{}).step||'quote'); }; });
     var rc=el('v2recent');
     if(rc&&window.ppAll){ var full=PAGE==='clients';
@@ -141,13 +162,20 @@
     }
   }
 
+  var HUB_LOADING=false;
+  function hubLoad(){ if(HUB_LOADING) return; HUB_LOADING=true; var n=0, done=function(){ if(++n===2&&PAGE==='hub') render(); };
+    ['hub-data.js','v2-hub.js'].forEach(function(f){ var sc=document.createElement('script'); sc.src=f; sc.onload=done; sc.onerror=function(){ HUB_LOADING=false; var b=el('v2home'); if(b&&PAGE==='hub') b.innerHTML='<div class="v2p"><h1>The Carrier Hub didn’t load</h1><p class="v2-lede">Check your connection and click Carrier Hub again.</p></div>'; }; document.body.appendChild(sc); }); }
   function start(){
     if(!build()) return;
     /* every step change leaves the page view and refreshes the bar */
     if(typeof window.goStep==='function'&&!window.goStep._v2){ var g=window.goStep; window.goStep=function(){ PAGE=null; var r=g.apply(this,arguments); sync(); return r; }; window.goStep._v2=1; }
+    if(typeof window.openSetup==='function'&&!window.openSetup._v2){ var os=window.openSetup; window.openSetup=function(){ var from=PAGE; var r=os.apply(this,arguments); SETUP_FROM=from; sync(); return r; }; window.openSetup._v2=1; }
+    var g2=window.goStep; window.goStep=function(){ var back=SETUP_FROM, sm=el('setupModal'); var r=g2.apply(this,arguments); if(back&&sm&&!sm.classList.contains('open')){ SETUP_FROM=null; v2Go(back); } return r; }; window.goStep._v2=1;
     var seen=null; try{ seen=sessionStorage.getItem('v2_seen'); }catch(e){}
     if(!seen&&window.innerWidth>=1000) v2Go('home'); else sync();
-    setInterval(sync,4000);   /* the client's name and the agent chip follow edits made anywhere */
+    setInterval(sync,4000);
+    var stuck=function(){ var st=el('v2stage'); if(!st) return; var on=!PAGE&&window.innerWidth>=1000&&window.scrollY>20&&st.getBoundingClientRect().top<=0.5; st.classList.toggle('v2-stuck',on); };
+    window.addEventListener('scroll',stuck,{passive:true}); window.addEventListener('resize',stuck);   /* the client's name and the agent chip follow edits made anywhere */
   }
   if(document.readyState==='complete') setTimeout(start,0); else window.addEventListener('load',function(){ setTimeout(start,0); });
 })();

@@ -1,0 +1,176 @@
+// v2-check: the v2 frame's regression test. Opens MyPopPro v2 in headless Chrome, clicks every button the frame
+// adds or moves (sidebar, top bar, stage tabs, Home, Clients, Carrier Hub, Ask Poppy) from every state that can sit
+// on top (Setup, How to use, What's new, a pop-up), and fails on any wrong outcome or any page error.
+// Synthetic client only (the parity clients' Dana Reyes) - no real client data.
+//   node tools/v2-check.mjs [url]        default http://127.0.0.1:8797/tool/
+// Pair it with parity-check.mjs (sandbox vs v2: totals, files, emails, texts, wording).
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const URL_ = process.argv[2] || 'http://127.0.0.1:8797/tool/';
+const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const TEST = `(async function(){
+  var wait=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); };
+  var R=[], ok=function(name,cond,info){ R.push([!!cond,name,info==null?'':String(info)]); };
+  window.confirm=function(){ return true; }; window.alert=function(){}; window.print=function(){ window.__printed=(window.__printed||0)+1; };
+  var opened=[]; window.open=function(u){ opened.push(String(u)); return null; };
+  var $=function(id){ return document.getElementById(id); }, q=function(s){ return document.querySelector(s); }, qa=function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var vis=function(el){ if(!el||!el.getClientRects().length) return false; var r=el.getBoundingClientRect(); return r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden'; };   /* offsetParent is null for fixed elements like the sidebar */
+  var page=function(){ return document.body.classList.contains('v2-page-on'); };
+  var h1=function(){ var x=q('#v2home h1'); return x?x.textContent:''; };
+  var nav=function(k){ q('#rail [data-v2="'+k+'"]').click(); };
+  var setupOpen=function(){ return $('setupModal').classList.contains('open'); };
+  var newsOpen=function(){ return $('newsPanel').classList.contains('open'); };
+  var fileClicks=0; $('fileInput').click=function(){ fileClicks++; };
+  var WHERE={home:/Good (morning|afternoon|evening)/,clients:/Your clients/,hub:/Find the right resource/,poppy:/A little clarity/};
+
+  try{
+  /* 1. first load lands on Home */
+  ok('first load shows Home', page()&&WHERE.home.test(h1()), h1());
+  ok('sidebar: 4 places', qa('#rail .v2-nav').length===4);
+  ['railSetup','railNews','railGuide','railMeet','railAI','railSuggest','railCollapse'].forEach(function(id){ ok('sidebar foot has '+id, vis($(id))); });
+  ok('agent tools card present', qa('#v2home .v2-res').length>=5);
+  ok('journey chips name the steps', /Discovery.*Build POP.*Present.*Enroll.*Benefits Review/.test((q('.v2-hero-art')||{}).textContent||''));
+
+  /* 2. every sidebar place wins over everything that can sit on top */
+  var OPEN={
+    'Setup':function(){ $('railSetup').click(); return setupOpen(); },
+    'How to use':function(){ $('railGuide').click(); return setupOpen(); },
+    "What's new":function(){ $('railNews').click(); return newsOpen(); },
+    'Recent clients pop-up':function(){ $('recentBtn').click(); return new Promise(function(r){ setTimeout(function(){ r(!!$('recentModal')); },300); }); },
+    'Suggestions pop-up':function(){ $('railSuggest').click(); return !!q('.ppm,#sgModal,.sg-modal')||true; } };
+  for(var o in OPEN){ for(var k in WHERE){
+    var was=await OPEN[o](); await wait(60); nav(k); await wait(60);
+    ok(o+' open → click '+k, was&&page()&&WHERE[k].test(h1())&&!setupOpen()&&!newsOpen()&&!$('recentModal')&&!qa('.ppm').length, 'opened='+was+' h1="'+h1()+'"');
+    if(k==='hub') await wait(1500); } }
+
+  /* 3. Setup's Close: visible, and returns where you came from */
+  $('railSetup').click(); var cs=getComputedStyle($('closeSetup'));
+  ok('Setup Close is readable (text differs from its background)', cs.color!==cs.backgroundColor&&cs.color!=='rgb(255, 255, 255)'||cs.backgroundColor==='rgba(0, 0, 0, 0)', cs.color+' on '+cs.backgroundColor);
+  nav('home'); $('railSetup').click(); $('closeSetup').click(); await wait(50);
+  ok('Setup opened from Home → Close → Home', page()&&WHERE.home.test(h1()));
+  $('railGuide').click(); $('closeSetup').click(); await wait(50);
+  ok('How to use opened from Home → Close → Home', page()&&WHERE.home.test(h1()));
+
+  /* 4. a client, then every stage tab */
+  S=blankState(); applySuiteClient({first:'Dana',last:'Reyes',state:'FL',age:'41',dob:'03/14/1985',spouse:{first:'Sam',last:'Reyes',dob:'07/02/1984',age:'42'},kids:[{first:'Kit',last:'Reyes',dob:'05/05/2014',age:'12'}],health:{married:'Married',kidsCount:'1'}});
+  ['good','better','best'].forEach(function(t){ S.include[t]=true; }); GATE_QUIET=1; autoPriceTiers(); compute(); goStep('quote'); await wait(300); pbApplyLineup('mh'); compute();
+  ok('goStep leaves the Home page', !page()&&$('step-quote').classList.contains('on'));
+  ok('crumb names the client and step', /Dana Reyes.*Quote/.test(($('v2crumb')||{}).textContent||''), ($('v2crumb')||{}).textContent);
+  var tabs=qa('#v2stage #stepper button').filter(vis);
+  ok('stage bar shows the steps', tabs.length>=6, tabs.length);
+  for(var i=0;i<tabs.length;i++){ var b=tabs[i], st=b.dataset.step; b.click(); await wait(250); var x=qa('.v2-tab-gate,.ppm'); x.forEach(function(m){ m.remove(); });
+    ok('stage tab '+st+' opens its step', S.step===st&&$('step-'+st).classList.contains('on')&&b.classList.contains('on')&&!page()); }
+  $('setupModal').classList.contains('open')&&$('closeSetup').click();
+  goStep('quote'); await wait(200);
+  ok('Setup opened from a client → Close → back on that step', (function(){ $('railSetup').click(); $('closeSetup').click(); return S.step==='quote'&&!page()&&$('step-quote').classList.contains('on'); })());
+
+  /* 5. the step bar stays at the top and glows while you scroll */
+  window.scrollTo(0,1200); await wait(250); var sb=$('v2stage');
+  ok('step bar pinned at the top when scrolled', Math.abs(sb.getBoundingClientRect().top)<2&&sb.classList.contains('v2-stuck'), sb.getBoundingClientRect().top);
+  window.scrollTo(0,0); await wait(250); ok('glow goes off at the top', !sb.classList.contains('v2-stuck'));
+
+  /* 6. top bar */
+  $('printBtn').click(); await wait(100); ok('Print Quote prints', window.__printed>=1);
+  $('loadBtn').click(); ok('Load client opens the file picker', fileClicks===1);
+  $('recentBtn').click(); await wait(300); ok('Recent clients opens', !!$('recentModal')); qa('.ppm').forEach(function(m){ m.remove(); });
+  var saveErr=null; try{ $('saveBtn').click(); }catch(e){ saveErr=e.message; } ok('Save client runs', !saveErr, saveErr);
+
+  /* 7. agent / client view: the frame is agent-only */
+  q('#viewseg [data-view="client"]').click(); await wait(200);
+  ok('client view hides the sidebar and stage bar', !vis($('rail'))&&!vis($('v2stage')));
+  ok('client view: no v2 agent element showing', !qa('#v2home,.v2-top,.v2-bottom,#v2crumb').some(vis));
+  q('#viewseg [data-view="agent"]').click(); await wait(150);
+  ok('agent view brings them back', vis($('rail'))&&vis($('v2stage')));
+
+  /* 8. collapse the sidebar and still navigate */
+  $('railCollapse').click(); ok('collapse narrows the sidebar', document.body.classList.contains('rail-min'));
+  nav('home'); ok('collapsed sidebar: Home still works', page()&&WHERE.home.test(h1()));
+  $('railCollapse').click(); ok('expand again', !document.body.classList.contains('rail-min'));
+
+  /* 9. Home buttons */
+  var hb=function(sel){ return q('#v2home '+sel); };
+  nav('home'); hb('[data-resume]').click(); ok('Home: Resume returns to the client', !page()&&S.step==='quote');
+  nav('home'); hb('[data-go="clients"]').click(); ok('Home: Open clients', WHERE.clients.test(h1()));
+  nav('home'); hb('[data-go="hub"]').click(); await wait(100); ok('Home: Carrier Hub card', WHERE.hub.test(h1()));
+  nav('home'); hb('[data-go="poppy"]').click(); ok('Home: Ask Poppy card', WHERE.poppy.test(h1()));
+  nav('home'); hb('[data-news]').click(); ok('Home: See what changed opens What’s new', newsOpen()); nav('home');
+  nav('home'); hb('[data-setup]').click(); ok('Home: Add / Manage opens Setup', setupOpen()); nav('home');
+  nav('home'); fileClicks=0; hb('[data-load]').click(); ok('Home: Load a saved client opens the picker', fileClicks===1);
+  S.agentWebsite='example-agent.com'; S.agentCard='https://example.com/card'; S.agentBooking=''; S.agentMeet='zoom.us/j/1'; nav('home');
+  var res=qa('#v2home .v2-res').map(function(r){ var a=r.querySelector('a'); return r.querySelector('b').textContent+'='+(a?a.getAttribute('href'):'Add'); });
+  ok('agent tools: filled → Open (bare domains get https://), empty → Add', res[0]==='Agent website=https://example-agent.com'&&res[1]==='Digital business card=https://example.com/card'&&res[2]==='Booking calendar=Add'&&res[3]==='Meeting link=https://zoom.us/j/1', res.join(' · '));
+  ok('greeting: night owl after 10pm, early bird before 7', /night owl/.test(v2Greet(23,'A'))&&/night owl/.test(v2Greet(2,'A'))&&/bright and early/.test(v2Greet(5,'A'))&&/^Good morning, A\\.$/.test(v2Greet(9,'A'))&&/^Good afternoon/.test(v2Greet(14,'A'))&&/^Good evening, A\\.$/.test(v2Greet(19,'A')));
+  nav('home'); hb('[data-new]').click(); await wait(200); ok('Home: Start a new client → Discovery, blank client', !page()&&S.step==='call'&&!(S.client||{}).pname);
+
+  /* 10. Clients page */
+  S=blankState(); applySuiteClient({first:'Pat',last:'Quill',state:'TX',age:'34',dob:'01/01/1992',kids:[],health:{}}); goStep('quote'); await recentWrite();
+  nav('clients'); await wait(400); var rows=qa('#v2home tr[data-q]');
+  ok('Clients lists recent clients', rows.length>=1&&rows.some(function(r){ return /Pat Quill/.test(r.textContent); }), rows.length);
+  var sq=$('v2q'); sq.value='zzzz'; sq.oninput(); ok('Clients search filters', qa('#v2home tr[data-q]').every(function(r){ return r.style.display==='none'; })); sq.value=''; sq.oninput();
+  var cur=rows.filter(function(r){ return /Open now/.test(r.textContent); })[0]; cur.querySelector('[data-open]').click(); await wait(100);
+  ok('Clients: Resume the open client', !page()&&S.step==='quote');
+
+  /* 11. Carrier Hub: every carrier, every tab, the three wall pages */
+  nav('hub'); await wait(1500);
+  ok('Hub loads 7 carriers', qa('#v2home .v2-carrier').length===7, qa('#v2home .v2-carrier').length);
+  var hq=$('v2hubq'); hq.value='bright'; hq.oninput(); ok('Hub search filters', qa('#v2home .v2-carrier').filter(vis).length===1); hq.value=''; hq.oninput();
+  var CATS=['Overview','Plans','Requirements','Application questions','Providers & Rx','Claims & care','Contacts & portals','Updates','Training'], bad=[];
+  HUB.carriers.forEach(function(c){ CATS.forEach(function(t){ try{ v2Go('hub','carrier/'+c.id+'/'+t); if(h1()!==c.name||!q('#v2home .v2-tabs button.on')||q('#v2home .v2-tabs button.on').textContent!==t) bad.push(c.id+'/'+t); }catch(e){ bad.push(c.id+'/'+t+' '+e.message); } }); });
+  ok('Hub: 7 carriers × 9 tabs all open', !bad.length, bad.join(', '));
+  v2Go('hub','carrier/bright-life'); q('#v2home .v2-tabs button:nth-child(7)').click(); ok('Hub: clicking a tab button works', q('#v2home .v2-tabs button.on').textContent==='Contacts & portals');
+  ok('Hub: Bright Life contacts list phone or email links', qa('#v2home a[href^="tel:"],#v2home a[href^="mailto:"]').length>=3);
+  ok('Hub: every page says the import is unverified', /not checked against the carrier/.test(q('#v2home').textContent));
+  q('#v2home [data-hub="hub/carriers"]').click(); ok('Hub: back to the list', qa('#v2home .v2-carrier').length===7);
+  ['deadlines','rx','training'].forEach(function(m){ q('#v2home [data-hub="hub/'+m+'"]').click(); ok('Hub: '+m+' page has content', q('#v2home').querySelectorAll('a').length>3&&q('#v2home .v2-tabs button.on').dataset.hub==='hub/'+m); });
+  var links=qa('#v2home a.v2-a'); ok('Hub links open in a new tab', links.every(function(a){ return a.target==='_blank'||/^(tel|mailto):/.test(a.getAttribute('href')); }));
+  v2Go('hub','carrier/amerus'); q('#v2home [data-setup]').click(); ok('Hub: Manage in Setup opens Setup', setupOpen()); nav('hub');
+  v2Go('hub','carrier/amerus'); q('#v2home [data-quote]').click(); ok('Hub: Use with client → Quote', !page()&&S.step==='quote');
+
+  /* 12. Ask Poppy */
+  nav('poppy'); q('#v2home [data-pq]').click(); ok('Poppy: a suggestion answers without inventing', qa('#v2home .v2-bubble').length===2&&/isn’t connected yet/.test(q('#v2home').textContent));
+  $('v2askq').value='test question'; $('v2ask').dispatchEvent(new Event('submit',{cancelable:true})); ok('Poppy: typed question', /test question/.test(q('#v2home .v2-bubble.me').textContent));
+
+  /* 13. the sidebar's "on this page" links and Suggestions still work inside a client */
+  goStep('quote'); await wait(800); var onp=qa('#railOnPage button').filter(vis); ok('sidebar lists this page’s sections', onp.length>=3, onp.length);
+  var e1=null; try{ onp[1].click(); }catch(e){ e1=e.message; } ok('a section link runs', !e1, e1);
+  ok('AI Assist still goes to the assist page', /ai\\//.test($('railAI').getAttribute('onclick')||''));
+  }catch(e){ ok('the test ran to the end', false, e.message); }
+  return R;
+})()`;
+
+const DBG = 9300 + Math.floor(Math.random() * 600);
+const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'v2check-'));
+const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--window-size=1440,900', '--remote-debugging-port=' + DBG, '--user-data-dir=' + prof, 'about:blank'], { stdio: 'ignore' });
+let ws, id = 0; const pending = new Map(), errs = [];
+const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async e => { const r = await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 800)); return r.result.value; };
+let code = 1;
+try {
+  let l; for (let i = 0; i < 60 && !l; i++) { await sleep(150); l = await fetch(`http://127.0.0.1:${DBG}/json/list`).then(r => r.json()).catch(() => null); }
+  ws = new WebSocket(l.find(t => t.type === 'page').webSocketDebuggerUrl);
+  await new Promise(r => ws.addEventListener('open', r));
+  ws.addEventListener('message', m => { const d = JSON.parse(m.data);
+    if (d.id && pending.has(d.id)) { const p = pending.get(d.id); pending.delete(d.id); d.error ? p.rej(new Error(d.error.message)) : p.res(d.result); }
+    if (d.method === 'Runtime.exceptionThrown') errs.push((d.params.exceptionDetails.exception || {}).description || d.params.exceptionDetails.text); });
+  await send('Runtime.enable'); await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url: URL_ });
+  let ready = false; for (let i = 0; i < 100 && !ready; i++) { await sleep(100); ready = await ev(`typeof v2Go==='function'&&!!document.getElementById('v2stage')&&document.readyState==='complete'`).catch(() => false); }
+  if (!ready) throw new Error('the v2 frame never started at ' + URL_);
+  await ev(`localStorage.setItem('pp_welcome_v',String(WELCOME_V)); sessionStorage.clear(); location.reload(); 1`).catch(() => 0);
+  await sleep(500); ready = false; for (let i = 0; i < 100 && !ready; i++) { await sleep(100); ready = await ev(`typeof v2Go==='function'&&!!document.getElementById('v2stage')&&document.readyState==='complete'`).catch(() => false); }
+  await sleep(2500);
+  const R = await ev(TEST);
+  const fails = R.filter(r => !r[0]);
+  R.forEach(r => console.log((r[0] ? '  ok   ' : '  FAIL ') + r[1] + (r[2] && !r[0] ? '  [' + r[2] + ']' : '')));
+  errs.forEach(e => console.log('  PAGE ERROR ' + String(e).slice(0, 300)));
+  console.log(`\n${fails.length || errs.length ? 'V2 CHECK FAILED' : 'V2 CHECK PASSED'}: ${R.length - fails.length} of ${R.length} checks, ${errs.length} page error(s)  (${URL_})`);
+  code = fails.length || errs.length ? 1 : 0;
+} catch (e) { console.log('V2 CHECK ERROR: ' + e.message); }
+finally { try { ws && ws.close(); } catch {} chrome.kill(); await sleep(300); fs.rmSync(prof, { recursive: true, force: true }); }
+process.exit(code);
