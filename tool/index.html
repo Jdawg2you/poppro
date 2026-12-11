@@ -2422,6 +2422,118 @@ var AMERUS_BEN={code:'the Amerus VL 500 summary of benefits (2027) and the VL500
     'The pre-existing-condition rule is not printed in the brochure or the summary of benefits. Read the plan document at marpaihealth.com before promising day-one coverage.',
     'The summary of benefits covers 1/1–12/31/2027; the brochure says September 1, 2026 to August 31, 2027. Confirm the plan year at enrollment.']};
 function amerusDocsHTML(){ return '<div style="font-size:11.5px;line-height:1.7"><b>Amerus documents:</b> '+AMERUS_DOCS.map(function(d){ return '<a href="'+d[1]+'" target="_blank" rel="noopener">'+esc(d[0])+' ↗</a>'; }).join(' · ')+'</div>'; }
+var AMST_BEN_SRC={
+ bronze:[{title:'Doctor visits & tests',rows:[{label:'Primary care visit',value:'$50 copay, deductible does not apply'},{label:'Specialist visit',value:'$120 copay, deductible does not apply'},{label:'Preventive care, screening, immunization',value:'No charge',note:'You may have to pay for services that aren’t preventive. Ask your provider if the services you need are preventive. Then check w'},{label:'Diagnostic test (x-ray, blood work)',value:'30% coinsurance after deductible',note:'Labs performed during network office visit are included in office visit copay.'},{label:'Imaging (CT, PET, MRI)',value:'30% coinsurance after deductible',note:'Pre-Certification is required on imaging. $500 penalty applies if not obtained.'}]},{title:'Prescriptions',rows:[{label:'Generic drugs',value:'Retail/Mail Order: $0 copay/ prescription, deductible does not apply',note:'Prior authorization may be required on certain prescription drugs. Be'},{label:'Preferred brand drugs',value:'Retail: $35 copay/ prescription, deductible does not apply'},{label:'Non-preferred brand drugs',value:'Retail: $75 copay / prescription, deductible does not apply'},{label:'Specialty drugs',value:'$200 copay/ prescription, deductible does not apply'}]},{title:'Emergency & urgent care',rows:[{label:'Emergency room',value:'$500 copay, 30% coinsurance after deductible',note:'$500 penalty for non-urgent services'},{label:'Ambulance',value:'No Charge'},{label:'Urgent care',value:'$100 copay, deductible does not apply'}]},{title:'Hospital & surgery',rows:[{label:'Hospital room (facility fee)',value:'30% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained.'},{label:'Inpatient services',value:'30% coinsurance after deductible',note:'Pre-Certification is required on inpatient services. $500 penalty applies if not obt'},{label:'Outpatient surgery facility',value:'30% coinsurance after deductible',note:'Pre-Certification required on surgical procedures. $500 penalty applies if not obtai'},{label:'Physician / surgeon fees',value:'30% coinsurance after deductible'}]},{title:'Other services',rows:[{label:'Home health care',value:'30% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained. 60 visits/ Calenda'},{label:'Rehabilitation',value:'30% coinsurance after deductible'},{label:'Skilled nursing',value:'30% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained. 25 days/ Calendar'},{label:'Durable medical equipment',value:'30% coinsurance after deductible',note:'Pre-Certification applies on DME, Orthotics, and Prosthetics. $500 penalty applies i'},{label:'Hospice',value:'30% coinsurance after deductible',note:'Pre-Certification required for inpatient. $500 penalty applies if not obtained. 15 v'},{label:'Childbirth (facility)',value:'30% coinsurance after deductible',note:'Post-Certification required if stay exceeds 48 hours for vaginal delivery or 96 hour'}]}],
+ silver:[{title:'Doctor visits & tests',rows:[{label:'Primary care visit',value:'$40 copay, deductible does not apply'},{label:'Specialist visit',value:'$80 copay, deductible does not apply'},{label:'Preventive care, screening, immunization',value:'No charge',note:'You may have to pay for services that aren’t preventive. Ask your provider if the services you need are preventive. Then check w'},{label:'Diagnostic test (x-ray, blood work)',value:'30% coinsurance after deductible',note:'Labs performed during network office visit are included in office visit copay.'},{label:'Imaging (CT, PET, MRI)',value:'30% coinsurance after deductible',note:'Pre-Certification is required on imaging. $500 penalty applies if not obtained.'}]},{title:'Prescriptions',rows:[{label:'Generic drugs',value:'Retail/Mail Order: $0 copay/ prescription, deductible does not apply',note:'Prior authorization may be required on certain prescription drugs. Be'},{label:'Preferred brand drugs',value:'Retail: $35 copay/ prescription, deductible does not apply'},{label:'Non-preferred brand drugs',value:'Retail: $75 copay / prescription, deductible does not apply'},{label:'Specialty drugs',value:'$200 copay /prescription, deductible does not apply'}]},{title:'Emergency & urgent care',rows:[{label:'Emergency room',value:'30% coinsurance after deductible'},{label:'Ambulance',value:'No Charge'},{label:'Urgent care',value:'$60 copay, deductible does not apply'}]},{title:'Hospital & surgery',rows:[{label:'Hospital room (facility fee)',value:'30% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained.'},{label:'Inpatient services',value:'30% coinsurance after deductible',note:'Pre-Certification is required on inpatient services. $500 penalty applies if not obt'},{label:'Outpatient surgery facility',value:'30% coinsurance after deductible',note:'Pre-Certification required on surgical procedures. $500 penalty applies if not obtai'},{label:'Physician / surgeon fees',value:'30% coinsurance after deductible'}]},{title:'Other services',rows:[{label:'Home health care',value:'30% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained. 60 visits/Calendar'},{label:'Rehabilitation',value:'30% coinsurance after deductible'},{label:'Skilled nursing',value:'30% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained. 25 days/ Calendar'},{label:'Durable medical equipment',value:'30% coinsurance after deductible',note:'Pre-Certification applies to DME, Orthotics, and Prosthetics. $500 penalty applies i'},{label:'Hospice',value:'30% coinsurance after deductible',note:'Pre-Certification required for inpatient. $500 penalty applies if not obtained. 15 v'},{label:'Childbirth (facility)',value:'30% coinsurance after deductible',note:'Post-Certification required if stay exceeds 48 hours for vaginal delivery or 96 hour'}]}],
+ gold:[{title:'Doctor visits & tests',rows:[{label:'Primary care visit',value:'$35 copay, deductible does not apply'},{label:'Specialist visit',value:'$55 copay, deductible does not apply'},{label:'Preventive care, screening, immunization',value:'No charge',note:'You may have to pay for services that aren’t preventive. Ask your provider if the services you need are preventive. Then check w'},{label:'Diagnostic test (x-ray, blood work)',value:'20% coinsurance after deductible',note:'Labs performed during network office visit are included in office visit copay'},{label:'Imaging (CT, PET, MRI)',value:'20% coinsurance after deductible',note:'Pre-Certification is required on imaging. $500 penalty applies if not obtained.'}]},{title:'Prescriptions',rows:[{label:'Generic drugs',value:'Retail/Mail Order: $0 copay/ prescription, deductible does not apply',note:'Prior authorization may be required on certain prescription drugs. Be'},{label:'Preferred brand drugs',value:'Retail: $35 copay/ prescription, deductible does not apply'},{label:'Non-preferred brand drugs',value:'Retail: $75 copay / prescription, deductible does not apply'},{label:'Specialty drugs',value:'$200 copay /prescription, deductible does not apply'}]},{title:'Emergency & urgent care',rows:[{label:'Emergency room',value:'$500 copay, deductible does not apply',note:'$500 penalty for non-urgent services.'},{label:'Ambulance',value:'No Charge'},{label:'Urgent care',value:'$55 copay, deductible does not apply'}]},{title:'Hospital & surgery',rows:[{label:'Hospital room (facility fee)',value:'20% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained.'},{label:'Inpatient services',value:'20% coinsurance after deductible',note:'Pre-Certification is required on inpatient services. $500 penalty applies if not obt'},{label:'Outpatient surgery facility',value:'20% coinsurance after deductible',note:'Pre-Certification required on surgical procedures. $500 penalty applies if not obtai'},{label:'Physician / surgeon fees',value:'20% coinsurance after deductible'}]},{title:'Other services',rows:[{label:'Home health care',value:'20% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained. 60 visits/Calendar'},{label:'Rehabilitation',value:'20% coinsurance after deductible'},{label:'Skilled nursing',value:'20% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained. 25 days/ Calendar'},{label:'Durable medical equipment',value:'20% coinsurance after deductible',note:'Pre-Certification applies to DME, Orthotics, and Prosthetics. $500 penalty applies i'},{label:'Hospice',value:'20% coinsurance after deductible',note:'Pre-Certification required for inpatient. $500 penalty applies if not obtained.'},{label:'Childbirth (facility)',value:'20% coinsurance after deductible',note:'Post-Certification required if stay exceeds 48 hours for vaginal delivery or 96 hour'}]}],
+ hsa6000:[{title:'Doctor visits & tests',rows:[{label:'Primary care visit',value:'30% coinsurance after deductible'},{label:'Specialist visit',value:'30% coinsurance after deductible'},{label:'Preventive care, screening, immunization',value:'No charge',note:'You may have to pay for services that aren’t preventive. Ask your provider if the services you need are preventive. Then check w'},{label:'Diagnostic test (x-ray, blood work)',value:'30% coinsurance after deductible'},{label:'Imaging (CT, PET, MRI)',value:'30% coinsurance after deductible',note:'Pre-Certification is required on imaging. $500 penalty applies if not obtained. If y'}]},{title:'Prescriptions',rows:[{label:'Generic drugs',value:'Retail: 0% coinsurance / prescription after deductible',note:'Prior authorization may be required on certain prescription drugs. Benefits may var'},{label:'Preferred brand drugs',value:'Retail: 25% coinsurance / prescription after deductible'},{label:'Non-preferred brand drugs',value:'Retail: 45% coinsurance/ prescription after deductible'},{label:'Specialty drugs',value:'30% coinsurance/ prescription after deductible'}]},{title:'Emergency & urgent care',rows:[{label:'Emergency room',value:'30% coinsurance after deductible'},{label:'Ambulance',value:'30% coinsurance after deductible'},{label:'Urgent care',value:'30% coinsurance after deductible'}]},{title:'Hospital & surgery',rows:[{label:'Hospital room (facility fee)',value:'30% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained.'},{label:'Inpatient services',value:'30% coinsurance after deductible',note:'Pre-Certification is required on inpatient services. $500 penalty applies if not obt'},{label:'Outpatient surgery facility',value:'30% coinsurance after deductible',note:'Pre-Certification required on surgical procedures. $500 penalty applies if not obtai'},{label:'Physician / surgeon fees',value:'30% coinsurance after deductible'}]},{title:'Other services',rows:[{label:'Home health care',value:'30% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained. 60 visits/Calendar'},{label:'Rehabilitation',value:'30% coinsurance after deductible'},{label:'Skilled nursing',value:'30% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained. 25 days/ Calendar'},{label:'Durable medical equipment',value:'30% coinsurance after deductible',note:'Pre-Certification applies to DME, Orthotics, and Prosthetics. $500 penalty applies i'},{label:'Hospice',value:'30% coinsurance after deductible',note:'Pre-Certification required for inpatient. $500 penalty applies if not obtained. 15 v'},{label:'Childbirth (facility)',value:'30% coinsurance after deductible',note:'Post-Certification required if stay exceeds 48 hours for vaginal delivery or 96 hour'}]}],
+ platinum:[{title:'Doctor visits & tests',rows:[{label:'Primary care visit',value:'$25 copay, deductible does not apply'},{label:'Specialist visit',value:'$45 copay, deductible does not apply'},{label:'Preventive care, screening, immunization',value:'No charge',note:'You may have to pay for services that aren’t preventive. Ask your provider if the services you need are preventive. Then check w'},{label:'Diagnostic test (x-ray, blood work)',value:'20% coinsurance after deductible',note:'Labs performed during network office visit are included in office visit copay.'},{label:'Imaging (CT, PET, MRI)',value:'20% coinsurance after deductible',note:'Pre-Certification is required on imaging. $500 penalty applies if not obtained. If y'}]},{title:'Prescriptions',rows:[{label:'Generic drugs',value:'Retail/Mail Order: $0 copay/ prescription, deductible does not apply',note:'Prior authorization may be required on certain prescription drugs. Be'},{label:'Preferred brand drugs',value:'Retail: $35 copay/ prescription, deductible does not apply'},{label:'Non-preferred brand drugs',value:'Retail: $75 copay / prescription, deductible does not apply'},{label:'Specialty drugs',value:'$200 copay /prescription, deductible does not apply'}]},{title:'Emergency & urgent care',rows:[{label:'Emergency room',value:'20% coinsurance after deductible',note:'$500 penalty for non-urgent services.'},{label:'Ambulance',value:'No Charge'},{label:'Urgent care',value:'$45 copay, deductible does not apply'}]},{title:'Hospital & surgery',rows:[{label:'Hospital room (facility fee)',value:'20% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained.'},{label:'Inpatient services',value:'20% coinsurance after deductible',note:'Pre-Certification is required on inpatient services. $500 penalty applies if not obt'},{label:'Outpatient surgery facility',value:'20% coinsurance after deductible',note:'Pre-Certification required on surgical procedures. $500 penalty applies if not obtai'},{label:'Physician / surgeon fees',value:'20% coinsurance after deductible'}]},{title:'Other services',rows:[{label:'Home health care',value:'20% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained. 60 visits/ Calenda'},{label:'Rehabilitation',value:'20% coinsurance after deductible'},{label:'Skilled nursing',value:'20% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained. 25 days/Calendar Y'},{label:'Durable medical equipment',value:'20% coinsurance after deductible',note:'Pre-Certification applies on DME, Orthotics, and Prosthetics. $500 penalty applies i'},{label:'Hospice',value:'20% coinsurance after deductible',note:'Pre-Certification required for inpatient. $500 penalty applies if not obtained. 15 v'},{label:'Childbirth (facility)',value:'20% coinsurance after deductible',note:'Post-Certification required if stay exceeds 48 hours for vaginal delivery or 96 hour'}]}],
+ diamond:[{title:'Doctor visits & tests',rows:[{label:'Primary care visit',value:'$25 copay, deductible does not apply'},{label:'Specialist visit',value:'$50 copay, deductible does not apply'},{label:'Preventive care, screening, immunization',value:'No charge',note:'You may have to pay for services that aren’t preventive. Ask your provider if the services you need are preventive. Then check wh'},{label:'Diagnostic test (x-ray, blood work)',value:'30% coinsurance after deductible',note:'Labs performed during network office visit are included in office visit copay.'},{label:'Imaging (CT, PET, MRI)',value:'30% coinsurance after deductible',note:'Pre-Certification is required on imaging. $500 penalty applies if not obtained. If you need drugs to treat'}]},{title:'Prescriptions',rows:[{label:'Generic drugs',value:'Retail/Mail Order: $0 copay/ prescription, deductible does not apply',note:'Prior authorization may be required on certain prescription drugs. Be'},{label:'Preferred brand drugs',value:'Retail: $35 copay/ prescription, deductible does not apply'},{label:'Non-preferred brand drugs',value:'Retail: $75 copay / prescription, deductible does not apply'},{label:'Specialty drugs',value:'30% After deductible',note:'$700 gross cost limit per month. If you have outpatient surgery'}]},{title:'Emergency & urgent care',rows:[{label:'Emergency room',value:'30% coinsurance after deductible'},{label:'Ambulance',value:'No Charge'},{label:'Urgent care',value:'$50 copay, deductible does not apply'}]},{title:'Hospital & surgery',rows:[{label:'Hospital room (facility fee)',value:'30% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained.'},{label:'Inpatient services',value:'30% coinsurance after deductible',note:'Pre-Certification is required on inpatient services. $500 penalty applies if not obtained. If you are preg'},{label:'Outpatient surgery facility',value:'30% coinsurance after deductible',note:'Pre-Certification required on surgical procedures. $500 penalty applies if not obtained.'},{label:'Physician / surgeon fees',value:'30% coinsurance after deductible'}]},{title:'Other services',rows:[{label:'Home health care',value:'30% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained. 60 visits/Calendar Year.'},{label:'Rehabilitation',value:'30% coinsurance after deductible'},{label:'Skilled nursing',value:'30% coinsurance after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained. 25 days/ Calendar Year.'},{label:'Durable medical equipment',value:'30% coinsurance after deductible',note:'Pre-Certification applies to DME, Orthotics, and Prosthetics. $500 penalty applies if not obtained.'},{label:'Hospice',value:'30% coinsurance after deductible',note:'Pre-Certification required for inpatient. $500 penalty applies if not obtained. 15 visits/days per lifetim'},{label:'Childbirth (facility)',value:'30% coinsurance after deductible',note:'Post-Certification required if stay exceeds 48 hours for vaginal delivery or 96 hours for cesarean section'}]}],
+ hsa8500:[{title:'Doctor visits & tests',rows:[{label:'Primary care visit',value:'0% after deductible'},{label:'Specialist visit',value:'0% after deductible'},{label:'Preventive care, screening, immunization',value:'No charge',note:'You may have to pay for services that aren’t preventive. Ask your provider if the services you need are preventive. Then check w'},{label:'Diagnostic test (x-ray, blood work)',value:'0% after deductible'},{label:'Imaging (CT, PET, MRI)',value:'0% after deductible',note:'Pre-Certification is required on imaging. $500 penalty if not obtained. If you need drugs to treat your illnes'}]},{title:'Prescriptions',rows:[{label:'Generic drugs',value:'0% after deductible',note:'Prior authorization may be required on certain prescription drugs. Benefits may vary if more than a 30-day supply is n'},{label:'Preferred brand drugs',value:'0% after deductible'},{label:'Non-preferred brand drugs',value:'0% after deductible'},{label:'Specialty drugs',value:'0% after deductible'}]},{title:'Emergency & urgent care',rows:[{label:'Emergency room',value:'0% after deductible'},{label:'Ambulance',value:'0% after deductible'},{label:'Urgent care',value:'0% after deductible'}]},{title:'Hospital & surgery',rows:[{label:'Hospital room (facility fee)',value:'0% after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained.'},{label:'Inpatient services',value:'0% after deductible',note:'Pre-Certification is required on inpatient services. $500 penalty applies if not obtained. If you are pregnant'},{label:'Outpatient surgery facility',value:'0% after deductible',note:'Pre-Certification required on surgical procedures. $500 penalty applies if not obtained.'},{label:'Physician / surgeon fees',value:'0% after deductible'}]},{title:'Other services',rows:[{label:'Home health care',value:'0% after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained. 60 visits/Calendar Year.'},{label:'Rehabilitation',value:'0% after deductible'},{label:'Skilled nursing',value:'0% after deductible',note:'Pre-Certification required. $500 penalty applies if not obtained. 25 day limit per calendar year.'},{label:'Durable medical equipment',value:'0% after deductible',note:'Pre-Certification applies to DME, Orthotics, and Prosthetics. $500 penalty applies if not obtained.'},{label:'Hospice',value:'0% after deductible',note:'Pre-Certification required for inpatient. $500 penalty applies if not obtained. 15 visits/days per lifetime. I'},{label:'Childbirth (facility)',value:'0% after deductible',note:'Post-Certification required if stay exceeds 48 hours for vaginal delivery or 96 hours for cesarean section. $5'}]}],
+};
+/* The carrier's own public brochures (enrollment123.com/media/1579/Brochures, read 10 Dec 2026). */
+var AMST_SOB={bronze:'Bronze_sob_2027.pdf',silver:'Silver_sob_2027.pdf',gold:'Gold_sob_2027.pdf',
+ hsa6000:'HSA_6000_2027.pdf',platinum:'SOB_PLATINUM_2027.pdf',diamond:'DIAMOND_SOB_2027.pdf',hsa8500:'HSA_8500_sob.pdf'};
+var AMST_BASEURL='https://www.enrollment123.com/media/1579/Brochures/';
+var AMST_ENROLL='';   /* Jesse's OWN 1Enrollment link goes here. The link we were sent is keyed to another agent
+                         (Ginger Lichlyter) and enrolling through it may credit her - so nothing is hardcoded. */
+function amstDocs(k){ k=k||'bronze';
+  return [['Ameristead '+amstName(k)+' — summary of benefits',AMST_BASEURL+AMST_SOB[k]],
+          ['Prescription formulary (Phoenix)',AMST_BASEURL+'AH_Formulary.pdf'],
+          ['Find a Cigna PPO doctor',AMST.netUrl]]; }
+function amstDocsHTML(k){ return '<div style="font-size:11.5px;line-height:1.7"><b>Ameristead documents:</b> '
+  +amstDocs(k).map(function(d){ return '<a href="'+d[1]+'" target="_blank" rel="noopener">'+esc(d[0])+' ↗</a>'; }).join(' · ')+'</div>'; }
+/* The (i) bump-out for whichever Ameristead plan is picked. Rows are the carrier's own Summary of
+   Benefits wording, extracted from the filed 2027 SBCs. */
+function amstBen(k){ k=amstPlan({amstPlan:k});
+  return {code:'the Ameristead '+amstName(k)+' Summary of Benefits and Coverage (2027)',
+   key:[{label:'Network',value:AMST.net,note:'A self-funded employer-group plan that uses the Cigna PPO network. Always "Ameristead on the Cigna network" - never "Cigna\'s plan".'},
+    {label:'Deductible',value:AMST.ded[k],note:'In-network, individual / family. Embedded, and it runs on a calendar year.'},
+    {label:'Out-of-pocket max',value:AMST.oop[k],note:'In-network, individual / family.'},
+    {label:'Preventive care',value:'No charge',note:'In-network, deductible does not apply - the annual physical is covered. Out of network it is not covered at all.'},
+    {label:'Everyday care',value:AMST.vis[k]},
+    {label:'Prescriptions',value:amstRx(k)},
+    {label:'Price by age',value:'The same at every age',note:'Composite-rated: a 64-year-old pays what a 25-year-old pays. Verified at ages 25, 45, 64 and 67 on the carrier\'s own cost form.'},
+    {label:'Acceptance',value:'Medically underwritten - NOT guaranteed issue',note:'11 medical questions and 3 attestations. One Yes on any health question is a decline.'}],
+   sections:(AMST_BEN_SRC[k]||[]).concat([{title:'Not covered on any Ameristead plan',rows:[
+    {label:'Adult dental, adult routine eye care',value:'Not covered',note:'The obvious dental/vision cross-sell.'},
+    {label:'Weight loss programs',value:'Not covered',note:'GLP-1 use is also a knockout question, so there is no GLP-1 path here.'},
+    {label:'Hearing aids, acupuncture, bariatric surgery, cosmetic surgery',value:'Not covered'},
+    {label:'Infertility treatment, long-term care, private duty nursing, routine foot care',value:'Not covered'},
+    {label:'Non-emergency care outside the U.S.',value:'Not covered'},
+    {label:'Chiropractic',value:'Covered - 25 visits per plan year'}]}]),
+   notes:['NOT guaranteed issue: 11 medical questions (all must be No) and 3 attestations (all must be Yes). Question 11 covers chemotherapy, immunotherapy, biologics and GLP-1s. Blood pressure is NOT asked about.',
+    'The client must be self-employed with an EIN, or a W-2 employee sponsored by an employer. No EIN and no employer means no plan, however healthy they are. Ask this first.',
+    'BILLING AND DATES: the client\'s e-signature must be complete by the 20th at 11:59 p.m. Eastern or the effective date rolls one month. Bank-payment changes need written notice at least 15 days before the next debit. Annual plan changes run 1 November to 5 December; a member keeping the same plan needs no form.',
+    'A drug costing over $700 gross a month goes to the pharmacy benefit manager for review. Coverage depends on sourcing it under $700, and manufacturer coupons do not count toward that.',
+    'Pre-certification is required for inpatient stays, hospital facility services and certain imaging - $500 penalty if it is not obtained. Bronze, Gold and Platinum also charge a $500 penalty for non-urgent emergency-room use.',
+    'The posted formulary is the 2026 list and it is a scanned image, so it cannot be searched. Do not confirm that a specific drug is covered from it.',
+    'Diamond 4.1: the 2026 summary said "No Out of Network Coverage"; the current one prints an out-of-network column but the carrier portal shows none. Confirm with the carrier before promising out-of-network cover on Diamond.',
+    'Not available in '+AMST.noStates.split(' ').join(', ')+'.',
+    'The ManhattanLife products in an Ameristead column work as usual, and each still asks its own health questions.',
+    'Rates: '+AMST.src+'.']}; }
+/* ===== Ameristead Health (Jesse, 10 Dec 2026) — a base plan beside Triad-Cigna and Bright Life =====
+   Reached from the plain "Ameristead" link at the foot of the Decision tree (agent-only, like the Amerus pill).
+   COMPOSITE-RATED: the same monthly price at every age. Verified by posting ages 25, 45, 64 and 67 to the
+   carrier's own Bronze cost form on 10 Dec 2026 - all four returned $544.00. Rates read that day from
+   Ameristead's enrolment portal (1enrollment.com, account 1030830, product pages 52584/52585/52586/52587/
+   52598/52601/53107), and independently confirmed against the Rise Above carrier hub's published premiums
+   (7 of 7) and this project's own 2 December capture. Three sources, nothing moved.
+   NOT guaranteed issue: 11 medical questions and 3 attestations, and the applicant must be self-employed
+   with an EIN or a W-2 employee. Self-funded employer-group arrangement on the Cigna PPO network -
+   always "Ameristead on the Cigna network", never "Cigna's plan" (the standing naming rule). */
+var AMST_PLANS=['hsa8500','bronze','hsa6000','silver','diamond','gold','platinum'];
+var AMST={
+ name:{hsa8500:'HSA 8500',bronze:'Bronze',hsa6000:'HSA 6000',silver:'Silver',diamond:'Diamond 4.1',gold:'Gold',platinum:'Platinum 1.0'},
+ /* i = member only · s = member + spouse · c = member + children · f = family */
+ rates:{hsa8500:{i:426,s:589,c:549,f:789},  bronze:{i:544,s:856,c:753,f:1134},
+        hsa6000:{i:640,s:1012,c:889,f:1340},silver:{i:674,s:1067,c:945,f:1413},
+        diamond:{i:873,s:1372,c:1243,f:1687},gold:{i:941,s:1493,c:1309,f:1981},
+        platinum:{i:1003,s:1632,c:1563,f:2993}},
+ /* in-network individual / family; OON shown in the drawer */
+ ded:{hsa8500:'8,500 / 17,000',bronze:'8,000 / 16,000',hsa6000:'6,000 / 12,000',silver:'5,000 / 10,000',
+      diamond:'$0 / $0',gold:'3,000 / 6,000',platinum:'250 / 500'},
+ oop:{hsa8500:'8,500 / 17,000',bronze:'8,700 / 17,400',hsa6000:'7,000 / 14,000',silver:'8,700 / 17,400',
+      diamond:'6,000 / 12,000',gold:'6,000 / 12,000',platinum:'1,250 / 2,500'},
+ vis:{hsa8500:'0% after deductible for everything — the plan pays 100% once the deductible is met',
+      bronze:'$50 primary care · $120 specialist · $100 urgent care · $500 ER',
+      hsa6000:'30% after deductible across the board',
+      silver:'$40 primary care · $80 specialist · $60 urgent care · ER 30% after deductible',
+      diamond:'$25 primary care · $50 specialist · $50 urgent care · no deductible at all',
+      gold:'$35 primary care · $55 specialist · $55 urgent care · $500 ER',
+      platinum:'$25 primary care · $45 specialist · $45 urgent care · ER 20% after deductible'},
+ rx:{hsa8500:'No copays — prescriptions run through the deductible',
+     hsa6000:'Generic 0% after deductible · preferred 25% · non-preferred 45% · specialty 30% · no mail order',
+     _copay:'Generic $0 · preferred brand $35 · non-preferred $75 · specialty $200 (mail order $0 / $105 / $225)'},
+ states:'AK AL AR AZ CA CO CT DC DE FL GA IA ID IL IN KS KY LA MD ME MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK PA RI SC SD TN TX UT VA WI WV WY',
+ noStates:'HI MA OR VT WA',
+ net:'Cigna PPO', netUrl:'https://hcpdirectory.cigna.com/web/public/consumer/directory/search',
+ cutoff:'Client e-sign complete by the 20th at 11:59 p.m. Eastern — late rolls one month',
+ src:'Ameristead enrolment portal, 10 December 2026 (2027 rate year)'
+};
+function amstName(k){ return AMST.name[String(k||'bronze')]||'Bronze'; }
+function amstPlan(c){ var k=String((c&&c.amstPlan)||'bronze'); return AMST.rates[k]?k:'bronze'; }
+function amstSold(st){ return AMST.states.split(' ').indexOf(String(st||'').toUpperCase())>=0; }
+function amstOn(){ return !!(S.amstOn||S.lineup==='amst'); }
+function amstRx(k){ return AMST.rx[k]||AMST.rx._copay; }
+/* Composite — age is never read. Returns {price,note} like every other product. */
+function pAMST(hh,c){ var k=amstPlan(c), r=AMST.rates[k];
+  var st=String((S.client||{}).state||'').toUpperCase();
+  if(st&&!amstSold(st)) return {price:null,note:'Ameristead is not available in '+st+' (not sold in '+AMST.noStates.split(' ').join(', ')+')'};
+  var v=r&&r[hh||'i'];
+  if(v==null) return {price:null,note:'Ameristead: no rate for this household'};
+  return {price:v,note:'Same price at every age. '+AMST.net+' network · deductible '+AMST.ded[k]+' · out-of-pocket '+AMST.oop[k]
+    +'. Not guaranteed issue: 11 medical questions and 3 attestations, and the client must be self-employed with an EIN or W-2 employed.'};
+}
+/* Ameristead on or off for this client — the same shape as amerusQuote(). */
+function amstQuote(on){ S.amstOn=!!on;
+  var ak='bronze'; try{ ak=amstPlan(effCfg(chosenTier())||{}); }catch(e){}   /* a column not set up yet must not throw */
+  if(on){ S.treePick={lineup:'amst',tab:'better',label:'Ameristead '+amstName(ak),route:'amst',manual:true,at:new Date().toISOString()};
+    if(S.lineup!=='amst') pbApplyLineup('amst'); S.activeTab='better'; autosave(); goStep('quote'); }
+  else { if(S.lineup==='amst') pbApplyLineup('mh');
+    if(S.treePick&&S.treePick.lineup==='amst') S.treePick=null; autosave(); }
+  if(typeof renderCarrierStrip==='function') renderCarrierStrip();
+}
 function pTRIAD(age,hh,plan){
   if(!TRI) return {price:null,note:'Triad-Cigna rates loading'};
   var bk=triadBook(), pl=bk.plans['Triad Cigna '+plan]; if(!pl) return {price:null,note:'Triad-Cigna plan '+plan+' not found'};
@@ -3432,6 +3544,7 @@ function brochFor(f,c,agentGeneral){ var st=(S.client.state||'').toUpperCase(); 
 /* Jesse, 6 Dec: every document we hold for a product - brochure, summary of benefits, drug list, provider search - at the
    top of its (i) slide-out, so they're there while pricing. [label, url, agentOnly] */
 function prodDocs(f,c){ var L=[], add=function(l,u,a){ if(u&&!L.some(function(x){ return x[1]===u; })) L.push([l,u,!!a]); };
+  if(f==='amst'){ amstDocs(amstPlan(effCfg(chosenTier())||{})).forEach(function(d){ add(d[0],d[1],false); }); return L; }
   if(f==='amerus'){ AMERUS_DOCS.forEach(function(d){ add(d[0],d[1],/questions/i.test(d[0])); }); return L; }
   if(f==='triad'){ var tp=String((c&&c.triadPlan)||'7350');
     add('Summary of benefits (SBC) — '+tp,triadDrive(TRIAD_SBC[tp]||TRIAD_SBC['7350'])); add('Drug list — summary',triadDrive(TRIAD_FORMULARY_SUM)); add('Drug list — full',triadDrive(TRIAD_FORMULARY));
@@ -3594,7 +3707,7 @@ function enrollTextPlain(t){ t=t||chosenTier()||S.activeTab||'best'; var c=effCf
     if(p.k==='afc') lines.push('Affordable Choice (your core health plan)');
     else if(p.k==='base'&&c.base==='aca') return;   /* they apply for the marketplace plan themselves - it's its own line below */
     else if((p.k==='base'&&c.base==='amaze')||p.k==='amz') lines.push('Amaze telehealth (your everyday care)'+(amazeLink()?' — sign up: '+amazeLink():''));
-    else if(p.k==='base') lines.push((c.base==='amerus'?'Amerus VL 500 (First Health)':c.base==='triad'?'Triad-Cigna PPO '+(c.triadPlan||'7350'):c.base==='lifex'?'LifeX PPO':c.base==='brightlife'?blPlanName(c):'Health plan')+' (your core health plan)');
+    else if(p.k==='base') lines.push((c.base==='amst'?'Ameristead '+amstName(amstPlan(c))+' (Cigna PPO)':c.base==='amerus'?'Amerus VL 500 (First Health)':c.base==='triad'?'Triad-Cigna PPO '+(c.triadPlan||'7350'):c.base==='lifex'?'LifeX PPO':c.base==='brightlife'?blPlanName(c):'Health plan')+' (your core health plan)');
     else lines.push(sl?sl.name:String(p.name||'').split(' — ')[0]); });
   LB.forEach(function(x){ lines.push((x.face?'$'+x.face.toLocaleString('en-US')+' ':'')+'Living Benefits'+(both?' for '+x.who:'')+' ('+x.carrier+')'); });
   var P=[];
@@ -3811,6 +3924,7 @@ function buildTierProducts(c,byKey,extras){
   }
   if(c.base==='lifex') add('base','Health Plan — LifeX '+(c.lifexPlan||'$500 PPO'), pLIFEX(age,hh,c.lifexPlan||'$500 PPO'));
   else if(c.base==='brightlife') add('base','Health Plan — '+blPlanName(c), pBL(age,hh,c.blPlan||BL_DEFAULT,c));
+  else if(c.base==='amst') add('base','Health Plan — Ameristead '+amstName(amstPlan(c))+' (Cigna PPO)', pAMST(hh,c));
   else if(c.base==='amerus') add('base','Health Plan — Amerus VL 500 (First Health)'+(c.amDV?' + Humana dental & vision':''), pAMERUS(hh,c));
   else if(c.base==='aca') add('base','ACA marketplace plan — theirs, after subsidy (not sold by us)', {price:acaNetPrem()>0?Math.round(acaNetPrem()*100)/100:null,note:acaNetPrem()>0?'':'Add the marketplace premium on the ACA panel'});
   else if(c.base==='amaze') add('base','Amaze telehealth — care access, not insurance', {price:AMAZE_MO,note:''});   /* Virtual Basic (Jesse, 2 Nov): Amaze's $99 counts in the package price */
@@ -6136,7 +6250,7 @@ function recGap(){ return gapOf(S.rec,S.elected); }
 function prodName(p){ var C=S.client||{}, f=function(n){ n=String(n||'').trim().split(/\s+/)[0]; return n?' ('+n+')':''; };
   if(p&&p.k==='lbp') return 'Living benefits — primary'+f(C.pname); if(p&&p.k==='lbs') return 'Living benefits — spouse'+f(C.sname); if(p&&p.k==='lbx') return 'Living benefits — additional';
   var sl=p&&p.k&&p.k!=='base'&&typeof PB_SLOTS!=='undefined'?PB_SLOTS.filter(function(x){ return x.k===p.k; })[0]:null; return sl?sl.name:((p&&p.name)||''); }   /* the card's own names */
-var BASE_NAME={amerus:'Amerus',afc:'ManhattanLife',triad:'Triad-Cigna',brightlife:'Bright Life',lifex:'LifeX',aca:'ACA',amaze:'Amaze'};
+var BASE_NAME={amst:'Ameristead',amerus:'Amerus',afc:'ManhattanLife',triad:'Triad-Cigna',brightlife:'Bright Life',lifex:'LifeX',aca:'ACA',amaze:'Amaze'};
 function gapOf(R,E,miss){ var out=[]; if(!R||!E) return out; miss=miss||'Declined';
   /* Jesse, 9 Nov: a different base plan from the one presented is always on the page, whatever the price */
   var xb=R.cfg&&E.cfg&&planBase(R.cfg)!==planBase(E.cfg);
@@ -6550,7 +6664,7 @@ function carePlan(t){ var c=t&&S.cfg&&S.cfg[t==='actual'?(S.actual||{}).from:t],
   /* Affordable Choice dropped from a ManhattanLife plan (27 Nov): not the Affordable Choice card - no First Health front-desk line,
      no CareGuide, no EasyCare2go telehealth (PGBR 1126); the add-on services (Rx Valet, Careington) come through o.m / o.md */
   if((!b||b==='afc')&&t){ var pk=S.packages&&S.packages[t]; if(pk&&(pk.products||[]).some(function(p){ return (+p.monthly||0)>0; })&&!afcInPk({products:(pk.products||[]).filter(function(p){ return (+p.monthly||0)>0; })})) return 'ManhattanLife'; }
-  return !b||b==='afc'?'ml':({amerus:'Amerus',triad:'Triad-Cigna (USA Health)',brightlife:'Bright Life',lifex:'LifeX',aca:'ACA marketplace plan',amaze:'Amaze'})[b]||'ml'; }
+  return !b||b==='afc'?'ml':({amst:'Ameristead',amerus:'Amerus',triad:'Triad-Cigna (USA Health)',brightlife:'Bright Life',lifex:'LifeX',aca:'ACA marketplace plan',amaze:'Amaze'})[b]||'ml'; }
 function careCardData(){ var I=S.intake||{}, C=S.client||{}, R=reviewState(), slot={me:'md',sp:'sd',kid:'kd'};
   if(!R.cardId){ R.cardId=Math.random().toString(36).slice(2,10); autosave(); }   /* this client's card: its own saved copy on any device */
   var o={i:R.cardId}, et0=enrolledTier();
@@ -6801,6 +6915,7 @@ var NET_SEARCH={
 /* The doctor network of a package: Cigna (Triad), Bright Life by plan (VL = PHCS, the rest Cigna), ManhattanLife = First Health. LifeX and the ACA have none here. */
 function netOf(t){ if(!t||!S.packages||!S.packages[t]) return null; var c=effCfg(t)||{}, b=c.base;
   if(b==='triad') return NET_SEARCH.cigna;
+  if(b==='amst') return NET_SEARCH.cigna;   /* Ameristead rents the Cigna PPO network */
   if(b==='amerus') return NET_SEARCH.fh;   /* Amerus VL 500 rents First Health */
   if(b==='brightlife'){ var pl=(typeof BLR!=='undefined'&&BLR&&BLR.plans)?BLR.plans[c.blPlan||BL_DEFAULT]:null; return pl&&pl.net==='PHCS'?NET_SEARCH.phcs:NET_SEARCH.cigna; }
   if(b&&NONMH[b]) return null;
@@ -7423,7 +7538,7 @@ function amerusQuote(on){ S.amerusOn=!!on;
 /* Build Quote follows the strip: ManhattanLife red, Cigna not red -> every package on the Cigna base (Kyle's Cigna
    lineup: HI Select sized to the deductible, cancer only with a family history). Anything else leaves the lineup alone,
    except undoing a Triad-Cigna start the strip made on an earlier build. */
-function csRouteQuote(){ var was=S.csRouted; S.csRouted=false; if(!CARRIER_STRIP_ON) return; if(S.amerusOn&&S.lineup==='amerus') return;   /* Jesse, 7 Dec: once Amerus is picked for this client it stays until the agent takes it off */ var v=csVerdicts();
+function csRouteQuote(){ var was=S.csRouted; S.csRouted=false; if(!CARRIER_STRIP_ON) return; if(S.amstOn&&S.lineup==='amst') return;   /* same rule as Amerus: a manual Ameristead pick stays until the agent takes it off */ if(S.amerusOn&&S.lineup==='amerus') return;   /* Jesse, 7 Dec: once Amerus is picked for this client it stays until the agent takes it off */ var v=csVerdicts();
   if(v.ml.lvl==='red'&&v.cg.lvl!=='red'&&v.cg.lvl!=='none'){ chosenKeep(); S.lineup='cg'; ['good','better','best'].forEach(pbResetTier); S.csRouted=true; }
   else if(was&&S.lineup==='cg'){ chosenKeep(); S.lineup='mh'; ['good','better','best'].forEach(pbResetTier); } }
 (function(){ var host=$('step-intake'), tmr=null; if(!host||!CARRIER_STRIP_ON) return;
@@ -8945,7 +9060,8 @@ function renderTree(){ var host=$('dtHost'); if(!host) return; var C=S.client||{
   var rec='<div class="dt-card dt-rec"><div class="dt-h">★ Right fit for this client</div><div class="dt-pick">'+esc(R.label)+(R.price>0?' <span>'+fmt(R.price)+'/mo</span>':'')+' '+dtVs(F,({ml:(R.tab==='best'?P.comp:R.tab==='good'?P.ess:P.core),mlE:P.ess,cg:P.cg,bl:P.bl})[R.id]||R.price,true)+'</div><ul class="dt-because">'+R.why.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>'
     +(R.alts.length?'<div class="dt-alts">Also show: '+R.alts.map(function(a){ return '<b>'+esc(a.label)+'</b>'+(a.price>0?' '+fmt(a.price)+'/mo':''); }).join(' · ')+'</div>':'')+'<div class="dt-acts">'+go+'</div></div>';
   host.innerHTML='<div class="sectitle"><span class="dot">●</span> Coverage Decision Tree <small style="font-family:inherit;font-weight:600;color:var(--muted);font-size:13px">— agent only · built from the Intake · a suggestion, not an underwriting decision</small></div>'
-    +big+tree+rec+'<div class="rfcheck"><b>Agent check before quoting:</b> state availability, current plan documents, eligibility, effective dates and total cost. Prices are the builder’s defaults for '+esc(String(C.state).toUpperCase())+', age '+ratingAge()+'.</div>';
+    +big+tree+rec+'<div class="rfcheck"><b>Agent check before quoting:</b> state availability, current plan documents, eligibility, effective dates and total cost. Prices are the builder’s defaults for '+esc(String(C.state).toUpperCase())+', age '+ratingAge()+'.</div>'
+    +'<div style="text-align:right;margin-top:10px"><a href="#" data-amstgo="1" style="font:inherit;font-size:12px;color:var(--muted);text-decoration:none">Ameristead</a></div>';
   host.querySelectorAll('[data-dtyn]').forEach(function(b){ b.onclick=function(){ dtState()[b.dataset.dtyn]=b.dataset.v; autosave(); renderTree(); }; });
   host.querySelectorAll('[data-dtclr]').forEach(function(a){ a.onclick=function(e){ e.preventDefault(); delete dtState()[a.dataset.dtclr]; autosave(); renderTree(); }; });
   host.querySelectorAll('[data-dtc]').forEach(function(x){ x.onchange=function(){ var k=x.dataset.dtc; if(k==='mm'){ S.rightFit=S.rightFit||{}; S.rightFit.mm=x.checked; } else dtState()[k]=x.checked; autosave(); renderTree(); }; });
@@ -8954,6 +9070,7 @@ function renderTree(){ var host=$('dtHost'); if(!host) return; var C=S.client||{
   var tp=R.lineup?{lineup:R.lineup,tab:R.tab,label:R.label,route:R.id}:null, was=S.treePick;
   if(was&&(was.manual?was.route!==R.id:(!tp||was.lineup!==tp.lineup||was.tab!==tp.tab))){ S.treePick=tp?Object.assign(tp,{at:new Date().toISOString()}):null; autosave(); }
   host.querySelectorAll('[data-amgo]').forEach(function(b){ b.onclick=function(e){ e.preventDefault(); amerusQuote(true); }; });
+  host.querySelectorAll('[data-amstgo]').forEach(function(b){ b.onclick=function(e){ e.preventDefault(); amstQuote(true); }; });
   host.querySelectorAll('[data-dtq]').forEach(function(b){ b.onclick=function(){ var o=R.opts[b.dataset.dtq]; if(!o||!o.lineup) return;
     S.treePick={lineup:o.lineup,tab:o.tab,label:o.label,route:R.id,manual:o.id!==R.id,at:new Date().toISOString()};
     if(S.lineup!==o.lineup) pbApplyLineup(o.lineup); S.activeTab=o.tab; autosave(); goStep('quote'); }; });
@@ -9026,7 +9143,7 @@ function renderEnroll(){
   var rows=(pk.products||[]).filter(function(p){ return (+p.monthly||0)>0; }), groups={}, order=[];
   rows.forEach(function(p){ var g=carrierOf(p); if(!groups[g]){ groups[g]=[]; order.push(g); } groups[g].push(p); });
   var total=rows.reduce(function(s2,p){ return s2+(+p.monthly||0); },0);
-  var sname=function(p){ var sl=PB_SLOTS.filter(function(x){ return x.k===p.k; })[0]; return p.k==='base'?(c.base==='lifex'?'LifeX health plan':c.base==='brightlife'?blPlanName(c):c.base==='aca'?'Their ACA plan'+(acaIn().plan?' — '+acaIn().plan:''):c.base==='amaze'?'Amaze telehealth':'Triad-Cigna PPO'):(sl?sl.name:p.name); };
+  var sname=function(p){ var sl=PB_SLOTS.filter(function(x){ return x.k===p.k; })[0]; return p.k==='base'?(c.base==='amst'?'Ameristead '+amstName(amstPlan(c))+' health plan':c.base==='amerus'?'Amerus VL 500 health plan':c.base==='lifex'?'LifeX health plan':c.base==='brightlife'?blPlanName(c):c.base==='aca'?'Their ACA plan'+(acaIn().plan?' — '+acaIn().plan:''):c.base==='amaze'?'Amaze telehealth':'Triad-Cigna PPO'):(sl?sl.name:p.name); };
   var h='<div class="enroll-card">'
     +'<div class="en-hd"><div><div class="en-nm">'+esc(name)+'</div><div class="en-pk">Enrolling: <b>'+(useA?esc(planLabel(actualSnap())):esc(planLabel(pkSnap(t)||{name:tierDisp(t)})))+'</b>'+(useA&&S.actual.how==='edited'?' <i>with plan edits</i>':'')+(chosenTier()?'':' <span class="en-warn">— no package chosen yet; showing '+esc(tierDisp(t))+'. Mark the client’s choice on the builder or in Client View.</span>')+'</div></div>'
     +'<div class="en-tot"><span>Monthly</span><b>'+fmt2(total)+'</b></div></div>';
@@ -9339,6 +9456,7 @@ function celebrate(kind,label){ try{
 var NONMH={lifex:{name:'LifeX',full:'LifeX $500 PPO',url:function(){ return LIFEX_URL; },lab:'LifeX — 1Enrollment client enrollment'},
   triad:{name:'Triad-Cigna',full:'Triad-Cigna PPO',url:function(){ return CIGNA_URL; },lab:'Triad-Cigna PPO (USA Health) — 1Enrollment'},
   brightlife:{name:'Bright Life',full:'a Bright Life health plan',url:function(){ return BL_URL; },lab:'Bright Life — client application'},
+  amst:{name:'Ameristead',full:'an Ameristead plan on the Cigna network',url:function(){ return AMST_ENROLL||'https://www.1enrollment.com/manage'; },lab:'Ameristead — 1Enrollment client enrollment (use YOUR OWN agent link)'},
   amerus:{name:'Amerus',full:'Amerus VL 500 on First Health',url:function(){ return 'https://drive.google.com/file/d/1khZuaZ64KXI0uU0Binge_0tgVNzx6wyH/view'; },lab:'Amerus — VL 500 brochure (enroll in the Amerus agent portal)'}};
 function tierNonMh(t){ var b=t&&effCfg(t).base; return (b&&NONMH[b])?NONMH[b]:null; }
 function nonMhNotice(t){ var N=tierNonMh(t); if(!N) return; var first=((S.client.pname||'').trim().split(/\s+/)[0])||'your client';
@@ -10167,7 +10285,7 @@ function presentScriptTokens(t){ var T=presentTokens(t), C=S.client||{}, I=S.int
   (pk.products||[]).filter(function(x){ return (+x.monthly||0)>0&&!isLBk(x.k); }).forEach(function(x){ var full=String(x.name||''), head=full.split(' — ')[0], tail=full.split(' — ').pop();
     if(x.k==='afc') spoken.unshift(tail+' health plan');
     else if(x.k==='sdr') spoken.push('the Specified Disease rider for the worst case');   /* only when it is actually on the plan */
-    else if(x.k==='base') spoken.unshift((c.base==='lifex'?'LifeX':c.base==='brightlife'?'Bright Life':'Triad-Cigna PPO')+' health plan');
+    else if(x.k==='base') spoken.unshift((c.base==='amst'?'Ameristead '+amstName(amstPlan(c)):c.base==='amerus'?'Amerus VL 500':c.base==='lifex'?'LifeX':c.base==='brightlife'?'Bright Life':'Triad-Cigna PPO')+' health plan');
     else if(x.k==='dvh') spoken.push(head);
     else if(x.k==='acc') spoken.push('ER/accident coverage');
     else if(x.k==='gap') spoken.push('out-of-pocket protection');
@@ -11136,6 +11254,10 @@ function pbAmt(a){ return a.map(function(v){ return [v, v? '$'+Number(v).toLocal
 function pbControls(k,c){
   if(k==='base'&&c.base==='aca') return '<div style="font-size:11.5px;color:var(--muted)">The client’s own marketplace plan — we don’t sell it; its premium comes from the ACA panel so the total is what they’d really pay. Hospital Indemnity + Out-of-Pocket are sized to the ACA deductible: the deductible buster. <i>Always say you checked ACA first.</i></div>';
   if(k==='base'&&c.base==='amaze') return '<div style="font-size:11.5px;color:var(--muted)">Amaze is care access — virtual doctor and urgent care — not hospital insurance. First recheck ACA savings, Medicaid and CHIP.</div>'+(S.lineup==='vb'&&(S.cfg&&S.cfg.best===c)?'<div style="font-size:11.5px;color:var(--maroon)">Too unhealthy for this, or needs real medical? → the exception path: talk to your manager/mentor about guaranteed acceptance.</div>':'');
+  if(k==='base'&&c.base==='amst'){ var ahk=householdKey(), ak=amstPlan(c);
+    return '<div class="f">Plan<select data-f="amstPlan">'+pbOpts(AMST_PLANS.map(function(n){ return [n,amstName(n)+' — $'+AMST.rates[n][ahk]+'/mo · deductible '+AMST.ded[n]]; }),ak)+'</select></div>'
+      +'<div style="font-size:11.5px;color:var(--muted)">'+esc(AMST.vis[ak])+'<br>Prescriptions: '+esc(amstRx(ak))+'<br>Out-of-pocket '+esc(AMST.oop[ak])+' · <b>the same price at every age</b>.</div>'
+      +'<div style="font-size:11.5px;color:var(--maroon)"><b>Not guaranteed issue.</b> 11 medical questions and 3 attestations — one Yes on any health question is a decline. The client must be <b>self-employed with an EIN or a W-2 employee</b>. '+esc(AMST.cutoff)+'.</div>'; }
   if(k==='base'&&c.base==='amerus') return '';   /* Jesse, 6 Dec: the plan facts live in the (i) slide-out, not on the card */
   if(k==='base'&&c.base==='lifex') return '<div class="f">LifeX plan<select data-f="lifexPlan">'+pbOpts([['$500 PPO','$500 copay PPO']],'$500 PPO')+'</select></div><div style="font-size:11.5px;color:var(--muted)">The $500 copay PPO is the only LifeX plan we show — the others just create confusion.</div>'
     +'<div style="font-size:11.5px;color:var(--maroon)">Screen with the LifeX questionnaire first — pregnancy is a decline. The client becomes a W-2 employee of LifeX.</div>';
@@ -11240,11 +11362,11 @@ function pbReprice(){ autoPriceTiers(); fill(); compute(); autosave(); }
 var BEN_DATA={}, BEN_VIEW=[];
 var BEN_FILE={amz:'amaze',mec:'mec',afc:'afc',sdr:'sdr',his:'his',acc:'acc',gap:'gap',chas:'chas',hhc:'hhc',dvh:'dvh',lbp:'lb',lbs:'lb'};
 function benFileFor(k,c){ if((k==='lbp'||k==='lbs')&&c.lb&&c.lb[k.slice(2)]&&(lbManual(c.lb[k.slice(2)].carrier)||c.lb[k.slice(2)].carrier==='iule')) return null;   /* no brochure for an Other carrier */
-  if(k==='base') return c.base==='amerus'?'amerus':c.base==='lifex'?'lifex':c.base==='triad'?'triad':c.base==='brightlife'?'brightlife':c.base==='amaze'?'amaze':null;   /* Virtual Basic's base IS Amaze (Jesse, 21 Nov: its (i) was missing) */ if(k==='hhc'&&hhcIsSelect()) return 'hhcs'; if(k==='dvh'&&dentalCo()==='sparkle') return 'sparkle'; if(k==='dvh'&&dvhIs7016()) return 'dvh7016'; if(k==='acc'&&accPaid()) return accKind()==='leg'?'paidleg':'paid'; return BEN_FILE[k]||null; }
+  if(k==='base') return c.base==='amst'?'amst':c.base==='amerus'?'amerus':c.base==='lifex'?'lifex':c.base==='triad'?'triad':c.base==='brightlife'?'brightlife':c.base==='amaze'?'amaze':null;   /* Virtual Basic's base IS Amaze (Jesse, 21 Nov: its (i) was missing) */ if(k==='hhc'&&hhcIsSelect()) return 'hhcs'; if(k==='dvh'&&dentalCo()==='sparkle') return 'sparkle'; if(k==='dvh'&&dvhIs7016()) return 'dvh7016'; if(k==='acc'&&accPaid()) return accKind()==='leg'?'paidleg':'paid'; return BEN_FILE[k]||null; }
 function benCol(k,c){ switch(k){
   case 'mec': return String(c.mec||'1'); case 'afc': return c.afc; case 'acc': return String(c.acc||1); case 'hhc': return c.hhc; case 'dvh': return String((c.dvh&&c.dvh.max)||'');
   case 'lbp': return (c.lb&&c.lb.p&&c.lb.p.carrier)||'moo'; case 'lbs': return (c.lb&&c.lb.s&&c.lb.s.carrier)||'moo';
-  case 'base': return c.base==='amaze'?'*':c.base==='lifex'?(c.lifexPlan||'$500 PPO'):c.base==='brightlife'?(c.blPlan||BL_DEFAULT):('Triad Cigna '+(c.triadPlan||'7350'));
+  case 'base': return c.base==='amst'?amstPlan(c):c.base==='amerus'?'*':c.base==='amaze'?'*':c.base==='lifex'?(c.lifexPlan||'$500 PPO'):c.base==='brightlife'?(c.blPlan||BL_DEFAULT):('Triad Cigna '+(c.triadPlan||'7350'));
   default: return '*'; } }
 /* The model reads a few derived option names the saved config doesn't carry: which Humana dental version the
    client's state gets (PPO, or TRP in AK GA LA SD TX WV). */
@@ -11262,6 +11384,7 @@ function benView(d,f,t,k){ var c=effCfg(t), st=(S.client.state||'').toUpperCase(
   if(k==='lbp'||k==='lbs'){ var lc=c.lb[k.slice(2)]||{}; sum=lbManual(lc.carrier)?lbFaceLabel(lc.face)+(lbTypeTag(lc)?' ·'+lbTypeTag(lc):'')+' · '+lbCarName(lc):'$'+Number(lc.face||0).toLocaleString('en-US')+' '+lbKindShort(lc.carrier)+' · '+(lc.carrier==='americo'?'Americo':lbIsIul(lc.carrier)?'Mutual of Omaha IUL Express':'Mutual of Omaha'); }
   return {f:f,t:t,k:k,col:col,no:no,nob:nob,miss:miss,title:d.name,sub:({good:'Essential',better:'Complete',best:'Comprehensive',actual:'What they have'}[t]||t)+' · '+sum,st:st,m:m,cfg:JSON.stringify(c)}; }
 function benOpen(t,k){ var c=effCfg(t), f=benFileFor(k,c); if(!f) return;
+  if(f==='amst'){ var ak=amstPlan(c); BEN_VIEW=[{f:f,t:t,k:k,title:'Ameristead '+amstName(ak),sub:AMST.net+' · the same price at every age',st:(S.client.state||'').toUpperCase(),m:amstBen(ak),missing:true}]; benRender(); return; }
   if(f==='amerus'){ BEN_VIEW=[{f:f,t:t,k:k,title:'Amerus VL 500',sub:'First Health network · guaranteed issue',st:(S.client.state||'').toUpperCase(),m:AMERUS_BEN,missing:true}]; benRender(); return; }
   var st=(S.client.state||'').toUpperCase();
   benLoad(f).then(function(d){
@@ -11537,7 +11660,8 @@ var TIER_NAME={};
 var TIER_NAME0={good:'Essential',better:'Complete',best:'Comprehensive'};
 ['good','better','best'].forEach(function(t){ Object.defineProperty(TIER_NAME,t,{enumerable:true,get:function(){ try{ if(S&&S.lineup==='custom'){ var c=S.cfg&&S.cfg[t]; if(c&&c.pick&&c.pick.short) return c.pick.short; } }catch(e){} return TIER_NAME0[t]; }}); });
 /* The ACA and Virtual Basic lineups aren't Essential / Complete / Comprehensive - the client reads what each column is (Kyle, 4 Nov). */
-var LINEUP_NAMES={amerus:{good:['Amerus Essential','VL 500 + ManhattanLife Essential add-ons'],better:['Amerus Complete','VL 500 + ManhattanLife Complete add-ons'],best:['Amerus Comprehensive','VL 500 + ManhattanLife Comprehensive add-ons']},aca:{get good(){ return ['ACA + accident',accName()]; },better:['ACA + deductible buster','Hospital + Out-of-Pocket'],best:['ACA + deductible buster + dental','Deductible buster + dental']},
+var LINEUP_NAMES={amst:{good:['Ameristead Essential','Ameristead + ManhattanLife Essential add-ons'],better:['Ameristead Complete','Ameristead + ManhattanLife Complete add-ons'],best:['Ameristead Comprehensive','Ameristead + ManhattanLife Comprehensive add-ons']},
+  amerus:{good:['Amerus Essential','VL 500 + ManhattanLife Essential add-ons'],better:['Amerus Complete','VL 500 + ManhattanLife Complete add-ons'],best:['Amerus Comprehensive','VL 500 + ManhattanLife Comprehensive add-ons']},aca:{get good(){ return ['ACA + accident',accName()]; },better:['ACA + deductible buster','Hospital + Out-of-Pocket'],best:['ACA + deductible buster + dental','Deductible buster + dental']},
   vb:{good:['The ACA plan','The marketplace plan alone'],better:['Virtual Basic A','Real out-of-pocket protection','healthy, but funds are tight'],best:['Virtual Basic B','Basic protection','unhealthy, and funds are very tight']}};
 /* "▶ Present Comprehensive Plan" - the plan's name in italics; one label for the builder's button and the one under Send the quote */
 /* Jesse, 4 Nov: the button names what is being presented - "Present Bright Life plan", "Present Manhattan plan",
@@ -11548,6 +11672,7 @@ var LINEUP_NAMES={amerus:{good:['Amerus Essential','VL 500 + ManhattanLife Essen
 function planName(t){ var c={}; try{ c=effCfg(t)||{}; }catch(e){}   /* a column not set up yet reads as Manhattan, never crashes */
   var b=c.base||'afc', LN=(LINEUP_NAMES[S.lineup]||{})[t];
   if(b==='brightlife') return 'Bright Life'; if(b==='triad') return 'Triad Cigna'; if(b==='lifex') return 'LifeX'; if(b==='amerus') return LN?LN[0]:'Amerus VL 500';
+  if(b==='amst') return LN?LN[0]:'Ameristead '+amstName(amstPlan(c));
   if(b==='afc') return 'ManhattanLife '+(TIER_NAME0[(c.pick&&c.pick.t)||t]||'');
   if(LN) return LN[0].replace(/^The /,'');
   if(S.lineup==='custom'&&c.pick&&c.pick.short) return c.pick.short;
@@ -11641,7 +11766,7 @@ function pbColHTML(T,anc){ var t=T[0], act=(t==='actual'), st=(S.client.state||'
       if(k==='amz'&&(isMH||c.base==='amaze'||c.base==='aca')) return;   /* Amaze rides with a major-medical plan, never a ManhattanLife one */
       if(k==='mec'){ if(!mecFits(c,st)) return; if(!c.mec||dropped.indexOf('mec')>=0){ addable.push(sl); return; } }
       if(k==='base'&&isMH) return; if((k==='afc'||k==='sdr')&&!isMH) return;
-      if(k==='base') sl={k:'base',name:c.base==='amerus'?'Amerus VL 500 health plan':c.base==='lifex'?'LifeX health plan':c.base==='brightlife'?'Bright Life health plan':c.base==='aca'?'Their ACA plan':c.base==='amaze'?'Amaze telehealth':'Triad-Cigna PPO'};
+      if(k==='base') sl={k:'base',name:c.base==='amst'?'Ameristead '+amstName(amstPlan(c))+' health plan':c.base==='amerus'?'Amerus VL 500 health plan':c.base==='lifex'?'LifeX health plan':c.base==='brightlife'?'Bright Life health plan':c.base==='aca'?'Their ACA plan':c.base==='amaze'?'Amaze telehealth':'Triad-Cigna PPO'};
       /* Dental: while it's out of the package it lives in the add-on bar below. Once it's IN a package it is a row like any
          other product - name, coverage, price, ✕ (Jesse, 18 Nov: it was counted in Monthly with no row, and a client letter
          went out $197.67 light). A state with no dental keeps quiet here; the bar says so. */
@@ -11839,7 +11964,7 @@ function renderBuilder(){
 /* Kyle, 2026-09-29: lead with Manhattan; LifeX (down) and Cigna (up) are the pivots.
    LifeX: $500 copay PPO, no Manhattan add-ons. Triad-Cigna: HI Select sized to its deductible, no accident;
    Out-of-Pocket, living benefits and cancer optional (cancer on only with a family history). */
-var LINEUP_BASES={'amerus':['amerus','amerus','amerus'],'aca':['aca','aca','aca'],'vb':['aca','amaze','amaze'],'mh':['afc','afc','afc'],'lx-mh-cg':['lifex','afc','triad'],'cg':['triad','triad','triad']};   /* cg: the carrier strip's Cigna start (sandbox) */
+var LINEUP_BASES={'amst':['amst','amst','amst'],'amerus':['amerus','amerus','amerus'],'aca':['aca','aca','aca'],'vb':['aca','amaze','amaze'],'mh':['afc','afc','afc'],'lx-mh-cg':['lifex','afc','triad'],'cg':['triad','triad','triad']};   /* cg: the carrier strip's Cigna start (sandbox) */
 /* The ACA deductible buster (Kyle, 4 Nov): Hospital Indemnity + Out-of-Pocket, no accident. HI per stay = the deductible less
    the $2,500 admission, rounded down to $1,000 ($1,000-$10,000); Out-of-Pocket $200 a day + $2,500 admission, + $3,000
    outpatient under an $8,000 deductible. */
@@ -11885,6 +12010,17 @@ function pbTierDefaults(t,lu,baseOverride){
     if(t==='good'){ c.his={ben:5000,amb:1,outp:0}; c.acc=1; c.gap={daily:'100',adm:'2500',outp:0,ea:1}; c.chas=null; c.lb=null; }
     if(t==='better'){ c.his={ben:10000,amb:1,outp:0}; c.acc=2; c.gap={daily:'100',adm:'2500',outp:'1000',ea:1}; c.chas=null; }
     if(t==='best'){ c.his={ben:10000,amb:1,outp:1000}; c.acc=2; c.gap={daily:'200',adm:'5000',outp:'1000',ea:1}; } }
+  /* Ameristead (Jesse, 10 Dec): the same shape he asked for - 'Ameristead + ManhattanLife Essential / Complete /
+     Comprehensive add-ons'. The ManhattanLife ladder with an Ameristead plan as the health plan; the Affordable
+     Choice rider, the MEC plan and Amaze drop, exactly as they do on Amerus. Hospital Indemnity is sized to the
+     Ameristead plan's own deductible, the way Triad-Cigna sizes to its deductible - the ladder's own figures are
+     still Jesse's to settle, as he settled Amerus's on 6 Dec. */
+  if(c.base==='amst'){ c.amstPlan=c.amstPlan||'bronze'; drop=['sdr','mec','amz'];
+    var aded={hsa8500:8500,bronze:8000,hsa6000:6000,silver:5000,diamond:0,gold:3000,platinum:250}[c.amstPlan]||8000;
+    var ahi=Math.max(1000,Math.min(10000,Math.ceil(aded/1000)*1000));
+    if(t==='good'){ c.his={ben:ahi,amb:1,outp:0}; c.acc=1; c.gap={daily:'100',adm:'2500',outp:0,ea:1}; c.chas=null; c.lb=null; }
+    if(t==='better'){ c.his={ben:ahi,amb:1,outp:0}; c.acc=2; c.gap={daily:'100',adm:'2500',outp:'1000',ea:1}; c.chas=null; }
+    if(t==='best'){ c.his={ben:ahi,amb:1,outp:1000}; c.acc=2; c.gap={daily:'200',adm:'5000',outp:'1000',ea:1}; } }
   if(c.base==='triad'&&lu==='cg') c.triadPlan={good:'7350',better:'3500',best:'1500'}[t];   /* the strip's Cigna start: a deductible ladder, not three copies */
   if(c.base==='triad'){ c.triadPlan=c.triadPlan||'7350';   /* Kyle, 1 Nov: "pretty much always the 7350", paired with the deductible buster */ c.his={ben:cignaHIS(c.triadPlan),amb:1,outp:0}; drop=['acc','gap','lbp','lbs','hhc','sdr'];
     var I=S.intake||{}; if(!(I.famcancer||I.famheart)) drop.push('chas'); }
@@ -11921,7 +12057,7 @@ function pbWhyNot(k,c,st,age){
   var R=HF_RATES, hh=householdKey(), r=null;
   try{
     if(k==='base'&&(c.base==='aca'||c.base==='amaze')) r={note:c.base==='aca'?'Add the marketplace premium on the ACA panel':''};
-    else if(k==='base') r=c.base==='amerus'?pAMERUS(hh,c):c.base==='lifex'?pLIFEX(age,hh,c.lifexPlan||'$500 PPO'):c.base==='brightlife'?pBL(age,hh,c.blPlan||BL_DEFAULT,c):pTRIAD(age,hh,c.triadPlan||'7350');
+    else if(k==='base') r=c.base==='amst'?pAMST(hh,c):c.base==='amerus'?pAMERUS(hh,c):c.base==='lifex'?pLIFEX(age,hh,c.lifexPlan||'$500 PPO'):c.base==='brightlife'?pBL(age,hh,c.blPlan||BL_DEFAULT,c):pTRIAD(age,hh,c.triadPlan||'7350');
     else if(k==='mec') r=pMEC(hh,c.mec);
     else if(k==='amz') r={price:AMAZE_MO,note:''};
     else if(k==='afc') r=pAFC(R,st,age,hh,c.afc); else if(k==='sdr') r=pSDR(R,st,age,hh,c.sdr,false); else if(k==='his') r=pHIS(R,st,age,hh,c.his);
