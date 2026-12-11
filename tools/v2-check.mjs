@@ -174,6 +174,10 @@ const TEST = `(async function(){
   q('#licHost .lic-r[data-st="TX"] [data-lk="n"]').checked=true; licRead();
   ok('Licenses: a Carriers notified tick per state, saved, with the ManhattanLife note', licOf(S.agentLic).TX.n===true&&licOf(S.agentLic).FL.n===false&&/ManhattanLife/.test(q('#licHost .lic-notify').textContent)&&qa('#wnHost .cp-btn').length>=18);
   v2Go('myinfo'); ok('My info: the page shows licenses and writing numbers with Copy', location.hash==='#/myinfo'&&qa('#v2home .mi-st').length===2&&q('#v2home').textContent.indexOf('ML-9')>=0&&q('#v2home').textContent.indexOf('Other Co')>=0&&qa('#v2home [data-copy]').length>=2);
+  var wn0=S.agentWN; S.agentWN={c:{afc:{no:'ML-9',user:''}},x:[{name:'LifeCo',no:'LC-1',t:'l'},{name:'BothCo',no:'BC-1',t:'hl'},{name:'OldCo',no:'OC-2'}]}; v2Go('home'); v2Go('myinfo');
+  var miV=function(){ return qa('#v2home .mi-t tr[data-wt]').filter(function(r){ return !r.hidden; }).map(function(r){ return r.querySelector('th').firstChild.textContent.trim(); }); }, miH=miV().join(); q('#v2home [data-miwn="l"]').click(); var miL=miV().join();
+  ok('My info: writing numbers start on Health; Life shows life carriers; a carrier saved before types counts as Health', miH==='ManhattanLife,Triad-Cigna,Bright Life,Amerus,Ameristead,Amaze,LifeX,AmeriBenefit,Aither,BothCo,OldCo'&&miL==='LifeCo,BothCo'&&q('#v2home [data-mifil="h"]').getAttribute('aria-pressed')==='true', miH+' / '+miL);
+  S.agentWN=wn0;
   S.agentTriadEnroll=''; var t0=triadEnrollUrl()===CIGNA_URL&&sparkleEnrollUrl()===SPARKLE.enroll&&mecEnrollUrl()==='';
   S.agentTriadEnroll='www.1enrollment.com/index.cfm?id=555'; var mine='https://www.1enrollment.com/index.cfm?id=555';
   ok('Triad: the agent’s own enroll link replaces HealthFirst’s for Triad, Sparkle and MEC', t0&&triadEnrollUrl()===mine&&sparkleEnrollUrl()===mine&&mecEnrollUrl()===mine);

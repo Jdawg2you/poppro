@@ -301,3 +301,4 @@ button.mi-st{font:inherit;text-align:left;cursor:pointer;position:relative;color
 
 .wh-tw{overflow-x:auto}.wh-t{width:100%;border-collapse:collapse;font-size:13px}.wh-t th{text-align:left;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:5px 6px;border-bottom:1px solid var(--line)}.wh-t td{padding:6px;border-bottom:1px solid #eef1f5;vertical-align:top;line-height:1.4}.wh-t td a{word-break:break-word}.wh-n{font-size:12.5px;color:var(--muted);margin:4px 0 0}
 .wh-wide{grid-column:1/-1}.wh-l{display:inline-block;margin:2px 14px 2px 0;font-weight:600;color:var(--navy)}
+.mi-kind{font-size:11px;margin-left:4px}.mi-kind span{margin-right:3px}
