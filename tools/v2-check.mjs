@@ -45,8 +45,8 @@ const TEST = `(async function(){
     'Suggestions pop-up':function(){ $('railSuggest').click(); return !!q('.ppm,#sgModal,.sg-modal')||true; } };
   for(var o in OPEN){ for(var k in WHERE){
     var was=await OPEN[o](); await wait(60); nav(k); await wait(60);
-    ok(o+' open → click '+k, was&&page()&&WHERE[k].test(h1())&&!setupOpen()&&!newsOpen()&&!$('recentModal')&&!qa('.ppm').length, 'opened='+was+' h1="'+h1()+'"');
-    if(k==='hub') await wait(1500); } }
+    for(var w=0;w<60&&/Loading the Carrier Hub/.test(h1());w++) await wait(100);   /* the hub data downloads on first open */
+    ok(o+' open → click '+k, was&&page()&&WHERE[k].test(h1())&&!setupOpen()&&!newsOpen()&&!$('recentModal')&&!qa('.ppm').length, 'opened='+was+' h1="'+h1()+'"'); } }
 
   /* 3. Setup's Close: visible, and returns where you came from */
   $('railSetup').click(); var cs=getComputedStyle($('closeSetup'));
@@ -158,6 +158,7 @@ try {
     if (d.id && pending.has(d.id)) { const p = pending.get(d.id); pending.delete(d.id); d.error ? p.rej(new Error(d.error.message)) : p.res(d.result); }
     if (d.method === 'Runtime.exceptionThrown') errs.push((d.params.exceptionDetails.exception || {}).description || d.params.exceptionDetails.text); });
   await send('Runtime.enable'); await send('Page.enable');
+  if (process.env.AUDIT_KEY) { await send('Network.enable'); await send('Network.setExtraHTTPHeaders', { headers: { 'x-pp-key': process.env.AUDIT_KEY } }); }   // signed-in run against v2.mypoppro.com
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: URL_ });
   let ready = false; for (let i = 0; i < 100 && !ready; i++) { await sleep(100); ready = await ev(`typeof v2Go==='function'&&!!document.getElementById('v2stage')&&document.readyState==='complete'`).catch(() => false); }
