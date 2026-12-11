@@ -1366,7 +1366,7 @@ body.client #classicWrap>summary{display:none}
   .lic-in{width:100%;box-sizing:border-box;font-size:14px;padding:7px 9px;border:1px solid #d8dde6;border-radius:8px;background:#f8f9fb;min-width:110px}.lic-in:focus{background:#fff;border-color:var(--gold);outline:none}
   .lic-none{font-size:13.5px;color:var(--muted);margin:10px 0 0}
   .wn-safe{background:#fff6e5;border:1px solid #f0d9a8;border-radius:10px;padding:10px 13px;font-size:13.5px;line-height:1.45;color:#5b4a1e;margin:0 0 12px}
-  .wn-go{font-size:13px;font-weight:600;color:var(--navy);white-space:nowrap}.wn-nogo{color:#b6c1ca}.wn-del{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px}.wn-del:hover{color:#b42318}
+  .wn-go{display:block;font-size:13px;font-weight:600;color:var(--navy);white-space:nowrap}.wn-go+.wn-go{margin-top:4px}.wn-go.own{color:#0b7a5a}.wn-nogo{color:#b6c1ca}.wn-del{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px}.wn-del:hover{color:#b42318}
   #wnAdd{margin-top:10px}
   .cs-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.cs-top .seg{margin-left:auto}
   .cs-lbl{display:none}
@@ -2250,12 +2250,21 @@ function licRead(){ if(!document.querySelector('#licHost .lic-r')) return;   /* 
     var r={l:g('l').checked,h:g('h').checked,no:String(g('no').value||'').trim(),exp:String(g('exp').value||'').trim()};
     tr.classList.toggle('on',r.l||r.h); if(r.l||r.h||r.no||r.exp) o[tr.dataset.st]=r; });
   S.agentLic=o; var s=$('licSum'); if(s) s.innerHTML=licSumText(licCount()); }
+/* Jesse, 11 Dec: a link the agent typed into Setup > Carrier links for a carrier (their own enroll page, their own sign-up link)
+   shows on that carrier's writing-number row too, beside the general back office where there is one. Benefits pages are
+   client pages, so they stay out. */
+function wnLinks(base){ var L=[], C=clEntry(base), p=WN_PORTAL[base];
+  if(C) [C.agent,C.sign].forEach(function(f){ var u=f&&linkOf(S[f.key]); if(u) L.push({l:f===C.agent?'Your enroll page':'Your link',t:f.sub,u:u,own:1}); });
+  if(p) L.push({l:'Portal',t:p[0],u:p[1]});
+  return L; }
+function wnPortalHTML(base){ var L=wnLinks(base); return L.length?L.map(function(x){ return '<a href="'+esc(x.u)+'" target="_blank" rel="noopener" class="wn-go'+(x.own?' own':'')+'" title="'+esc(x.t)+'">'+esc(x.l)+' ↗</a>'; }).join(''):'<span class="wn-nogo">—</span>'; }
+function wnPortalsPaint(){ document.querySelectorAll('#wnHost .wn-r').forEach(function(tr){ var c=tr.querySelector('.wn-pc'); if(c) c.innerHTML=wnPortalHTML(tr.dataset.wc); }); }
 function wnRender(){ var host=$('wnHost'); if(!host) return; var W=wnOf(S.agentWN);
-  var portal=function(b){ var p=WN_PORTAL[b]; return p?'<a href="'+esc(p[1])+'" target="_blank" rel="noopener" class="wn-go" title="'+esc(p[0])+'">Portal ↗</a>':'<span class="wn-nogo">—</span>'; };
+  var portal=wnPortalHTML;
   host.innerHTML='<div class="sg-h"><b>Your writing numbers</b><span>The agent number each carrier gave you. Every carrier we sell is listed; add any other carrier at the bottom.</span></div>'
     +'<div class="wn-safe"><b>Usernames only, never passwords.</b> These details stay in this browser and in your Setup file; MyPopPro never sends them anywhere. The Setup file is plain text, so a password in it is a password anyone with the file can read. Keep passwords in your browser’s password manager (Chrome, Safari or 1Password): it fills them in on the carrier’s portal for you.</div>'
     +'<div class="lic-wrap"><table class="wn-t"><thead><tr><th>Carrier</th><th>Writing number</th><th>Portal username <small>optional</small></th><th>Portal</th><th></th></tr></thead><tbody>'
-    +wnCarriers().map(function(C){ var r=W.c[C.base]||{}; return '<tr class="wn-r" data-wc="'+esc(C.base)+'"><th>'+esc(C.name)+'</th><td><input class="lic-in" data-wk="no" value="'+esc(r.no||'')+'" placeholder="Writing number" aria-label="'+esc(C.name)+' writing number"></td><td><input class="lic-in" data-wk="user" value="'+esc(r.user||'')+'" placeholder="Username" autocomplete="off" aria-label="'+esc(C.name)+' portal username"></td><td>'+portal(C.base)+'</td><td></td></tr>'; }).join('')
+    +wnCarriers().map(function(C){ var r=W.c[C.base]||{}; return '<tr class="wn-r" data-wc="'+esc(C.base)+'"><th>'+esc(C.name)+'</th><td><input class="lic-in" data-wk="no" value="'+esc(r.no||'')+'" placeholder="Writing number" aria-label="'+esc(C.name)+' writing number"></td><td><input class="lic-in" data-wk="user" value="'+esc(r.user||'')+'" placeholder="Username" autocomplete="off" aria-label="'+esc(C.name)+' portal username"></td><td class="wn-pc">'+portal(C.base)+'</td><td></td></tr>'; }).join('')
     +W.x.map(function(r,i){ return '<tr class="wn-x" data-wx="'+i+'"><th><input class="lic-in" data-wk="name" value="'+esc(r.name)+'" placeholder="Carrier name" aria-label="Carrier name"></th><td><input class="lic-in" data-wk="no" value="'+esc(r.no)+'" placeholder="Writing number" aria-label="Writing number"></td><td><input class="lic-in" data-wk="user" value="'+esc(r.user)+'" placeholder="Username" autocomplete="off" aria-label="Portal username"></td><td><input class="lic-in" data-wk="url" value="'+esc(r.url)+'" placeholder="Portal address" aria-label="Portal address"></td><td><button type="button" class="wn-del" data-wdel="'+i+'" title="Remove this carrier">×</button></td></tr>'; }).join('')
     +'</tbody></table></div><button type="button" class="picbtn" id="wnAdd">+ Add a carrier</button>'; }
 function wnRead(){ if(!document.querySelector('#wnHost .wn-r')) return; var c={}, x=[];
@@ -8762,7 +8771,7 @@ function setupTabsInit(){ var grid=document.querySelector('#agentSetup .agentgri
   var hd=document.createElement('div'); hd.id='setupTabHead'; hd.className='st-head'; as.parentNode.insertBefore(hd,as);
   bar.querySelectorAll('button').forEach(function(b){ b.onclick=function(){ setupTabGo(b.dataset.stab); }; });
   as.addEventListener('input',function(){ setTimeout(setupTabsPaint,0); }); setupTabsPaint(); }
-function setupTabGo(t){ setupTab=t; var as=$('agentSetup'); if(as) as.setAttribute('data-stab',t); var H=SETUP_HEADS[t], hd=$('setupTabHead'); if(hd&&H) hd.innerHTML='<b>'+H[0]+'</b><span>'+H[1]+'</span>';
+function setupTabGo(t){ setupTab=t; if(t==='wn'&&window.wnPortalsPaint) wnPortalsPaint(); var as=$('agentSetup'); if(as) as.setAttribute('data-stab',t); var H=SETUP_HEADS[t], hd=$('setupTabHead'); if(hd&&H) hd.innerHTML='<b>'+H[0]+'</b><span>'+H[1]+'</span>';
   var go=$('wlGo'), bk=$('wlBack'), card=document.querySelector('#setupModal .wl-card'); if(card&&card.classList.contains('mode-setup')){ if(go) go.textContent=t==='identity'?'Next: Links & resources →':t==='links'?'Next: Carrier links →':t==='carriers'?'Next: Licenses →':t==='lic'?'Next: Writing numbers →':t==='wn'?'Next: Introduction →':'💾 Save my Setup →'; if(bk) bk.classList.toggle('st-show',t!=='identity'); }
   document.querySelectorAll('#setupTabs button').forEach(function(b){ var on=b.dataset.stab===t; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); }); setupTabsPaint(); }
 function setupTabsPaint(){ var miss=(typeof agentSetupMissing==='function')?agentSetupMissing():[];

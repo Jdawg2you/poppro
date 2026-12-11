@@ -178,12 +178,12 @@
       +(mine.length?'<p class="mi-sum">Life in <b>'+nl+'</b> state'+(nl===1?'':'s')+' · Health in <b>'+nh+'</b></p>'
         +(soon.length?'<div class="mi-alert">Renew soon: '+h(soon.join(', '))+'</div>':'')+'<div class="mi-sts">'+chips+'</div>'
         :'<p class="v2-empty">No licenses yet. Tick your states in Setup and they show here, with a warning 60 days before one expires.</p>')+'</div>';
-    var rows=(window.wnCarriers?wnCarriers():[]).map(function(c){ var r=W.c[c.base]||{}, p=(window.WN_PORTAL||{})[c.base]; return {name:c.name,no:r.no,user:r.user,url:p&&p[1],pl:p&&p[0]}; })
-      .concat(W.x.filter(function(r){ return String(r.name||r.no).trim(); }).map(function(r){ var u=String(r.url||'').trim(); if(u&&!/^https?:\/\//i.test(u)) u='https://'+u; return {name:r.name||'Other carrier',no:r.no,user:r.user,url:u,pl:'Portal'}; }));
+    var rows=(window.wnCarriers?wnCarriers():[]).map(function(c){ var r=W.c[c.base]||{}; return {name:c.name,no:r.no,user:r.user,links:window.wnLinks?wnLinks(c.base):[]}; })
+      .concat(W.x.filter(function(r){ return String(r.name||r.no).trim(); }).map(function(r){ var u=String(r.url||'').trim(); if(u&&!/^https?:\/\//i.test(u)) u='https://'+u; return {name:r.name||'Other carrier',no:r.no,user:r.user,links:u?[{l:'Portal',t:'Portal',u:u}]:[]}; }));
     var have=rows.filter(function(r){ return r.no||r.user; }).length;
     var wn='<div class="v2-card"><div class="v2-head"><h2>Writing numbers</h2>'+edit('wn',have?'Edit writing numbers':'Add your writing numbers')+'</div>'
       +'<table class="mi-t"><thead><tr><th>Carrier</th><th>Writing number</th><th>Portal username</th><th></th></tr></thead><tbody>'
-      +rows.map(function(r){ return '<tr'+(r.no||r.user?'':' class="mi-empty"')+'><th>'+h(r.name)+'</th><td>'+(r.no?'<b>'+h(r.no)+'</b> '+cp(r.no,'writing number'):'<i>—</i>')+'</td><td>'+(r.user?h(r.user)+' '+cp(r.user,'username'):'<i>—</i>')+'</td><td>'+(r.url?'<a href="'+h(r.url)+'" target="_blank" rel="noopener" title="'+h(r.pl||'')+'">Portal ↗</a>':'')+'</td></tr>'; }).join('')
+      +rows.map(function(r){ return '<tr'+(r.no||r.user?'':' class="mi-empty"')+'><th>'+h(r.name)+'</th><td>'+(r.no?'<b>'+h(r.no)+'</b> '+cp(r.no,'writing number'):'<i>—</i>')+'</td><td>'+(r.user?h(r.user)+' '+cp(r.user,'username'):'<i>—</i>')+'</td><td class="mi-links">'+r.links.map(function(x){ return '<a href="'+h(x.u)+'" target="_blank" rel="noopener" title="'+h(x.t||'')+'">'+h(x.l)+' ↗</a>'; }).join('')+'</td></tr>'; }).join('')
       +'</tbody></table><p class="mi-note">Passwords don’t go in MyPopPro. Your browser’s password manager keeps them and fills them in on each portal.</p></div>';
     return '<div class="v2-eyebrow">Resources</div><h1>My info</h1><p class="v2-lede">Your licenses and writing numbers, ready to copy onto an application.</p>'
       +you+lic+wn

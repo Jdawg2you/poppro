@@ -166,6 +166,9 @@ const TEST = `(async function(){
   S.agentTriadEnroll=''; var t0=triadEnrollUrl()===CIGNA_URL&&sparkleEnrollUrl()===SPARKLE.enroll&&mecEnrollUrl()==='';
   S.agentTriadEnroll='www.1enrollment.com/index.cfm?id=555'; var mine='https://www.1enrollment.com/index.cfm?id=555';
   ok('Triad: the agent’s own enroll link replaces HealthFirst’s for Triad, Sparkle and MEC', t0&&triadEnrollUrl()===mine&&sparkleEnrollUrl()===mine&&mecEnrollUrl()===mine);
+  var wl=wnLinks('triad'), wb=wnLinks('brightlife'), wbS=S.agentBlSignup; S.agentBlSignup='';
+  ok('Writing numbers: a link typed in Carrier links shows on that carrier row', wl.length===1&&wl[0].u===mine&&wl[0].own===1&&wnLinks('brightlife').length===1);
+  S.agentBlSignup=wbS;
   ok('Triad: the enroll link has a Setup box and stays out of client files', !!q('#in_atriadenroll')&&AGENT_KEYS.indexOf('agentTriadEnroll')>=0);
   S.agentLic=keep0.lic; S.agentWN=keep0.wn; S.agentTriadEnroll=keep0.te; if(window.myInfoFill) myInfoFill();
   v2Go('hub','hub/commissions'); ok('Hub: Commissions tab lists the five carriers with schedules', qa('#v2home .cm-car').length===5&&q('#v2home .v2-tabs button.on').dataset.hub==='hub/commissions', qa('#v2home .cm-car').length);

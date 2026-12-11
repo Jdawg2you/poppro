@@ -266,3 +266,5 @@ html body:not(.client) .brandbar .v2-crumb{display:flex;align-items:center;min-w
 .mi-t tbody th{font-weight:600}.mi-t tr.mi-empty th{color:var(--muted);font-weight:400}.mi-t a{font-weight:600;white-space:nowrap}
 .mi-note{margin:12px 0 0;font-size:13px;color:var(--muted)}
 .mi-keep{display:flex;align-items:center;gap:18px;justify-content:space-between}.mi-keep p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+
+.mi-links a{display:block;white-space:nowrap}.mi-links a+a{margin-top:4px}
