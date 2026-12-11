@@ -31,7 +31,7 @@ const TEST = `(async function(){
   try{
   /* 1. first load lands on Home */
   ok('first load shows Home', page()&&WHERE.home.test(h1()), h1());
-  ok('sidebar: 4 places + 2 resource pages', qa('#rail .v2-nav[data-v2]').length===6);
+  ok('sidebar: 4 places + 3 resource pages', qa('#rail .v2-nav[data-v2]').length===7);
   ['railSetup','railNews','railGuide','railMeet','railSuggest','railCollapse'].forEach(function(id){ ok('sidebar shows '+id, vis($(id))); });
   ok('agent tools card present', qa('#v2home .v2-res').length>=5);
   ok('journey chips name the steps', /Discovery.*Build POP.*Present.*Enroll.*Benefits Review/.test((q('.v2-hero-art')||{}).textContent||''));
@@ -154,6 +154,20 @@ const TEST = `(async function(){
   ok('Links: a Setup tab has its own address', q('#setupModal').classList.contains('open')&&window.setupTab==='carriers');
   history.pushState(null,'','#/where'); window.dispatchEvent(new PopStateEvent('popstate'));
   ok('Links: leaving Setup by address closes it', !q('#setupModal').classList.contains('open')&&qa('#v2home .wh-card').length===11);
+  /* My info (11 Dec): licenses + writing numbers in Setup, a My info page, the agent's own Triad enroll link */
+  var keep0={lic:S.agentLic,wn:S.agentWN,te:S.agentTriadEnroll};
+  ok('My info: Setup has Licenses and Writing numbers tabs', !!q('#setupTabs [data-stab="lic"]')&&!!q('#setupTabs [data-stab="wn"]'));
+  ok('My info: every state and DC can be ticked Life or Health', qa('#licHost .lic-r').length===51&&qa('#licHost [data-lk="h"]').length===51);
+  ok('My info: no password box anywhere in Setup', qa('#setupModal input[type="password"]').length===0&&/never passwords/.test(q('#wnHost').textContent));
+  S.agentLic={TX:{l:true,h:true,no:'123',exp:''},FL:{l:true,h:false,no:'',exp:''}}; S.agentWN={c:{afc:{no:'ML-9',user:'me'}},x:[{name:'Other Co',no:'OC-1',user:'',url:'other.com'}]};
+  var ag=agentOf(S), cf=stripAgent(JSON.parse(JSON.stringify(S)));
+  ok('My info: licenses and writing numbers go in the Setup file, never a client file', !!ag.lic.TX&&ag.wn.c.afc.no==='ML-9'&&!('agentLic' in cf)&&!('agentWN' in cf));
+  v2Go('myinfo'); ok('My info: the page shows licenses and writing numbers with Copy', location.hash==='#/myinfo'&&qa('#v2home .mi-st').length===2&&q('#v2home').textContent.indexOf('ML-9')>=0&&q('#v2home').textContent.indexOf('Other Co')>=0&&qa('#v2home [data-copy]').length>=2);
+  S.agentTriadEnroll=''; var t0=triadEnrollUrl()===CIGNA_URL&&sparkleEnrollUrl()===SPARKLE.enroll&&mecEnrollUrl()==='';
+  S.agentTriadEnroll='www.1enrollment.com/index.cfm?id=555'; var mine='https://www.1enrollment.com/index.cfm?id=555';
+  ok('Triad: the agent’s own enroll link replaces HealthFirst’s for Triad, Sparkle and MEC', t0&&triadEnrollUrl()===mine&&sparkleEnrollUrl()===mine&&mecEnrollUrl()===mine);
+  ok('Triad: the enroll link has a Setup box and stays out of client files', !!q('#in_atriadenroll')&&AGENT_KEYS.indexOf('agentTriadEnroll')>=0);
+  S.agentLic=keep0.lic; S.agentWN=keep0.wn; S.agentTriadEnroll=keep0.te; if(window.myInfoFill) myInfoFill();
   v2Go('hub','hub/commissions'); ok('Hub: Commissions tab lists the five carriers with schedules', qa('#v2home .cm-car').length===5&&q('#v2home .v2-tabs button.on').dataset.hub==='hub/commissions', qa('#v2home .cm-car').length);
   var lv0=localStorage.getItem('pp_comm_lvl'); localStorage.removeItem('pp_comm_lvl'); v2Go('hub','hub/commissions'); q('#v2home [data-lvl="ameristead:2"]').click();
   ok('Hub: tapping a level highlights that column', qa('#cm-ameristead td.on').length===3&&qa('#cm-ameristead td.on')[0].textContent==='$86');

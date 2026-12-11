@@ -1340,7 +1340,7 @@ body.client #classicWrap>summary{display:none}
   /* Setup refresh (Jesse, 21 Nov): titled cards per tab, readable labels, full-width boxes - same fields, ids and saving */
   .wl-card.mode-setup .agentgrid{display:block}
   .wl-card.mode-setup .sgrp{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px 20px;margin:0 0 16px;box-shadow:0 1px 3px rgba(16,35,62,.05)}
-  .wl-card.mode-setup #agentSetup[data-stab="identity"] .sgrp[data-sg="identity"],.wl-card.mode-setup #agentSetup[data-stab="links"] .sgrp[data-sg="links"],.wl-card.mode-setup #agentSetup[data-stab="intro"] .sgrp[data-sg="intro"],.wl-card.mode-setup #agentSetup[data-stab="carriers"] .sgrp[data-sg="carriers"]{display:block}
+  .wl-card.mode-setup #agentSetup[data-stab="identity"] .sgrp[data-sg="identity"],.wl-card.mode-setup #agentSetup[data-stab="links"] .sgrp[data-sg="links"],.wl-card.mode-setup #agentSetup[data-stab="intro"] .sgrp[data-sg="intro"],.wl-card.mode-setup #agentSetup[data-stab="carriers"] .sgrp[data-sg="carriers"],.wl-card.mode-setup #agentSetup[data-stab="lic"] .sgrp[data-sg="lic"],.wl-card.mode-setup #agentSetup[data-stab="wn"] .sgrp[data-sg="wn"]{display:block}
   .cl-car{border-top:1px solid var(--line);padding:14px 0 6px}.sg-h+.cl-car{border-top:0;padding-top:2px}.cl-car h4{margin:0 0 10px;font:700 14.5px -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--navy);display:flex;align-items:center;gap:8px}.cl-car h4:before{content:'';width:4px;height:16px;border-radius:2px;background:var(--gold)}
   .sg-h{margin:0 0 14px}.sg-h b{display:block;font:700 17px -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--navy)}.sg-h span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
   .wl-card.mode-setup .sg-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}@media(max-width:700px){.wl-card.mode-setup .sg-grid{grid-template-columns:1fr}}
@@ -1354,6 +1354,20 @@ body.client #classicWrap>summary{display:none}
   .wl-card.mode-setup #agentSetup[data-stab="identity"] .fld[data-stab="identity"],.wl-card.mode-setup #agentSetup[data-stab="links"] .fld[data-stab="links"],.wl-card.mode-setup #agentSetup[data-stab="intro"] .fld[data-stab="intro"],.wl-card.mode-setup #agentSetup[data-stab="carriers"] .fld[data-stab="carriers"]{display:block}
   .wl-card.mode-setup #agentSetup:not([data-stab="links"]) .goatgrab{display:none}
   .wl-card.mode-setup #agentSetup[data-stab="intro"] .agentgrid{grid-template-columns:1fr}
+  /* My info (11 Dec): licenses and writing numbers */
+  .lic-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}.lic-sum{font-size:14px;color:var(--ink);margin-right:auto}
+  .lic-bar input[type=search]{font-size:14px;padding:8px 11px;border:1px solid #d8dde6;border-radius:9px;background:#f8f9fb;width:170px}.lic-mine{font-size:13.5px;color:var(--ink);display:flex;align-items:center;gap:6px;cursor:pointer}
+  .lic-wrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .lic-t,.wn-t{width:100%;border-collapse:collapse;font-size:14px}.lic-t thead th,.wn-t thead th{position:sticky;top:0;background:#f3f5f8;text-align:left;font:600 12px -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;z-index:1}
+  .wn-t thead th small{text-transform:none;letter-spacing:0;font-weight:400}
+  .lic-t tbody th,.wn-t tbody th{text-align:left;font-weight:400;padding:6px 10px;white-space:nowrap;color:var(--ink)}.lic-t tbody th b{display:inline-block;width:26px;color:var(--navy)}
+  .lic-t td,.wn-t td{padding:5px 8px;border-top:1px solid #eef1f5}.lic-t tbody th,.wn-t tbody th{border-top:1px solid #eef1f5}
+  .lic-r.on{background:#fbf7ec}.lic-ck{display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:13px}.lic-ck input{width:17px;height:17px;accent-color:var(--navy)}
+  .lic-in{width:100%;box-sizing:border-box;font-size:14px;padding:7px 9px;border:1px solid #d8dde6;border-radius:8px;background:#f8f9fb;min-width:110px}.lic-in:focus{background:#fff;border-color:var(--gold);outline:none}
+  .lic-none{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+  .wn-safe{background:#fff6e5;border:1px solid #f0d9a8;border-radius:10px;padding:10px 13px;font-size:13.5px;line-height:1.45;color:#5b4a1e;margin:0 0 12px}
+  .wn-go{font-size:13px;font-weight:600;color:var(--navy);white-space:nowrap}.wn-nogo{color:#b6c1ca}.wn-del{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px}.wn-del:hover{color:#b42318}
+  #wnAdd{margin-top:10px}
   .cs-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.cs-top .seg{margin-left:auto}
   .cs-lbl{display:none}
   @media screen and (min-width:1000px) and (max-width:1349px){html body:not(.client) .brandbar{grid-template-columns:auto 1fr}html body:not(.client) .brandbar .goatpill{justify-self:end}html body:not(.client) .brandbar .toolbar{grid-column:1/-1;justify-content:flex-end}}
@@ -2004,6 +2018,7 @@ if(location.port==='8766'){ var vb=document.getElementById('verBanner'); vb.styl
         <a class="portalbtn" id="lnkManhattan" href="#" target="_blank" rel="noopener">Manhattan Life Producer Portal &#8599;</a>
         <a class="portalbtn cigna" id="lnkCigna" href="#" target="_blank" rel="noopener">Triad-Cigna PPO (USA Health) — 1Enrollment &#8599;</a>
         <a class="portalbtn cigna" id="lnkSparkle" href="#" target="_blank" rel="noopener" style="display:none">Sparkle Care Dental — 1Enrollment &#8599;</a>
+        <a class="portalbtn cigna" id="lnkMec" href="#" target="_blank" rel="noopener" style="display:none">SB/A MEC Plan (USA Health) — your 1Enrollment page &#8599;</a>
         <a class="portalbtn" id="lnkBrightlife" href="#" target="_blank" rel="noopener" style="display:none">Bright Life — client application &#8599;</a>
         <!-- Bright Life agent contracting left Enroll (Jesse, 7 Nov): this section is the client's carriers only -->
         <a class="portalbtn" id="lnkAmaze" href="#" target="_blank" rel="noopener">Amaze — client sign-up &#8599;</a>
@@ -2134,6 +2149,8 @@ if(location.port==='8766'){ var vb=document.getElementById('verBanner'); vb.styl
       <div class="fld agbio"><label>What you text with it <small>{first} = client’s first name · {agent} = your name · {link} = your meeting link · empty = the default</small></label><textarea id="in_ameettext" rows="3" placeholder="Leave empty to use the default"></textarea><button type="button" class="picbtn" id="meetDefault">Use the default</button></div>
       </div></div>
       <div id="carrierLinksHost"></div>
+      <div class="sgrp" data-sg="lic" id="licHost"></div>
+      <div class="sgrp" data-sg="wn" id="wnHost"></div>
       <div class="sgrp" data-sg="intro"><div class="sg-h"><b>Your introduction</b><span>Read at the start of every discovery call.</span></div><div class="sg-grid">
       <div class="fld agbio"><label>Your introduction (bio) <small>shows on the <b>first page of the client screen</b> when you share the presentation visually · it is not read on the call · they have already spoken with you once, so keep it to one or two short sentences · empty = the default</small></label><textarea id="in_abio" rows="3" maxlength="300" placeholder="Leave empty to use the default"></textarea><button type="button" class="picbtn" id="bioDefault">Use the default</button><div id="bioCount" class="bio-count"></div></div>
       </div></div>
@@ -2163,7 +2180,10 @@ var CARRIER_LINKS=[
     ben:{id:'in_abenefits',key:'agentBenefits',sub:'for ManhattanLife clients and the Benefits Review',ph:'healthfirstquotes.netlify.app (used if blank)',hint:'Blank uses HealthFirst’s ManhattanLife page. Have your own custom page? Put it here and it’s used instead.'},
     extra:[{id:'in_adrxlink',key:'agentDrxLink',lab:'Direction Rx link',sub:'member pricing for weight loss and hormone therapy',ph:'https://bit.ly/4wf5B7V (used if blank)',hint:'Keep ManhattanLife’s tracking link — it’s how they count the engagement. A typed-in address isn’t counted.'},
       {id:'in_adrxcode',key:'agentDrxCode',lab:'Direction Rx code',sub:'the client enters it for 30% off',ph:'4-MEM-26-6 (used if blank)'}]},
-  {base:'triad',name:'Triad-Cigna',ben:{id:'in_atriadben',key:'agentTriadBen',sub:'for Triad-Cigna clients',ph:'your Triad-Cigna page',hint:'Goes in every Triad-Cigna email and text. Blank = left out.'}},
+  {base:'triad',name:'Triad-Cigna',ben:{id:'in_atriadben',key:'agentTriadBen',sub:'for Triad-Cigna clients',ph:'your Triad-Cigna page',hint:'Goes in every Triad-Cigna email and text. Blank = left out.'},
+    /* Jesse, 11 Dec: the agent's OWN 1Enrollment page (USA Health) - Triad-Cigna PPO, Triad MedPlus, Sparkle Care Dental and the
+       SB/A MEC Plan all enroll there. For the agent to click on Present/Enroll; never put in a client email or text. */
+    agent:{id:'in_atriadenroll',key:'agentTriadEnroll',sub:'your own 1Enrollment page: Triad-Cigna PPO, Triad MedPlus, Sparkle Care Dental, SB/A MEC Plan',ph:'https://www.1enrollment.com/index.cfm?id=…',hint:'For you, not the client: MyPopPro opens it when you enroll one of these. Blank uses HealthFirst’s page, which enrolls the client under HealthFirst.'}},
   {base:'brightlife',name:'Bright Life',ben:{id:'in_ablben',key:'agentBlBen',sub:'for Bright Life clients',ph:'your Bright Life page',hint:'Goes in every Bright Life email and text. Blank = left out.'},
     sign:{id:'in_ablsign',key:'agentBlSignup',sub:'where your clients apply',ph:'your Bright Life application link',hint:'Blank uses HealthFirst’s Bright Life link.'}},
   {base:'amerus',name:'Amerus',ben:{id:'in_aamerusben',key:'agentAmerusBen',sub:'for Amerus clients · VL 500 and VL 1500',ph:'your Amerus page',hint:'Goes in every Amerus email. Blank = left out.'}},
@@ -2173,7 +2193,7 @@ var CARRIER_LINKS=[
     sign:{id:'in_aamazelink',key:'agentAmazeLink',sub:'your own — where clients join Amaze',ph:'your Amaze member sign-up link',hint:'Blank uses Amaze’s general app page.'}},
   {base:'lifex',name:'LifeX',mlFallback:1,ben:{id:'in_alifexben',key:'agentLifexBen',sub:'for LifeX clients',ph:'your LifeX page',hint:'Blank = the ManhattanLife page goes out, as now.'}}];
 var CL_NOT_CARRIERS=['aca'];
-function clFields(){ var F=[]; CARRIER_LINKS.forEach(function(C){ if(C.ben) F.push(C.ben); (C.extra||[]).forEach(function(x){ F.push(x); }); if(C.sign) F.push(C.sign); }); return F; }
+function clFields(){ var F=[]; CARRIER_LINKS.forEach(function(C){ if(C.ben) F.push(C.ben); (C.extra||[]).forEach(function(x){ F.push(x); }); if(C.sign) F.push(C.sign); if(C.agent) F.push(C.agent); }); return F; }
 var CL_LEGACY=['agentBenefits','agentDrxLink','agentDrxCode','agentTriadBen','agentBlBen','agentAmerusBen','agentAmazeLink'];   /* already carried by name in agentOf/setAgent */
 function clNewKeys(){ return clFields().map(function(f){ return f.key; }).filter(function(k){ return CL_LEGACY.indexOf(k)<0; }); }
 function clEntry(base){ return CARRIER_LINKS.filter(function(C){ return C.base===base; })[0]||null; }
@@ -2185,8 +2205,69 @@ function clRender(){ var host=$('carrierLinksHost'); if(!host) return;
   var ben=CARRIER_LINKS.map(function(C){ return card(C,fld(C.ben,'Benefits page')+(C.extra||[]).map(function(x){ return fld(x,x.lab); }).join('')); }).join('');
   var sign=CARRIER_LINKS.filter(function(C){ return C.sign; }).map(function(C){ return card(C,fld(C.sign,'Client sign-up link')); }).join('');
   host.outerHTML='<div class="sgrp" data-sg="carriers"><div class="sg-h"><b>Client benefit pages, by carrier</b><span>The page a client gets about their plan. Every carrier has one.</span></div>'+ben+'</div>'
-    +'<div class="sgrp" data-sg="carriers"><div class="sg-h"><b>Your client sign-up links, by carrier</b><span>Links a carrier gave you personally, for your clients to join.</span></div>'+sign+'</div>'; }
+    +'<div class="sgrp" data-sg="carriers"><div class="sg-h"><b>Your client sign-up links, by carrier</b><span>Links a carrier gave you personally, for your clients to join.</span></div>'+sign+'</div>'
+    +'<div class="sgrp" data-sg="carriers"><div class="sg-h"><b>Your enroll links, by carrier</b><span>The page where you enroll the client yourself. For you only: never sent to a client.</span></div>'
+    +CARRIER_LINKS.filter(function(C){ return C.agent; }).map(function(C){ return card(C,fld(C.agent,'Your enroll link')); }).join('')+'</div>'; }
 clRender();
+/* ===== MY INFO (Jesse, 11 Dec): the agent's state licenses (Life / Health ticks, number, expiry) and a writing number
+   per carrier, in Setup. Kept like the rest of Setup: this browser and the Setup file, stripped from every client file
+   (AGENT_KEYS), never sent to our server. A username may go here; a PASSWORD may not - the Setup file is plain text
+   that agents email and copy around, so the box tells them to use their browser's password manager instead.
+   Every carrier in CARRIER_LINKS gets a writing-number row by itself; WN_EXTRA adds the Hub carriers with no client
+   links yet; "Add a carrier" covers anything else. ===== */
+var US_STATES=[['AL','Alabama'],['AK','Alaska'],['AZ','Arizona'],['AR','Arkansas'],['CA','California'],['CO','Colorado'],['CT','Connecticut'],['DE','Delaware'],['DC','District of Columbia'],['FL','Florida'],['GA','Georgia'],['HI','Hawaii'],['ID','Idaho'],['IL','Illinois'],['IN','Indiana'],['IA','Iowa'],['KS','Kansas'],['KY','Kentucky'],['LA','Louisiana'],['ME','Maine'],['MD','Maryland'],['MA','Massachusetts'],['MI','Michigan'],['MN','Minnesota'],['MS','Mississippi'],['MO','Missouri'],['MT','Montana'],['NE','Nebraska'],['NV','Nevada'],['NH','New Hampshire'],['NJ','New Jersey'],['NM','New Mexico'],['NY','New York'],['NC','North Carolina'],['ND','North Dakota'],['OH','Ohio'],['OK','Oklahoma'],['OR','Oregon'],['PA','Pennsylvania'],['RI','Rhode Island'],['SC','South Carolina'],['SD','South Dakota'],['TN','Tennessee'],['TX','Texas'],['UT','Utah'],['VT','Vermont'],['VA','Virginia'],['WA','Washington'],['WV','West Virginia'],['WI','Wisconsin'],['WY','Wyoming']];
+var WN_EXTRA=[{base:'ameribenefit',name:'AmeriBenefit'},{base:'aither',name:'Aither'}];
+var WN_PORTAL={afc:['ManhattanLife agent portal','https://producer.manhattanlife.com/'],brightlife:['MVP back office','https://www.mvpbackoffice.com/login'],amst:['1Enrollment back office','https://www.1enrollment.com/manage'],ameribenefit:['Everon portal','https://portal.everon.tech'],amerus:['Amerus quoting platform','https://quoting-plaform.vercel.app/']};
+var LIC_ONLY_MINE=false;
+function wnCarriers(){ return CARRIER_LINKS.map(function(C){ return {base:C.base,name:C.name}; }).concat(WN_EXTRA); }
+function licOf(v){ var o={}; if(v&&typeof v==='object') Object.keys(v).forEach(function(k){ var r=v[k]||{}; if(!/^[A-Z]{2}$/.test(k)) return; var x={l:!!r.l,h:!!r.h,no:String(r.no||'').trim(),exp:String(r.exp||'').trim()}; if(x.l||x.h||x.no||x.exp) o[k]=x; }); return o; }
+function wnOf(v){ v=v&&typeof v==='object'?v:{}; var c={}, x=[];
+  Object.keys(v.c||{}).forEach(function(k){ var r=v.c[k]||{}, no=String(r.no||'').trim(), u=String(r.user||'').trim(); if(no||u) c[k]={no:no,user:u}; });
+  (Array.isArray(v.x)?v.x:[]).forEach(function(r){ r=r||{}; x.push({name:String(r.name||''),no:String(r.no||''),user:String(r.user||''),url:String(r.url||'')}); });
+  return {c:c,x:x}; }
+function licCount(){ var L=licOf(S.agentLic), l=0, hh=0; Object.keys(L).forEach(function(k){ if(L[k].l) l++; if(L[k].h) hh++; }); return {l:l,h:hh,any:Object.keys(L).length}; }
+function wnCount(){ var W=wnOf(S.agentWN); return Object.keys(W.c).filter(function(k){ return W.c[k].no; }).length+W.x.filter(function(r){ return String(r.no).trim(); }).length; }
+function licRow(st){ var L=licOf(S.agentLic), r=L[st[0]]||{}, on=r.l||r.h;
+  return '<tr class="lic-r'+(on?' on':'')+'" data-st="'+st[0]+'"><th><b>'+st[0]+'</b> '+esc(st[1])+'</th>'
+    +'<td><label class="lic-ck"><input type="checkbox" data-lk="l"'+(r.l?' checked':'')+' aria-label="Life in '+esc(st[1])+'"><span>Life</span></label></td>'
+    +'<td><label class="lic-ck"><input type="checkbox" data-lk="h"'+(r.h?' checked':'')+' aria-label="Health in '+esc(st[1])+'"><span>Health</span></label></td>'
+    +'<td><input class="lic-in" data-lk="no" value="'+esc(r.no||'')+'" placeholder="License #" aria-label="'+esc(st[1])+' license number"></td>'
+    +'<td><input class="lic-in" type="date" data-lk="exp" value="'+esc(r.exp||'')+'" aria-label="'+esc(st[1])+' license expires"></td></tr>'; }
+function licRender(){ var host=$('licHost'); if(!host) return; var n=licCount();
+  host.innerHTML='<div class="sg-h"><b>Your state licenses</b><span>Tick Life, Health or both for every state you hold a license in. The number and expiry date are optional.</span></div>'
+    +'<div class="lic-bar"><span class="lic-sum" id="licSum">'+licSumText(n)+'</span><input type="search" id="licFind" placeholder="Find a state" aria-label="Find a state">'
+    +'<label class="lic-mine"><input type="checkbox" id="licMine"'+(LIC_ONLY_MINE?' checked':'')+'> Only my states</label></div>'
+    +'<div class="lic-wrap"><table class="lic-t"><thead><tr><th>State</th><th>Life</th><th>Health</th><th>License number</th><th>Expires</th></tr></thead><tbody>'+US_STATES.map(licRow).join('')+'</tbody></table></div>'
+    +'<p class="lic-none" id="licNone" hidden>No states ticked yet. Untick “Only my states” to see them all.</p>';
+  licFilter(); }
+function licSumText(n){ return n.any?'Life in <b>'+n.l+'</b> state'+(n.l===1?'':'s')+' · Health in <b>'+n.h+'</b>':'No licenses entered yet'; }
+function licFilter(){ var q=String(($('licFind')||{}).value||'').trim().toLowerCase(), shown=0;
+  document.querySelectorAll('#licHost .lic-r').forEach(function(tr){ var st=tr.dataset.st, nm=(US_STATES.filter(function(s){ return s[0]===st; })[0]||[])[1]||'';
+    var ok=(!q||st.toLowerCase()===q||nm.toLowerCase().indexOf(q)>=0)&&(!LIC_ONLY_MINE||tr.classList.contains('on')); tr.hidden=!ok; if(ok) shown++; });
+  var nn=$('licNone'); if(nn) nn.hidden=!(LIC_ONLY_MINE&&!shown&&!q); }
+function licRead(){ if(!document.querySelector('#licHost .lic-r')) return;   /* not drawn yet: never wipe what's saved */ var o={};
+  document.querySelectorAll('#licHost .lic-r').forEach(function(tr){ var g=function(k){ return tr.querySelector('[data-lk="'+k+'"]'); };
+    var r={l:g('l').checked,h:g('h').checked,no:String(g('no').value||'').trim(),exp:String(g('exp').value||'').trim()};
+    tr.classList.toggle('on',r.l||r.h); if(r.l||r.h||r.no||r.exp) o[tr.dataset.st]=r; });
+  S.agentLic=o; var s=$('licSum'); if(s) s.innerHTML=licSumText(licCount()); }
+function wnRender(){ var host=$('wnHost'); if(!host) return; var W=wnOf(S.agentWN);
+  var portal=function(b){ var p=WN_PORTAL[b]; return p?'<a href="'+esc(p[1])+'" target="_blank" rel="noopener" class="wn-go" title="'+esc(p[0])+'">Portal ↗</a>':'<span class="wn-nogo">—</span>'; };
+  host.innerHTML='<div class="sg-h"><b>Your writing numbers</b><span>The agent number each carrier gave you. Every carrier we sell is listed; add any other carrier at the bottom.</span></div>'
+    +'<div class="wn-safe"><b>Usernames only, never passwords.</b> These details stay in this browser and in your Setup file; MyPopPro never sends them anywhere. The Setup file is plain text, so a password in it is a password anyone with the file can read. Keep passwords in your browser’s password manager (Chrome, Safari or 1Password): it fills them in on the carrier’s portal for you.</div>'
+    +'<div class="lic-wrap"><table class="wn-t"><thead><tr><th>Carrier</th><th>Writing number</th><th>Portal username <small>optional</small></th><th>Portal</th><th></th></tr></thead><tbody>'
+    +wnCarriers().map(function(C){ var r=W.c[C.base]||{}; return '<tr class="wn-r" data-wc="'+esc(C.base)+'"><th>'+esc(C.name)+'</th><td><input class="lic-in" data-wk="no" value="'+esc(r.no||'')+'" placeholder="Writing number" aria-label="'+esc(C.name)+' writing number"></td><td><input class="lic-in" data-wk="user" value="'+esc(r.user||'')+'" placeholder="Username" autocomplete="off" aria-label="'+esc(C.name)+' portal username"></td><td>'+portal(C.base)+'</td><td></td></tr>'; }).join('')
+    +W.x.map(function(r,i){ return '<tr class="wn-x" data-wx="'+i+'"><th><input class="lic-in" data-wk="name" value="'+esc(r.name)+'" placeholder="Carrier name" aria-label="Carrier name"></th><td><input class="lic-in" data-wk="no" value="'+esc(r.no)+'" placeholder="Writing number" aria-label="Writing number"></td><td><input class="lic-in" data-wk="user" value="'+esc(r.user)+'" placeholder="Username" autocomplete="off" aria-label="Portal username"></td><td><input class="lic-in" data-wk="url" value="'+esc(r.url)+'" placeholder="Portal address" aria-label="Portal address"></td><td><button type="button" class="wn-del" data-wdel="'+i+'" title="Remove this carrier">×</button></td></tr>'; }).join('')
+    +'</tbody></table></div><button type="button" class="picbtn" id="wnAdd">+ Add a carrier</button>'; }
+function wnRead(){ if(!document.querySelector('#wnHost .wn-r')) return; var c={}, x=[];
+  document.querySelectorAll('#wnHost .wn-r').forEach(function(tr){ var no=String(tr.querySelector('[data-wk="no"]').value||'').trim(), u=String(tr.querySelector('[data-wk="user"]').value||'').trim(); if(no||u) c[tr.dataset.wc]={no:no,user:u}; });
+  document.querySelectorAll('#wnHost .wn-x').forEach(function(tr){ var g=function(k){ return String(tr.querySelector('[data-wk="'+k+'"]').value||'').trim(); }; x.push({name:g('name'),no:g('no'),user:g('user'),url:g('url')}); });
+  S.agentWN={c:c,x:x}; }
+function myInfoFill(){ licRender(); wnRender(); }
+document.addEventListener('click',function(e){ var t=e.target;
+  if(t.id==='wnAdd'){ wnRead(); var W=wnOf(S.agentWN); W.x.push({name:'',no:'',user:'',url:''}); S.agentWN=W; wnRender(); autosave(); var r=document.querySelectorAll('#wnHost .wn-x'), last=r[r.length-1]; if(last) last.querySelector('input').focus(); }
+  else if(t.dataset&&t.dataset.wdel!=null&&t.closest('#wnHost')){ wnRead(); var W2=wnOf(S.agentWN); W2.x.splice(+t.dataset.wdel,1); S.agentWN=W2; wnRender(); autosave(); } });
+document.addEventListener('input',function(e){ var t=e.target; if(t.id==='licFind') licFilter(); });
+document.addEventListener('change',function(e){ var t=e.target; if(t.id==='licMine'){ LIC_ONLY_MINE=t.checked; licFilter(); } else if(t.closest&&(t.closest('#licHost')||t.closest('#wnHost'))) readAgent(); });
 var fmt=function(n){var neg=n<0;n=Math.abs(n);if(view==='client'){return (neg?'-':'')+'$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}n=Math.round(n);return (neg?'-':'')+'$'+n.toLocaleString();};
 var fmt2=function(n){var neg=n<0;n=Math.abs(n);return (neg?'-':'')+'$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});};
 var saves=function(v,per){return (v>=0?'SAVES ':'COSTS ')+fmt(Math.abs(v))+(v>=0?per:per+' MORE');};
@@ -4508,6 +4589,10 @@ var MUTUAL_URL='https://login.mutualofomaha.com/oauth2/ausf54nluEW16RGQm4h6/v1/a
 /* Cigna (USA Health / Triad) enrolls on 1Enrollment; the id is the agent id USA Health issued
    (994524). Each carrier on 1Enrollment issues its own id - Iron Health is 994527 - so never swap them. */
 var CIGNA_URL='https://www.1enrollment.com/index.cfm?id=994524';
+/* the agent's own USA Health page from Setup wins (Jesse, 11 Dec); HealthFirst's stays the fallback */
+function triadEnrollUrl(){ return linkOf(S.agentTriadEnroll)||CIGNA_URL; }
+function sparkleEnrollUrl(){ return linkOf(S.agentTriadEnroll)||SPARKLE.enroll; }
+function mecEnrollUrl(){ return linkOf(S.agentTriadEnroll); }
 /* LifeX enrolls on the recruiter's own E123 enrollment website (LifeX recruiter FAQ). Blank hides the button. */
 /* LifeX client enrollment (1Enrollment 'MVP' page: Copay PPO $500 + Humana dental), via HealthFirst Financial Services. */
 var LIFEX_URL='https://www.1enrollment.com/index.cfm?id=944574';
@@ -6150,7 +6235,7 @@ function suiteFromNavProfile(P){
 }
 /* The agent's own details (agency, name, phone, email) belong to whoever is running the tool, not to a
    file. A loaded file keeps them unless it carries its own - loading a client never wipes the agent. */
-function agentOf(st){ return {agency:st.agency, agent:(st.client||{}).agent, phone:st.agentPhone, email:st.agentEmail, npn:st.agentNPN, web:st.agentWebsite, card:st.agentCard, book:st.agentBooking, ben:st.agentBenefits, drxl:st.agentDrxLink, drxc:st.agentDrxCode, hs:st.agentHsLink, amz:st.agentAmazeLink, trb:st.agentTriadBen, blb:st.agentBlBen, amb:st.agentAmerusBen, lvl:st.agentLevel, bio:st.agentBio, meet:st.agentMeet, meetx:st.agentMeetText, photo:st.agentPhoto, logo:st.agentLogo, cl:clNewKeys().reduce(function(o,k){ if(st[k]) o[k]=st[k]; return o; },{})}; }
+function agentOf(st){ return {agency:st.agency, agent:(st.client||{}).agent, phone:st.agentPhone, email:st.agentEmail, npn:st.agentNPN, web:st.agentWebsite, card:st.agentCard, book:st.agentBooking, ben:st.agentBenefits, drxl:st.agentDrxLink, drxc:st.agentDrxCode, hs:st.agentHsLink, amz:st.agentAmazeLink, trb:st.agentTriadBen, blb:st.agentBlBen, amb:st.agentAmerusBen, lvl:st.agentLevel, bio:st.agentBio, meet:st.agentMeet, meetx:st.agentMeetText, photo:st.agentPhoto, logo:st.agentLogo, lic:licOf(st.agentLic), wn:wnOf(st.agentWN), cl:clNewKeys().reduce(function(o,k){ if(st[k]) o[k]=st[k]; return o; },{})}; }
 /* Agent setup folds closed once agency, name, phone and email are all in; it opens again if any of those four is
    missing. NPN, website and booking are optional and never hold it open. (Jesse, 2026-10-08) */
 /* Jesse, 2026-10-09: the fold now waits for ALL of them, not the four the tool cannot run without.
@@ -6177,9 +6262,9 @@ function agentGlow(){ var empty=[]; AGENT_BOXES.forEach(function(b){ var el=$(b[
 function agentSetupFold(){ var miss=agentSetupMissing(), b=$('setupBtn'), n=$('setupNeed'); if(b){ b.classList.toggle('need',!!miss.length); b.title=miss.length?'Still to fill in: '+miss.join(', '):'Your agency, name, phone, email, NPN and links'; } if(n) n.textContent=miss.length?String(miss.length):''; if(typeof setupTabsPaint==='function') setupTabsPaint(); var rs=$('railSetup'), rn=$('railSetupNeed'); if(rs){ rs.classList.toggle('need',!!miss.length); rs.title=b?b.title:''; } if(rn) rn.textContent=miss.length?String(miss.length):'';
   var ws=$('wlSetupState'); if(ws){ ws.textContent=miss.length?miss.length+' to fill in':'✓ Done'; ws.className=miss.length?'todo':''; }
   var d=$('agentSetup'); if(d) d.classList.toggle('goat-skipped',goatSkipped()); var sf=$('setupFile'); if(sf) sf.classList.toggle('empty',setupEmpty()); agentGlow(); }
-function fillAgent(){ clFill(); $('in_agency').value=S.agency||'HealthFirst'; $('in_agent').value=(S.client||{}).agent||''; $('in_aphone').value=S.agentPhone||''; $('in_aemail').value=S.agentEmail||''; $('in_anpn').value=S.agentNPN||''; $('in_aweb').value=S.agentWebsite||''; $('in_acard').value=S.agentCard||''; $('in_abook').value=S.agentBooking||''; $('in_abenefits').value=S.agentBenefits||''; $('in_adrxlink').value=S.agentDrxLink||''; $('in_adrxcode').value=S.agentDrxCode||''; if($('in_ahslink')) $('in_ahslink').value=S.agentHsLink||''; if($('in_aamazelink')) $('in_aamazelink').value=S.agentAmazeLink||''; if($('in_atriadben')) $('in_atriadben').value=S.agentTriadBen||''; if($('in_ablben')) $('in_ablben').value=S.agentBlBen||''; if($('in_aamerusben')) $('in_aamerusben').value=S.agentAmerusBen||''; if($('in_alevel_exp')){ $('in_alevel_exp').checked=S.agentLevel==='exp'; $('in_alevel_new').checked=S.agentLevel!=='exp'; } $('in_abio').value=S.agentBio||''; if($('in_ameet')) $('in_ameet').value=S.agentMeet||''; if($('in_ameettext')) $('in_ameettext').value=S.agentMeetText||''; agentSetupFold();  agImgPaint(); }
+function fillAgent(){ clFill(); myInfoFill(); $('in_agency').value=S.agency||'HealthFirst'; $('in_agent').value=(S.client||{}).agent||''; $('in_aphone').value=S.agentPhone||''; $('in_aemail').value=S.agentEmail||''; $('in_anpn').value=S.agentNPN||''; $('in_aweb').value=S.agentWebsite||''; $('in_acard').value=S.agentCard||''; $('in_abook').value=S.agentBooking||''; $('in_abenefits').value=S.agentBenefits||''; $('in_adrxlink').value=S.agentDrxLink||''; $('in_adrxcode').value=S.agentDrxCode||''; if($('in_ahslink')) $('in_ahslink').value=S.agentHsLink||''; if($('in_aamazelink')) $('in_aamazelink').value=S.agentAmazeLink||''; if($('in_atriadben')) $('in_atriadben').value=S.agentTriadBen||''; if($('in_ablben')) $('in_ablben').value=S.agentBlBen||''; if($('in_aamerusben')) $('in_aamerusben').value=S.agentAmerusBen||''; if($('in_alevel_exp')){ $('in_alevel_exp').checked=S.agentLevel==='exp'; $('in_alevel_new').checked=S.agentLevel!=='exp'; } $('in_abio').value=S.agentBio||''; if($('in_ameet')) $('in_ameet').value=S.agentMeet||''; if($('in_ameettext')) $('in_ameettext').value=S.agentMeetText||''; agentSetupFold();  agImgPaint(); }
 /* Only the agent fields - captureIntake() would also read the client boxes, which are stale off the Intake step. */
-function readAgent(){ clRead(); S.agency=($('in_agency').value||'').trim()||'HealthFirst'; S.client=S.client||{}; S.client.agent=$('in_agent').value; S.agentPhone=$('in_aphone').value; S.agentEmail=$('in_aemail').value; S.agentNPN=($('in_anpn').value||'').trim(); S.agentWebsite=($('in_aweb').value||'').trim(); S.agentCard=($('in_acard').value||'').trim(); S.agentBooking=($('in_abook').value||'').trim(); S.agentBenefits=($('in_abenefits').value||'').trim(); S.agentDrxLink=($('in_adrxlink').value||'').trim(); S.agentDrxCode=($('in_adrxcode').value||'').trim(); S.agentHsLink=(($('in_ahslink')||{}).value||'').trim(); S.agentAmazeLink=(($('in_aamazelink')||{}).value||'').trim(); S.agentTriadBen=(($('in_atriadben')||{}).value||'').trim(); S.agentBlBen=(($('in_ablben')||{}).value||'').trim(); S.agentAmerusBen=(($('in_aamerusben')||{}).value||'').trim(); if($('in_alevel_exp')) S.agentLevel=$('in_alevel_exp').checked?'exp':'new'; S.agentBio=($('in_abio').value||'').trim(); S.agentMeet=(($('in_ameet')||{}).value||'').trim(); S.agentMeetText=(($('in_ameettext')||{}).value||'').trim(); agentSetupFold(); autosave(); }
+function readAgent(){ clRead(); licRead(); wnRead(); S.agency=($('in_agency').value||'').trim()||'HealthFirst'; S.client=S.client||{}; S.client.agent=$('in_agent').value; S.agentPhone=$('in_aphone').value; S.agentEmail=$('in_aemail').value; S.agentNPN=($('in_anpn').value||'').trim(); S.agentWebsite=($('in_aweb').value||'').trim(); S.agentCard=($('in_acard').value||'').trim(); S.agentBooking=($('in_abook').value||'').trim(); S.agentBenefits=($('in_abenefits').value||'').trim(); S.agentDrxLink=($('in_adrxlink').value||'').trim(); S.agentDrxCode=($('in_adrxcode').value||'').trim(); S.agentHsLink=(($('in_ahslink')||{}).value||'').trim(); S.agentAmazeLink=(($('in_aamazelink')||{}).value||'').trim(); S.agentTriadBen=(($('in_atriadben')||{}).value||'').trim(); S.agentBlBen=(($('in_ablben')||{}).value||'').trim(); S.agentAmerusBen=(($('in_aamerusben')||{}).value||'').trim(); if($('in_alevel_exp')) S.agentLevel=$('in_alevel_exp').checked?'exp':'new'; S.agentBio=($('in_abio').value||'').trim(); S.agentMeet=(($('in_ameet')||{}).value||'').trim(); S.agentMeetText=(($('in_ameettext')||{}).value||'').trim(); agentSetupFold(); autosave(); }
 /* a saved navigator profile's life-insurance answers as one note line - the same as the navigator's lifeNowLine() */
 function navLifeNow(P){ if(P.life_has==="No") return "None"; if(P.life_has!=="Yes") return P.life_now||"";
   var bits=[P.life_src?(P.life_src==="Work"?"through work":P.life_src==="Private"?"private":"work and private"):"", (P.life_type&&P.life_type!=="Not sure")?String(P.life_type).toLowerCase():"",
@@ -7804,7 +7889,7 @@ function triadEnrollHTML(t){ var d=triadDates(), first=triadFirst(), plan=triadP
      +triadPick('survey','Willing to answer short health surveys during the year? (a condition of the plan)',['Yes','No — not eligible'])
      +'<h5 style="margin-top:12px">Underwriting screen</h5>'+triadScreenHTML()
      +triadTick('hq','Asked the health questions — nothing above stops it')+triadDocs(t,1)+'</div>'
-   +'<div class="trd-blk"><h5>2 · Apply on 1Enrollment — by '+d.submit+'</h5><a class="portalbtn cigna" href="'+esc(CIGNA_URL)+'" target="_blank" rel="noopener">Triad-Cigna PPO (USA Health) — 1Enrollment ↗</a>'
+   +'<div class="trd-blk"><h5>2 · Apply on 1Enrollment — by '+d.submit+'</h5><a class="portalbtn cigna" href="'+esc(triadEnrollUrl())+'" target="_blank" rel="noopener">Triad-Cigna PPO (USA Health) — 1Enrollment ↗</a>'
      +triadDo('Pick the <b>'+esc(plan)+'</b> plan. A <b>$35</b> underwriting fee is charged at checkout. Full medical underwriting — approval isn’t guaranteed. Enter the client’s own bank account for the premium — never an employer’s.')
      +triadField('submitted','Submitted on','MM/DD/YYYY')+'</div>'
    +'<div class="trd-blk"><h5>3 · The final offer — signed by '+d.sign+'</h5>'+triadField('rate','Approved monthly rate','$0.00')+'<div class="trd-note" id="trdRateNote">'+triadRateNote()+'</div>'
@@ -8654,8 +8739,10 @@ function finishSetup(){ var keep=inProgress(); closeSetup(); if(!keep) goStep('c
 var SETUP_TABS=[['identity','Identity',['in_agency','in_agent','in_aphone','in_aemail','in_anpn','in_alogo'],['agency','your name','phone','email','NPN']],
   ['links','Links & resources',['in_aweb','in_acard','in_abook','in_ameet','in_ameettext','in_ahslink'],['website','digital business card','booking link']],
   ['carriers','Carrier links',clFields().map(function(f){ return f.id; }),[]],
+  ['lic','Licenses',[],[]],
+  ['wn','Writing numbers',[],[]],
   ['intro','Introduction',['in_abio'],[]]];
-var SETUP_HEADS={identity:['Set up your basics','Who you are and how clients reach you.'],links:['Your links and resources','Where clients find you, book a time and see your screen.'],carriers:['Carrier links','Each carrier’s client benefits page, and the sign-up links carriers gave you.'],intro:['Your introduction','Optional - read at the start of every discovery call. Leave it empty and MyPopPro uses its own.']};
+var SETUP_HEADS={identity:['Set up your basics','Who you are and how clients reach you.'],links:['Your links and resources','Where clients find you, book a time and see your screen.'],carriers:['Carrier links','Each carrier’s client benefits page, and the sign-up links carriers gave you.'],lic:['Your state licenses','Optional. Tick the states you can write in, Life, Health or both. Kept in this browser and your Setup file only.'],wn:['Your writing numbers','Optional. Your agent number at each carrier, and your portal username. Never your password.'],intro:['Your introduction','Optional - read at the start of every discovery call. Leave it empty and MyPopPro uses its own.']};
 var setupTab='identity';
 function setupMode(m){ var card=document.querySelector('#setupModal .wl-card'), md=$('setupModal'); if(!card||!md) return;
   card.classList.toggle('mode-guide',m==='guide'); card.classList.toggle('mode-setup',m==='setup'); md.classList.toggle('page',!!m);
@@ -8676,12 +8763,12 @@ function setupTabsInit(){ var grid=document.querySelector('#agentSetup .agentgri
   bar.querySelectorAll('button').forEach(function(b){ b.onclick=function(){ setupTabGo(b.dataset.stab); }; });
   as.addEventListener('input',function(){ setTimeout(setupTabsPaint,0); }); setupTabsPaint(); }
 function setupTabGo(t){ setupTab=t; var as=$('agentSetup'); if(as) as.setAttribute('data-stab',t); var H=SETUP_HEADS[t], hd=$('setupTabHead'); if(hd&&H) hd.innerHTML='<b>'+H[0]+'</b><span>'+H[1]+'</span>';
-  var go=$('wlGo'), bk=$('wlBack'), card=document.querySelector('#setupModal .wl-card'); if(card&&card.classList.contains('mode-setup')){ if(go) go.textContent=t==='identity'?'Next: Links & resources →':t==='links'?'Next: Carrier links →':t==='carriers'?'Next: Introduction →':'💾 Save my Setup →'; if(bk) bk.classList.toggle('st-show',t!=='identity'); }
+  var go=$('wlGo'), bk=$('wlBack'), card=document.querySelector('#setupModal .wl-card'); if(card&&card.classList.contains('mode-setup')){ if(go) go.textContent=t==='identity'?'Next: Links & resources →':t==='links'?'Next: Carrier links →':t==='carriers'?'Next: Licenses →':t==='lic'?'Next: Writing numbers →':t==='wn'?'Next: Introduction →':'💾 Save my Setup →'; if(bk) bk.classList.toggle('st-show',t!=='identity'); }
   document.querySelectorAll('#setupTabs button').forEach(function(b){ var on=b.dataset.stab===t; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); }); setupTabsPaint(); }
 function setupTabsPaint(){ var miss=(typeof agentSetupMissing==='function')?agentSetupMissing():[];
   document.querySelectorAll('#setupTabs button').forEach(function(b){ var T=SETUP_TABS.filter(function(x){ return x[0]===b.dataset.stab; })[0], n=T[3].filter(function(x){ return miss.indexOf(x)>=0; }).length, em=b.querySelector('em');
-    var opt=b.dataset.stab==='intro', bio=String(($('in_abio')||{}).value||'').trim();
-    em.textContent=n?String(n):(opt&&!bio?'?':'✓'); if(opt&&!bio) b.title='Optional: your introduction for the discovery call'; b.classList.toggle('need',!!n); b.classList.toggle('maybe',opt&&!bio); b.classList.toggle('done',!n&&!(opt&&!bio)); b.title=n?'Still to fill in: '+T[3].filter(function(x){ return miss.indexOf(x)>=0; }).join(', '):'All set'; }); }
+    var st=b.dataset.stab, opt=st==='intro'||st==='lic'||st==='wn', bio=st==='intro'?String(($('in_abio')||{}).value||'').trim():st==='lic'?licCount().any:st==='wn'?wnCount():1;
+    em.textContent=n?String(n):(opt&&!bio?'?':'✓'); if(opt&&!bio) b.title='Optional'; b.classList.toggle('need',!!n); b.classList.toggle('maybe',opt&&!bio); b.classList.toggle('done',!n&&!(opt&&!bio)); b.title=n?'Still to fill in: '+T[3].filter(function(x){ return miss.indexOf(x)>=0; }).join(', '):'All set'; }); }
 function openSetup(mode){ setupMode(typeof mode==='string'?mode:(window.innerWidth>=1000&&!welcomeSeen()?'guide':'')); fillAgent(); var fb=$('wlFlowBox'); if(fb) fb.open=!welcomeSeen()||document.querySelector('#setupModal .wl-card.mode-guide')!==null; $('setupModal').classList.add('open'); showTour(0); var b=document.querySelector('#setupModal .wl-body'); if(b) b.scrollTop=0; }
 function closeSetup(){ setupMode(''); readAgent(); try{ localStorage.setItem('pp_welcome_v',WELCOME_V); }catch(e){} $('setupModal').classList.remove('open'); if(typeof goStep==='function') goStep(S.step||'call'); }
 document.addEventListener('input',function(e){ if(e.target&&e.target.closest&&e.target.closest('#agentSetup')) readAgent(); });
@@ -8690,7 +8777,7 @@ function keepAgent(ag){
   S.client=S.client||{}; if(ag.agent && !S.client.agent) S.client.agent=ag.agent;
   if(ag.phone && !S.agentPhone) S.agentPhone=ag.phone;
   if(ag.email && !S.agentEmail) S.agentEmail=ag.email;
-  if(ag.npn && !S.agentNPN) S.agentNPN=ag.npn; if(ag.web && !S.agentWebsite) S.agentWebsite=ag.web; if(ag.card && !S.agentCard) S.agentCard=ag.card; if(ag.book && !S.agentBooking) S.agentBooking=ag.book; if(ag.ben && !S.agentBenefits) S.agentBenefits=ag.ben; if(ag.drxl && !S.agentDrxLink) S.agentDrxLink=ag.drxl; if(ag.drxc && !S.agentDrxCode) S.agentDrxCode=ag.drxc; if(ag.hs && !S.agentHsLink) S.agentHsLink=ag.hs; if(ag.amz && !S.agentAmazeLink) S.agentAmazeLink=ag.amz; if(ag.trb && !S.agentTriadBen) S.agentTriadBen=ag.trb; if(ag.blb && !S.agentBlBen) S.agentBlBen=ag.blb; if(ag.amb && !S.agentAmerusBen) S.agentAmerusBen=ag.amb; if(ag.lvl && !S.agentLevel) S.agentLevel=ag.lvl; if(ag.bio && !S.agentBio) S.agentBio=ag.bio; if(ag.meet && !S.agentMeet) S.agentMeet=ag.meet; if(ag.meetx && !S.agentMeetText) S.agentMeetText=ag.meetx; if(ag.photo && !S.agentPhoto) S.agentPhoto=ag.photo; if(ag.logo && !S.agentLogo) S.agentLogo=ag.logo; clNewKeys().forEach(function(k){ var v=(ag.cl||{})[k]; if(v && !S[k]) S[k]=v; }); }
+  if(ag.npn && !S.agentNPN) S.agentNPN=ag.npn; if(ag.web && !S.agentWebsite) S.agentWebsite=ag.web; if(ag.card && !S.agentCard) S.agentCard=ag.card; if(ag.book && !S.agentBooking) S.agentBooking=ag.book; if(ag.ben && !S.agentBenefits) S.agentBenefits=ag.ben; if(ag.drxl && !S.agentDrxLink) S.agentDrxLink=ag.drxl; if(ag.drxc && !S.agentDrxCode) S.agentDrxCode=ag.drxc; if(ag.hs && !S.agentHsLink) S.agentHsLink=ag.hs; if(ag.amz && !S.agentAmazeLink) S.agentAmazeLink=ag.amz; if(ag.trb && !S.agentTriadBen) S.agentTriadBen=ag.trb; if(ag.blb && !S.agentBlBen) S.agentBlBen=ag.blb; if(ag.amb && !S.agentAmerusBen) S.agentAmerusBen=ag.amb; if(ag.lvl && !S.agentLevel) S.agentLevel=ag.lvl; if(ag.bio && !S.agentBio) S.agentBio=ag.bio; if(ag.meet && !S.agentMeet) S.agentMeet=ag.meet; if(ag.meetx && !S.agentMeetText) S.agentMeetText=ag.meetx; if(ag.photo && !S.agentPhoto) S.agentPhoto=ag.photo; if(ag.logo && !S.agentLogo) S.agentLogo=ag.logo; if(ag.lic && !Object.keys(licOf(S.agentLic)).length) S.agentLic=licOf(ag.lic); if(ag.wn && !wnCount() && !wnOf(S.agentWN).x.length) S.agentWN=wnOf(ag.wn); clNewKeys().forEach(function(k){ var v=(ag.cl||{})[k]; if(v && !S[k]) S[k]=v; }); }
 /* Portable client file (Jesse, 14 Oct): one file per client opens in POP Pro or the Script Navigator. A POP Pro save
    carries the whole navigator call (S.nav); a navigator save carries the POP Pro quote it came with (_pop). Opening a
    navigator file: its POP Pro quote is the base and the navigator's answers - the newer save - go on top. */
@@ -8699,12 +8786,12 @@ function navOnlyOf(p){ var o={}; Object.keys(p||{}).forEach(function(k){ if(k!==
    saved without the agent's details, and opening any client file - Kyle's, an assistant's, an old one that still carries
    someone's Setup - leaves this browser's Setup exactly as it was. The agent's details live in their own Setup file
    ("Save my Setup"), which puts them back after a cleared browser or on a new computer. */
-var AGENT_KEYS=['agency','agentPhone','agentEmail','agentNPN','agentWebsite','agentCard','agentBooking','agentBenefits','agentDrxLink','agentDrxCode','agentHsLink','agentAmazeLink','agentTriadBen','agentBlBen','agentAmerusBen','agentLevel','agentBio','agentMeet','agentMeetText','agentPhoto','agentLogo'].concat(clNewKeys());
+var AGENT_KEYS=['agency','agentPhone','agentEmail','agentNPN','agentWebsite','agentCard','agentBooking','agentBenefits','agentDrxLink','agentDrxCode','agentHsLink','agentAmazeLink','agentTriadBen','agentBlBen','agentAmerusBen','agentLevel','agentBio','agentMeet','agentMeetText','agentPhoto','agentLogo','agentLic','agentWN'].concat(clNewKeys());
 function stripAgent(d){ AGENT_KEYS.forEach(function(k){ delete d[k]; }); if(d.client) delete d.client.agent; return d; }
 function setAgent(ag){ ag=ag||{}; var t=function(v){ return v==null?'':String(v); };
   S.agency=t(ag.agency).trim()||'HealthFirst'; S.client=S.client||{}; S.client.agent=t(ag.agent);
   S.agentPhone=t(ag.phone); S.agentEmail=t(ag.email); S.agentNPN=t(ag.npn); S.agentWebsite=t(ag.web); S.agentCard=t(ag.card); S.agentBooking=t(ag.book);
-  S.agentBenefits=t(ag.ben); S.agentDrxLink=t(ag.drxl); S.agentDrxCode=t(ag.drxc); S.agentHsLink=t(ag.hs); S.agentAmazeLink=t(ag.amz); S.agentTriadBen=t(ag.trb); S.agentBlBen=t(ag.blb); S.agentAmerusBen=t(ag.amb); S.agentLevel=ag.lvl==='exp'?'exp':'new'; S.agentBio=t(ag.bio); S.agentMeet=t(ag.meet); S.agentMeetText=t(ag.meetx); S.agentPhoto=t(ag.photo); S.agentLogo=t(ag.logo); clNewKeys().forEach(function(k){ S[k]=t((ag.cl||{})[k]); }); }
+  S.agentBenefits=t(ag.ben); S.agentDrxLink=t(ag.drxl); S.agentDrxCode=t(ag.drxc); S.agentHsLink=t(ag.hs); S.agentAmazeLink=t(ag.amz); S.agentTriadBen=t(ag.trb); S.agentBlBen=t(ag.blb); S.agentAmerusBen=t(ag.amb); S.agentLevel=ag.lvl==='exp'?'exp':'new'; S.agentBio=t(ag.bio); S.agentMeet=t(ag.meet); S.agentMeetText=t(ag.meetx); S.agentPhoto=t(ag.photo); S.agentLogo=t(ag.logo); S.agentLic=licOf(ag.lic); S.agentWN=wnOf(ag.wn); clNewKeys().forEach(function(k){ S[k]=t((ag.cl||{})[k]); }); }
 function setupEmpty(){ return !String((S.client||{}).agent||'').trim() && !String(S.agentPhone||'').trim() && !String(S.agentEmail||'').trim(); }
 function isSetupFile(o){ return !!o && o.format==='mypoppro-setup' && !!o.agent && typeof o.agent==='object'; }
 function saveSetup(){ if($('in_agent')) readAgent(); var ag=agentOf(S);
@@ -9380,8 +9467,9 @@ function renderEnroll(){
   $('lnkManhattan').href=MANHATTAN_URL;
   $('lnkMutual').href=MUTUAL_URL;
   $('lnkAmerico').href=AMERICO_URL;
-  $('lnkCigna').href=CIGNA_URL;
-  if($('lnkSparkle')){ $('lnkSparkle').href=SPARKLE.enroll; $('lnkSparkle').style.display=rows.some(function(p){ return p.k==='dvh'&&/Sparkle/.test(String(p.name||'')); })?'':'none'; }
+  $('lnkCigna').href=triadEnrollUrl();
+  if($('lnkMec')){ var mecOn=rows.some(function(p){ return p.k==='mec'; }); $('lnkMec').href=mecEnrollUrl()||'#'; $('lnkMec').target=mecEnrollUrl()?'_blank':''; $('lnkMec').onclick=mecEnrollUrl()?null:function(e){ e.preventDefault(); openSetup('setup'); if(window.setupTabGo) setupTabGo('carriers'); }; $('lnkMec').innerHTML=mecEnrollUrl()?'SB/A MEC Plan (USA Health) — your 1Enrollment page &#8599;':'SB/A MEC Plan — add your USA Health enroll link in Setup'; $('lnkMec').style.display=mecOn?'':'none'; }
+  if($('lnkSparkle')){ $('lnkSparkle').href=sparkleEnrollUrl(); $('lnkSparkle').style.display=rows.some(function(p){ return p.k==='dvh'&&/Sparkle/.test(String(p.name||'')); })?'':'none'; }
   /* the standards are always on the page (Jesse, 2026-10-08): life - Mutual of Omaha, National Life Group, Americo;
      health - Manhattan, Triad-Cigna, LifeX. Sparkle dental only when this package has it. */
   ['lnkMutual','lnkNLG','lnkAmerico','lnkManhattan','lnkCigna'].forEach(function(id){ if($(id)) $(id).style.display=''; });
@@ -9630,7 +9718,7 @@ function celebrateOnReturn(kind,label){ var done=false, fire=function(){ if(done
 /* Enroll step 1 (Jesse, 10 Oct): opening a living-benefits application earns a thumbs-up */
 document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('#lnkMutual,#lnkNLG,#lnkAmerico'); if(a) celebrateOnReturn('thumbs'); });
 /* Enroll step 4 (Jesse, 10 Oct): the health application - "Let's go — almost there!" */
-document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('#lnkManhattan,#lnkCigna,#lnkSparkle,#lnkBrightlife,#lnkAmaze,#lnkHealthSherpa'); if(a) celebrateOnReturn('go'); });
+document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('#lnkManhattan,#lnkCigna,#lnkSparkle,#lnkMec,#lnkBrightlife,#lnkAmaze,#lnkHealthSherpa'); if(a) celebrateOnReturn('go'); });
 function goldFinale(){ if(CELE_GOLD_PENDING) return; CELE_GOLD_PENDING=true;
   var fire=function(){ if(!CELE_GOLD_PENDING) return; CELE_GOLD_PENDING=false; document.removeEventListener('visibilitychange',vis); window.removeEventListener('focus',fire);
     celebrate('gold','<span class="cele-l1">🏆 Another one for the books!</span><span class="cele-l2" style="font-size:.62em;color:#f3d48a">Now make your follow-up tight ↓</span>');
@@ -9678,7 +9766,7 @@ function celebrate(kind,label){ try{
 /* LifeX and Cigna (Jesse, 9 Oct): Present plays the Manhattan script and Enroll is built around Manhattan, so a
    LifeX or Triad-Cigna plan gets a note instead of the script - the quote email and Enroll's data capture still work. */
 var NONMH={lifex:{name:'LifeX',full:'LifeX $500 PPO',url:function(){ return LIFEX_URL; },lab:'LifeX — 1Enrollment client enrollment'},
-  triad:{name:'Triad-Cigna',full:'Triad-Cigna PPO',url:function(){ return CIGNA_URL; },lab:'Triad-Cigna PPO (USA Health) — 1Enrollment'},
+  triad:{name:'Triad-Cigna',full:'Triad-Cigna PPO',url:function(){ return triadEnrollUrl(); },lab:'Triad-Cigna PPO (USA Health) — 1Enrollment'},
   brightlife:{name:'Bright Life',full:'a Bright Life health plan',url:function(){ return blSignup(); },lab:'Bright Life — client application'},
   amst:{name:'Ameristead',full:'an Ameristead plan on the Cigna network',url:function(){ return linkOf(S.agentAmstSignup)||AMST_ENROLL||'https://www.1enrollment.com/manage'; },lab:'Ameristead — 1Enrollment client enrollment (use YOUR OWN agent link)'},
   amerus:{name:'Amerus',full:'Amerus VL 500 on First Health',url:function(){ return 'https://drive.google.com/file/d/1khZuaZ64KXI0uU0Binge_0tgVNzx6wyH/view'; },lab:'Amerus — VL 500 brochure (enroll in the Amerus agent portal)'}};
@@ -9732,9 +9820,9 @@ function presentApplyPlan(t){ var pk=S.packages[t]||{}, c=effCfg(t), prods=(pk.p
   var base=prods.filter(function(p){ return p.k==='base'; });
   if(base.length) steps.push(c.base==='lifex'?{car:'LifeX — client enrollment',url:LIFEX_URL,why:'LifeX makes the client a LifeX employee; enroll on its page.',items:base}:c.base==='brightlife'?{car:'Bright Life — hire and enroll',url:blSignup(),why:'Bright Life hires the client as a Wellness Associate (a W-2 job) after its health form; enroll on its page. Cutoff the 20th for a 1st-of-month start; the premium drafts on the 15th.',items:base}:{car:'Triad-Cigna (USA Health) — 1Enrollment',url:CIGNA_URL,why:'Triad-Cigna enrolls through 1Enrollment.',items:base});
   var sp=prods.filter(function(p){ return p.k==='dvh'&&/Sparkle/.test(p.name); });
-  if(sp.length) steps.push({car:'Sparkle Care Dental — 1Enrollment',url:SPARKLE.enroll,why:'Separate enrollment.',items:sp});
+  if(sp.length) steps.push({car:'Sparkle Care Dental — 1Enrollment',url:sparkleEnrollUrl(),why:'Separate enrollment.',items:sp});
   var me=prods.filter(function(p){ return p.k==='mec'; });
-  if(me.length) steps.push({car:'SB/A MEC Plan — USA Health Plans',url:'',why:'Separate group enrollment: SB/A Cooperative membership + the Group Health Application (no medical questions).',items:me});
+  if(me.length) steps.push({car:'SB/A MEC Plan — USA Health Plans',url:mecEnrollUrl(),why:'Separate group enrollment: SB/A Cooperative membership + the Group Health Application (no medical questions).',items:me});
   return steps; }
 function presentFields(){ var C=S.client||{}, I=S.intake||{}, ft=function(v){ var x=parseInt(v,10); return x>=48&&x<=84?Math.floor(x/12)+'′'+(x%12)+'″':''; };
   var kids=(I.kids||[]).filter(function(k){ return k&&(k.n||k.dob||k.age); }).map(function(k){ return [k.n,k.dob||(k.age?k.age+'y':'')].filter(Boolean).join(' '); }).join('; ');
@@ -11343,8 +11431,8 @@ function bindInputs(){
   $('newsBtn').onclick=openNews; $('newsClose').onclick=closeNews; $('newsScrim').onclick=closeNews;
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('newsPanel').classList.contains('open')) closeNews(); });
   newsBadge();
-  $('wlGo').onclick=function(){ var card=document.querySelector('#setupModal .wl-card'); if(card&&card.classList.contains('mode-setup')){ if(setupTab==='identity'){ readAgent(); setupTabGo('links'); } else if(setupTab==='links'){ readAgent(); setupTabGo('carriers'); } else if(setupTab==='carriers'){ readAgent(); setupTabGo('intro'); } else { saveSetup(); try{ localStorage.setItem('pp_welcome_v',WELCOME_V); }catch(e){} var keep=inProgress(); setupMode(''); $('setupModal').classList.remove('open'); goStep(keep?(S.step||'call'):'call'); } var sm=$('setupModal'); if(sm) sm.scrollTop=0; return; } if(card&&card.classList.contains('mode-guide')){ if(tourAt<6) showTour(tourAt+1); else { try{ localStorage.setItem('pp_welcome_v',WELCOME_V); }catch(e){} setupMode('setup'); } return; } if(tourAt===0){ readAgent(); try{ localStorage.setItem('pp_welcome_v',WELCOME_V); }catch(e){} showTour(1); } else if(tourAt<6) showTour(tourAt+1); else { finishSetup(); letsGo(); } };
-  $('wlBack').onclick=function(){ var c=document.querySelector('#setupModal .wl-card'); if(c&&c.classList.contains('mode-setup')){ setupTabGo(setupTab==='intro'?'carriers':setupTab==='carriers'?'links':'identity'); return; } showTour(Math.max(0,tourAt-1)); };
+  $('wlGo').onclick=function(){ var card=document.querySelector('#setupModal .wl-card'); if(card&&card.classList.contains('mode-setup')){ if(setupTab==='identity'){ readAgent(); setupTabGo('links'); } else if(setupTab==='links'){ readAgent(); setupTabGo('carriers'); } else if(setupTab==='carriers'){ readAgent(); setupTabGo('lic'); } else if(setupTab==='lic'){ readAgent(); setupTabGo('wn'); } else if(setupTab==='wn'){ readAgent(); setupTabGo('intro'); } else { saveSetup(); try{ localStorage.setItem('pp_welcome_v',WELCOME_V); }catch(e){} var keep=inProgress(); setupMode(''); $('setupModal').classList.remove('open'); goStep(keep?(S.step||'call'):'call'); } var sm=$('setupModal'); if(sm) sm.scrollTop=0; return; } if(card&&card.classList.contains('mode-guide')){ if(tourAt<6) showTour(tourAt+1); else { try{ localStorage.setItem('pp_welcome_v',WELCOME_V); }catch(e){} setupMode('setup'); } return; } if(tourAt===0){ readAgent(); try{ localStorage.setItem('pp_welcome_v',WELCOME_V); }catch(e){} showTour(1); } else if(tourAt<6) showTour(tourAt+1); else { finishSetup(); letsGo(); } };
+  $('wlBack').onclick=function(){ var c=document.querySelector('#setupModal .wl-card'); if(c&&c.classList.contains('mode-setup')){ setupTabGo(setupTab==='intro'?'wn':setupTab==='wn'?'lic':setupTab==='lic'?'carriers':setupTab==='carriers'?'links':'identity'); return; } showTour(Math.max(0,tourAt-1)); };
   $('wlSkip').onclick=finishSetup;
   setupTabsInit();
   ['in_who_app','in_who_spouse','in_who_kids'].forEach(function(id){ var el=$(id); if(el) el.addEventListener('change',function(){ setTimeout(railOnPageRender,60); }); });

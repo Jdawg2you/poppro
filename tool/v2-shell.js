@@ -6,7 +6,7 @@
   function el(id){ return document.getElementById(id); }
   function h(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   var PAGE=null, HUBR='hub', SETUP_FROM=null;   /* 'home' | 'clients' | 'hub' | 'poppy' | null (working on a client) */
-  var NAMES={home:'Home',clients:'Clients',hub:'Carrier Hub',poppy:'Ask Poppy',where:'Where is it?',ai:'MyPop AI'};
+  var NAMES={home:'Home',clients:'Clients',hub:'Carrier Hub',poppy:'Ask Poppy',where:'Where is it?',myinfo:'My info',ai:'MyPop AI'};
   var STEPS={call:'Discovery',intake:'Intake',tree:'Decision Tree',quote:'Quote',present:'Present',enroll:'Enroll',review:'Benefits Review'};
 
   function agentName(){ var S=window.S||{}; return String(((S.client||{}).agent)||'').trim(); }
@@ -30,7 +30,7 @@
         return '<button type="button" class="rail-x v2-nav" data-v2="'+p[0]+'" title="'+p[2]+'"><span class="ri">'+p[1]+'</span><span class="rl">'+p[2]+'</span></button>'; }).join('');
     /* Resources (Jesse, 11 Dec): Where is it?, MyPop AI, How to use, Copy meeting invite */
     top.innerHTML+='<div class="v2-label">Resources</div>'
-      +['where:?:Where is it?','ai:✧:MyPop AI'].map(function(x){ var p=x.split(':');
+      +['where:?:Where is it?','myinfo:▤:My info','ai:✧:MyPop AI'].map(function(x){ var p=x.split(':');
         return '<button type="button" class="rail-x v2-nav v2-res-nav" data-v2="'+p[0]+'" title="'+p[2]+'"><span class="ri">'+p[1]+'</span><span class="rl">'+p[2]+'</span></button>'; }).join('');
     rail.insertBefore(top,rail.firstChild);
     top.querySelectorAll('[data-v2]').forEach(function(b){ b.onclick=function(){ v2Go(b.dataset.v2); }; });
@@ -160,6 +160,35 @@
       +'<div class="v2-grid2 v2-g2eq"><div class="v2-card"><h3>Your details never go in the file</h3><p>A client file holds the client, never you: no agency, phone, NPN, booking link or codes. MyPopPro fills yours in when you open a file, so save your Setup once.</p><button type="button" class="v2-btn link" data-setup="1">Open Setup & connections</button></div>'
       +'<div class="v2-card"><h3>Mind the personal information</h3><p>A client file is personal information. Keep it on your computer and in MyPopPro; don’t email or post it. Use your own AI account and delete the conversation when you’re done with it.</p></div></div>'; }
 
+  /* My info (Jesse, 11 Dec): the agent's own details at a glance - licenses by state, writing numbers with Copy, the
+     portal for each carrier. Read from Setup (S.agentLic, S.agentWN); edited there. Never in a client file. */
+  function myInfoPage(){ var S=window.S||{}, C=S.client||{};
+    var L=window.licOf?licOf(S.agentLic):{}, W=window.wnOf?wnOf(S.agentWN):{c:{},x:[]}, ST=window.US_STATES||[];
+    var cp=function(v,lab){ return v?'<button type="button" class="v2-btn link mi-cp" data-copy="'+h(v)+'" title="Copy '+h(lab)+'">Copy</button>':''; };
+    var edit=function(t,lab){ return '<button type="button" class="v2-btn" data-stab="'+t+'">'+lab+'</button>'; };
+    var row=function(k,v){ return '<div class="mi-kv"><span>'+k+'</span><b>'+(v?h(v):'<i>not set</i>')+'</b>'+cp(v,k)+'</div>'; };
+    var you='<div class="v2-card"><div class="v2-head"><h2>You</h2>'+edit('identity','Edit')+'</div>'
+      +row('Name',C.agent)+row('Agency',S.agency)+row('NPN',S.agentNPN)+row('Phone',S.agentPhone)+row('Email',S.agentEmail)+'</div>';
+    var today=new Date(); today.setHours(0,0,0,0);
+    var mine=ST.filter(function(s){ var r=L[s[0]]; return r&&(r.l||r.h); }), nl=0, nh=0, soon=[];
+    var chips=mine.map(function(s){ var r=L[s[0]]; if(r.l) nl++; if(r.h) nh++; var flag='';
+      if(r.exp){ var d=Math.round((new Date(r.exp+'T00:00:00')-today)/864e5); if(d<0){ flag='<em class="mi-bad">expired</em>'; soon.push(s[1]+' expired'); } else if(d<=60){ flag='<em class="mi-warn">'+d+' day'+(d===1?'':'s')+'</em>'; soon.push(s[1]+' in '+d+' day'+(d===1?'':'s')); } }
+      return '<div class="mi-st" title="'+h(s[1])+(r.no?' · #'+h(r.no):'')+(r.exp?' · expires '+h(r.exp):'')+'"><b>'+s[0]+'</b>'+(r.l?'<span class="mi-l">Life</span>':'')+(r.h?'<span class="mi-h">Health</span>':'')+flag+'</div>'; }).join('');
+    var lic='<div class="v2-card"><div class="v2-head"><h2>State licenses</h2>'+edit('lic',mine.length?'Edit licenses':'Add your licenses')+'</div>'
+      +(mine.length?'<p class="mi-sum">Life in <b>'+nl+'</b> state'+(nl===1?'':'s')+' · Health in <b>'+nh+'</b></p>'
+        +(soon.length?'<div class="mi-alert">Renew soon: '+h(soon.join(', '))+'</div>':'')+'<div class="mi-sts">'+chips+'</div>'
+        :'<p class="v2-empty">No licenses yet. Tick your states in Setup and they show here, with a warning 60 days before one expires.</p>')+'</div>';
+    var rows=(window.wnCarriers?wnCarriers():[]).map(function(c){ var r=W.c[c.base]||{}, p=(window.WN_PORTAL||{})[c.base]; return {name:c.name,no:r.no,user:r.user,url:p&&p[1],pl:p&&p[0]}; })
+      .concat(W.x.filter(function(r){ return String(r.name||r.no).trim(); }).map(function(r){ var u=String(r.url||'').trim(); if(u&&!/^https?:\/\//i.test(u)) u='https://'+u; return {name:r.name||'Other carrier',no:r.no,user:r.user,url:u,pl:'Portal'}; }));
+    var have=rows.filter(function(r){ return r.no||r.user; }).length;
+    var wn='<div class="v2-card"><div class="v2-head"><h2>Writing numbers</h2>'+edit('wn',have?'Edit writing numbers':'Add your writing numbers')+'</div>'
+      +'<table class="mi-t"><thead><tr><th>Carrier</th><th>Writing number</th><th>Portal username</th><th></th></tr></thead><tbody>'
+      +rows.map(function(r){ return '<tr'+(r.no||r.user?'':' class="mi-empty"')+'><th>'+h(r.name)+'</th><td>'+(r.no?'<b>'+h(r.no)+'</b> '+cp(r.no,'writing number'):'<i>—</i>')+'</td><td>'+(r.user?h(r.user)+' '+cp(r.user,'username'):'<i>—</i>')+'</td><td>'+(r.url?'<a href="'+h(r.url)+'" target="_blank" rel="noopener" title="'+h(r.pl||'')+'">Portal ↗</a>':'')+'</td></tr>'; }).join('')
+      +'</tbody></table><p class="mi-note">Passwords don’t go in MyPopPro. Your browser’s password manager keeps them and fills them in on each portal.</p></div>';
+    return '<div class="v2-eyebrow">Resources</div><h1>My info</h1><p class="v2-lede">Your licenses and writing numbers, ready to copy onto an application.</p>'
+      +you+lic+wn
+      +'<div class="v2-card mi-keep"><div><h3>Kept on this computer</h3><p>All of this lives in this browser and in your Setup file. It never goes in a client file and is never sent to MyPopPro’s server. Save your Setup after a change so a new computer gets it back.</p></div><button type="button" class="v2-btn navy" data-savesetup="1">Save my Setup</button></div>'; }
+
   /* ===== Links to a page, and a back button that retraces your path (Jesse, 11 Dec). Every place has its own
      address after the #: #/where, #/hub/commissions/amerus, #/hub/carrier/bright-life/Plans, #/setup/carriers,
      #/client/quote. Each move adds a history entry; Back and Forward replay them; a link opens that page. ===== */
@@ -222,6 +251,7 @@
       if(!window.HUB||!window.v2Hub){ out='<div class="v2-eyebrow">Carrier Hub</div><h1>Loading the Carrier Hub…</h1>'; hubLoad(); }
       else out=v2Hub(HUBR);
     } else if(PAGE==='where'){ out=wherePage();
+    } else if(PAGE==='myinfo'){ out=myInfoPage();
     } else if(PAGE==='ai'){ out=aiPage();
     } else if(PAGE==='poppy'){
       out='<div class="v2-eyebrow">Ask Poppy</div><h1>A little clarity, right when you need it.</h1><p class="v2-lede">Search the shared carrier knowledge with sources beside the answer.</p>'
@@ -235,6 +265,10 @@
     box.querySelectorAll('[data-new]').forEach(function(b){ b.onclick=function(){ el('newBtn').click(); }; });
     box.querySelectorAll('[data-load]').forEach(function(b){ b.onclick=function(){ el('loadBtn').click(); }; });
     box.querySelectorAll('[data-setup]').forEach(function(b){ b.onclick=function(){ openSetup('setup'); }; });
+    box.querySelectorAll('[data-stab]').forEach(function(b){ b.onclick=function(){ openSetup('setup'); if(window.setupTabGo) setupTabGo(b.dataset.stab); sync(); }; });
+    box.querySelectorAll('[data-savesetup]').forEach(function(b){ b.onclick=function(){ if(window.saveSetup) saveSetup(); }; });
+    box.querySelectorAll('[data-copy]').forEach(function(b){ b.onclick=function(){ var v=b.dataset.copy, done=function(){ b.textContent='✓ Copied'; setTimeout(function(){ b.textContent='Copy'; },1400); };
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done,function(){ prompt('Copy:',v); }); else prompt('Copy:',v); }; });
     box.querySelectorAll('[data-news]').forEach(function(b){ b.onclick=function(){ if(window.openNews) openNews(); }; });
     box.querySelectorAll('[data-hub]').forEach(function(b){ b.onclick=function(e){ e.preventDefault(); v2Go('hub',b.dataset.hub); }; });
     box.querySelectorAll('[data-quote]').forEach(function(b){ b.onclick=function(){ goStep('quote'); }; });
