@@ -131,6 +131,11 @@ const TEST = `(async function(){
   var acc=qa('#v2home details.v2-acc'); ok('Hub: training folds by carrier, all closed', acc.length>=10&&acc.every(function(d){ return !d.open; }), acc.length);
   var lvl0=S.agentLevel; S.agentLevel='new'; v2Go('hub','carrier/bright-life/Plans');
   ok('Hub: a new agent sees Bright Life PPO 1250 only, with the note', qa('#v2home .v2-plan').length===1&&/PPO 1250/.test(q('#v2home .v2-plan').textContent)&&/new agent/.test((q('#v2home .v2-newnote')||{}).textContent||''));
+  var caS=JSON.stringify({st:S.client.state,lu:S.lineup,cfg:S.cfg,pk:S.packages}); var caOn=function(t){ effCfg(t); pbReprice(); var pk=S.packages[t]; return (pk.products||[]).filter(function(p){ return (pk.dropped||[]).indexOf(p.k)<0&&+p.monthly>0; }).map(function(p){ return p.k; }); };
+  S.client.state='TX'; S.lineup='lx-mh-cg'; ['good','better','best'].forEach(function(t){ pbResetTier(t); }); var txB=caOn('better'), txC=caOn('best');
+  S.client.state='CA'; var caB=caOn('better'), caC=caOn('best'), caMec=S.cfg.better.mec; S.client.state='TX'; var bkB=caOn('better'), bkC=caOn('best');
+  ok('California: Out-of-Pocket off and Accident on, Triad-Cigna included; MEC on Plan 2; back in Texas it all returns', txB.indexOf('gap')>=0&&caB.indexOf('gap')<0&&caB.indexOf('acc')>=0&&txC.indexOf('acc')<0&&caC.indexOf('acc')>=0&&caMec==='2'&&bkB.join()===txB.join()&&bkC.join()===txC.join(), [txB,caB,txC,caC,caMec].join(' | '));
+  var caR=JSON.parse(caS); S.client.state=caR.st; S.lineup=caR.lu; S.cfg=caR.cfg; S.packages=caR.pk;
   v2Go('hub','carrier/cigna-triad'); ok('Hub: Triad has Get in (back office, add a state, phones) from the Health Hub', !!q('#v2home .gi')&&q('#v2home .gi').innerHTML.indexOf('1enrollment.com/manage')>=0&&q('#v2home .gi').textContent.indexOf('Support@USAHealthPlans.com')>=0&&!q('#v2home a[href*="here.now"]'));
   v2Go('hub','carrier/aither'); ok('Hub: Aither shows its eCONNECT login and notes instead of a blank page', q('#v2home').innerHTML.indexOf('brokers.enrollfirst.com')>=0&&qa('#v2home .gi .v2-acc').length===2);
   var ecf=window.effCfg; try{ window.effCfg=effCfg=function(){ return {base:'amerus'}; }; var lu0=S.lineup; S.lineup='amerus'; var ttl=quoteEmailPlan('better').title; S.lineup=lu0; } finally { window.effCfg=effCfg=ecf; }

@@ -4238,7 +4238,16 @@ function isRateDriven(nm){
    every reprice; Jesse, 9 Oct: remove them. An agent's own product now comes in through Add product -> Other. */
 var LEGACY_PLACEHOLDERS=(function(){ var n={}; ['good','better','best'].forEach(function(t){ defProducts(t).forEach(function(p){ n[p.name]=1; }); }); return n; })();
 function manualExtras(prev){ return (prev||[]).filter(function(p){ return !p.k && (p.other || (!isRateDriven(p.name) && !LEGACY_PLACEHOLDERS[p.name])); }); }
-function effCfg(t){ S.cfg=S.cfg||{}; if(!S.cfg[t]) S.cfg[t]=cfgClone(TIERCFG[t]); mecAutoCA(S.cfg[t]); amzAutoCigna(S.cfg[t]); return S.cfg[t]; }
+function effCfg(t){ S.cfg=S.cfg||{}; if(!S.cfg[t]) S.cfg[t]=cfgClone(TIERCFG[t]); mecAutoCA(S.cfg[t]); amzAutoCigna(S.cfg[t]); accGapCA(t,S.cfg[t]); return S.cfg[t]; }
+/* California (Jesse, 11 Dec): Out-of-Pocket comes off the standard package and 24-Hour Accident goes on - Triad-Cigna
+   included. Done once per column while the client is in CA (caStd marks it), so an agent who puts Out-of-Pocket back
+   with + Add keeps it. Leaving CA undoes only what this added. The ACA lineups keep Out-of-Pocket: it is half the
+   deductible buster there; LifeX and Amaze columns carry neither. */
+function accGapCA(t,c){ var pk=(S.packages||{})[t]; if(!c||!pk) return;
+  var ca=String((S.client&&S.client.state)||'').toUpperCase().trim()==='CA', fits=['aca','lifex','amaze'].indexOf(c.base||'afc')<0;
+  var d=pk.dropped=pk.dropped||[], has=function(k){ return d.indexOf(k)>=0; }, rm=function(k){ pk.dropped=d=d.filter(function(x){ return x!==k; }); };
+  if(ca&&fits&&!c.caStd){ c.caStd={gap:!has('gap'),acc:has('acc')||!c.acc}; if(!has('gap')) d.push('gap'); rm('acc'); if(!c.acc) c.acc=2; }
+  else if(c.caStd&&!(ca&&fits)){ var w=c.caStd; delete c.caStd; if(w.gap) rm('gap'); if(w.acc&&!has('acc')) d.push('acc'); } }
 /* Cigna has no telehealth in its plan documents (none of the 14 SBCs or the 2027 rate guides mentions it), so Amaze comes
    pre-added to every Triad-Cigna column (Jesse, 19 Nov) - its own line, $99, the (i) with its benefits. Removing it still works
    (dropped list). Only Triad-Cigna: a ManhattanLife client already has Rx Valet through EasyCare2go, and Bright Life has its own
@@ -4246,11 +4255,11 @@ function effCfg(t){ S.cfg=S.cfg||{}; if(!S.cfg[t]) S.cfg[t]=cfgClone(TIERCFG[t])
 function amzAutoCigna(c){ if(!c) return; var cg=c.base==='triad';
   if(cg&&c.amz==null){ c.amz=1; c.amzAuto=1; }
   else if(c.amzAuto&&!cg){ delete c.amz; delete c.amzAuto; } }
-/* California: the SB/A MEC Plan comes pre-added to every Manhattan column (Jesse, 16 Nov) - Plan 1, the same default as + Add.
+/* California: the SB/A MEC Plan comes pre-added to every Manhattan column (Jesse, 16 Nov) - Plan 2 since 11 Dec, the same default as + Add.
    Removing it still works (it goes to the dropped list); other packages keep it as an option. Leaving CA, or switching
    the column off Manhattan, takes back only the MEC that was added automatically. */
 function mecAutoCA(c){ if(!c) return; var ca=String((S.client&&S.client.state)||'').toUpperCase().trim()==='CA', mh=(c.base||'afc')==='afc';
-  if(ca&&mh&&c.mec==null){ c.mec='1'; c.mecAuto=1; }
+  if(ca&&mh&&c.mec==null){ c.mec='2'; c.mecAuto=1; }   /* Jesse, 11 Dec: a MEC that comes as standard starts on Plan 2 */
   else if(c.mecAuto&&!(ca&&mh)){ delete c.mec; delete c.mecAuto; } }
 /* Pure builder — returns a priced products array for a config. Does not mutate state. */
 function buildTierProducts(c,byKey,extras){
@@ -11670,7 +11679,7 @@ function pbControls(k,c){
           +'<div class="f">Notes<input data-f="'+pre+'notes" placeholder="who exactly, term length, product" value="'+ev2(x.notes)+'"></div></div></div>'; }).join('')
       +'<button type="button" class="lbxadd" data-act="lbxadd">＋ Add another policy</button>'; }
   if(k==='mec'){ var hk=householdKey();
-    return '<div class="f">Plan<select data-f="mec">'+pbOpts(MEC.plans.map(function(n){ return [n,mecName(n)+' — $'+MEC.rates[n][hk]+'/mo · '+MEC.adds[n]]; }),String(c.mec||'1'))+'</select></div>'
+    return '<div class="f">Plan<select data-f="mec">'+pbOpts(MEC.plans.map(function(n){ return [n,mecName(n)+' — $'+MEC.rates[n][hk]+'/mo · '+MEC.adds[n]]; }),String(c.mec||'2'))+'</select></div>'
       +'<div style="font-size:11.5px;color:var(--muted)">Minimum essential coverage — no deductible, guaranteed issue, no medical questions. ACA preventive care at 100%; Plans 2, 3 and MEC Choice 6 add $0 Quest labs, so it layers well for clients who get a lot of testing done. MEC Choice 6 also pays toward real office visits (up to 6 a year) on First Health. A group plan through the SB/A Cooperative (USA Health Plans): a separate enrollment from ManhattanLife. No RX copay card — their prescriptions are covered elsewhere.</div>'; }
   if(k==='hhc') return '<div class="f">Plan<select data-f="hhc">'+pbOpts([['Classic','Classic'],['Premier','Premier'],['Deluxe','Deluxe']],c.hhc)+'</select></div>';
   if(k==='dvh'&&dentalCo()==='sparkle') return '<div class="two"><div class="f">Sparkle Care Dental<div style="padding:6px 0">$4,500 / member / yr · $50 deductible</div></div></div>';
@@ -11692,7 +11701,7 @@ function pbSummary(k,c,live){
   if(k==='gap') return m(c.gap.daily)+'/day in hospital · '+m(c.gap.adm)+' admission'+(+c.gap.outp?' · '+m(c.gap.outp)+' outpatient':'')+(c.gap.ea?' · $250 ER':'');
   if(k==='chas') return [c.chas.cancer?'Cancer '+m(c.chas.cancer):'',c.chas.hs?'Heart attack & stroke '+m(c.chas.hs):''].filter(Boolean).join(' · ')+' lump sum';
   if(k==='amz') return fmt2(AMAZE_MO)+'/mo for the household · doctor any time by phone, video or message, no fee per visit';
-  if(k==='mec') return mecName(c.mec)+' · '+MEC.sum[String(c.mec||'1')];
+  if(k==='mec') return mecName(c.mec)+' · '+MEC.sum[String(c.mec||'2')];
   if(k==='hhc') return c.hhc+' plan';
   if(k==='dvh'&&dentalCo()==='sparkle') return '$4,500 per member per year · $50 deductible · no waiting periods · Bento / Cigna DPPO network';
   if(k==='dvh'&&c.dvh&&dvhIs7016()) return m(dvh7016Max(c.dvh.max))+' annual max · $100 deductible · vision & hearing included (7016 plan)';
@@ -11719,7 +11728,7 @@ var BEN_FILE={amz:'amaze',mec:'mec',afc:'afc',sdr:'sdr',his:'his',acc:'acc',gap:
 function benFileFor(k,c){ if((k==='lbp'||k==='lbs')&&c.lb&&c.lb[k.slice(2)]&&(lbManual(c.lb[k.slice(2)].carrier)||c.lb[k.slice(2)].carrier==='iule')) return null;   /* no brochure for an Other carrier */
   if(k==='base') return c.base==='amst'?'amst':c.base==='amerus'?'amerus':c.base==='lifex'?'lifex':c.base==='triad'?'triad':c.base==='brightlife'?'brightlife':c.base==='amaze'?'amaze':null;   /* Virtual Basic's base IS Amaze (Jesse, 21 Nov: its (i) was missing) */ if(k==='hhc'&&hhcIsSelect()) return 'hhcs'; if(k==='dvh'&&dentalCo()==='sparkle') return 'sparkle'; if(k==='dvh'&&dvhIs7016()) return 'dvh7016'; if(k==='acc'&&accPaid()) return accKind()==='leg'?'paidleg':'paid'; return BEN_FILE[k]||null; }
 function benCol(k,c){ switch(k){
-  case 'mec': return String(c.mec||'1'); case 'afc': return c.afc; case 'acc': return String(c.acc||1); case 'hhc': return c.hhc; case 'dvh': return String((c.dvh&&c.dvh.max)||'');
+  case 'mec': return String(c.mec||'2'); case 'afc': return c.afc; case 'acc': return String(c.acc||1); case 'hhc': return c.hhc; case 'dvh': return String((c.dvh&&c.dvh.max)||'');
   case 'lbp': return (c.lb&&c.lb.p&&c.lb.p.carrier)||'moo'; case 'lbs': return (c.lb&&c.lb.s&&c.lb.s.carrier)||'moo';
   case 'base': return c.base==='amst'?amstPlan(c):c.base==='amerus'?'*':c.base==='amaze'?'*':c.base==='lifex'?(c.lifexPlan||'$500 PPO'):c.base==='brightlife'?(c.blPlan||BL_DEFAULT):('Triad Cigna '+(c.triadPlan||'7350'));
   default: return '*'; } }
@@ -12211,7 +12220,7 @@ function pbColBind(col,rr,rd){
       if(k==='sdr'&&!c.sdr) c.sdr=cfgClone(PB_DEFAULT.sdr);
       if(k==='lb*'||k==='lbp'||k==='lbs'){ c.lb=c.lb||{}; (k==='lb*'?lbPersons().map(function(pp){ return pp.k; }):[k.slice(2)]).forEach(function(w){ if(!(c.lb[w]&&c.lb[w].face)) c.lb[w]=cfgClone(PB_DEFAULT.lb); pk.dropped=pk.dropped.filter(function(x){ return x!=='lb'+w; }); PB_OPEN[t+'|lb'+w]=true; }); rr(); return; }
       if(k==='lbx'){ c.lb=c.lb||{}; if(!lbxList(c).length) c.lb.x=[{who:'',carrier:'',face:'',ptype:'',otherName:'',otherMonthly:'',monthly:'',notes:''}]; PB_OPEN[t+'|lbx']=true; rr(); return; }
-      if(k==='mec'&&!c.mec) c.mec='1';
+      if(k==='mec'&&!c.mec) c.mec='2';   /* Jesse, 11 Dec: Plan 2 by default */
       if(k==='amz') c.amz=1;
       if(k==='gap'&&!c.gap) c.gap=c.base==='brightlife'?{daily:'100',adm:'2500',outp:'3000',ea:0}:cfgClone((TIERCFG[t]||TIERCFG.good).gap);   /* 19 Nov hotfix: older Bright Life saves carry gap:null */
       if(k==='his'&&!c.his) c.his=c.base==='brightlife'?{ben:10000,amb:1,outp:1500}:cfgClone((TIERCFG[t]||TIERCFG.good).his);
