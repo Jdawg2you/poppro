@@ -302,3 +302,14 @@ button.mi-st{font:inherit;text-align:left;cursor:pointer;position:relative;color
 .wh-tw{overflow-x:auto}.wh-t{width:100%;border-collapse:collapse;font-size:13px}.wh-t th{text-align:left;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:5px 6px;border-bottom:1px solid var(--line)}.wh-t td{padding:6px;border-bottom:1px solid #eef1f5;vertical-align:top;line-height:1.4}.wh-t td a{word-break:break-word}.wh-n{font-size:12.5px;color:var(--muted);margin:4px 0 0}
 .wh-wide{grid-column:1/-1}.wh-l{display:inline-block;margin:2px 14px 2px 0;font-weight:600;color:var(--navy)}
 .mi-kind{font-size:11px;margin-left:4px}.mi-kind span{margin-right:3px}
+/* MyPopPro icon pack (Jesse, 11 Dec) - sizes and colours from the pack's icons.css */
+.pop-icon{width:20px;height:20px;display:inline-block;flex:0 0 20px;vertical-align:middle}
+html body:not(.client) #rail .rail-x .ri:has(.pop-icon){display:inline-flex;align-items:center;justify-content:center;width:20px;min-width:20px;flex:0 0 20px}
+.pop-nav-icon{color:#b9cad7}
+html body:not(.client) #rail .rail-x.v2-on .pop-nav-icon,html body:not(.client) #rail .rail-x:hover .pop-nav-icon,html body:not(.client) #rail .rail-x.on .pop-nav-icon{color:#fff}
+body.rail-min #railCollapse .pop-icon{transform:scaleX(-1)}
+.pop-icon-tile{width:48px;height:48px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:0}
+.pop-icon-tile .pop-icon{width:26px;height:26px;flex-basis:26px}
+.v2-ico.pop-icon-tile--clients{background:#edf5f0;color:#296456}.v2-ico.pop-icon-tile--carrier-hub{background:#f5edda;color:#806324}.v2-ico.pop-icon-tile--ask-poppy{background:#edf3f9;color:#10273e}
+.v2-crhome{display:inline-flex;align-items:center}.v2-crhome .pop-icon{width:16px;height:16px}
+.v2-copylink{display:inline-flex;align-items:center;gap:6px}.v2-copylink .pop-icon{width:15px;height:15px;flex-basis:15px}

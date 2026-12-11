@@ -11236,7 +11236,7 @@ window.addEventListener('scroll',function(){ if(window._onpT) return; window._on
 (function(){ var src=document.getElementById('newsCount'), dst=document.getElementById('railNewsCount'); if(!src||!dst) return;
   var sync=function(){ dst.textContent=src.textContent; }; sync(); new MutationObserver(sync).observe(src,{childList:true,characterData:true,subtree:true}); })();
 function railToggle(min){ if(min==null) min=!document.body.classList.contains('rail-min'); document.body.classList.toggle('rail-min',!!min);
-  var b=$('railCollapse'); if(b){ b.querySelector('.ri').textContent=min?'→':'←'; b.querySelector('.rl').textContent=min?'Expand navigation':'Collapse navigation'; b.setAttribute('aria-expanded',String(!min)); }
+  var b=$('railCollapse'); if(b){ var ri0=b.querySelector('.ri'); if(!ri0.querySelector('svg')) ri0.textContent=min?'→':'←';   /* the icon pack's collapse-nav icon mirrors in CSS instead */ b.querySelector('.rl').textContent=min?'Expand navigation':'Collapse navigation'; b.setAttribute('aria-expanded',String(!min)); }
   try{ localStorage.setItem('pp_rail_min',min?'1':''); }catch(e){} }
 try{ if(localStorage.getItem('pp_rail_min')) setTimeout(function(){ railToggle(true); },0); }catch(e){}
 /* the household line (Jesse, 7 Nov): everyone on the case with their age - "Dana Reyes (41), Sam (42), Kit (12) · FL · household of 4" */
@@ -13017,6 +13017,7 @@ function sgSend(){ var t=document.getElementById('sgText'), txt=(t&&t.value||'')
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.getElementById('sgModal')) sgClose(); });
 </script>
 <script src="carrier-info.js"></script>
+<script src="pop-icons.js"></script>
 <script src="v2-shell.js"></script>
 </body>
 </html>

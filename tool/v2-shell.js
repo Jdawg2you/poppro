@@ -26,12 +26,12 @@
     /* the sidebar: brand, the four places, then this client's sections, then the agent's tools at the foot */
     var top=document.createElement('div'); top.className='v2-top hidein-client';
     top.innerHTML='<div class="v2-brand">MyPop<em>PRO</em></div><div class="v2-sub">Your workspace</div>'
-      +['home:⌂:Home','clients:◎:Clients','hub:▦:Carrier Hub','poppy:✦:Ask Poppy'].map(function(x){ var p=x.split(':');
-        return '<button type="button" class="rail-x v2-nav" data-v2="'+p[0]+'" title="'+p[2]+'"><span class="ri">'+p[1]+'</span><span class="rl">'+p[2]+'</span></button>'; }).join('');
+      +['home:home:Home','clients:clients:Clients','hub:carrier-hub:Carrier Hub','poppy:ask-poppy:Ask Poppy'].map(function(x){ var p=x.split(':');
+        return '<button type="button" class="rail-x v2-nav" data-v2="'+p[0]+'" title="'+p[2]+'"><span class="ri">'+popIcon(p[1],'pop-nav-icon')+'</span><span class="rl">'+p[2]+'</span></button>'; }).join('');
     /* Resources (Jesse, 11 Dec): Where is it?, MyPop AI, How to use, Copy meeting invite */
     top.innerHTML+='<div class="v2-label">Resources</div>'
-      +['where:?:Where is it?','myinfo:▤:My info','ai:✧:MyPop AI'].map(function(x){ var p=x.split(':');
-        return '<button type="button" class="rail-x v2-nav v2-res-nav" data-v2="'+p[0]+'" title="'+p[2]+'"><span class="ri">'+p[1]+'</span><span class="rl">'+p[2]+'</span></button>'; }).join('');
+      +['where:search:Where is it?','myinfo:my-info:My info','ai:mypop-ai:MyPop AI'].map(function(x){ var p=x.split(':');
+        return '<button type="button" class="rail-x v2-nav v2-res-nav" data-v2="'+p[0]+'" title="'+p[2]+'"><span class="ri">'+popIcon(p[1],'pop-nav-icon')+'</span><span class="rl">'+p[2]+'</span></button>'; }).join('');
     rail.insertBefore(top,rail.firstChild);
     top.querySelectorAll('[data-v2]').forEach(function(b){ b.onclick=function(){ v2Go(b.dataset.v2); }; });
     ['railGuide','railMeet'].forEach(function(id){ var b=el(id); if(b){ b.classList.add('v2-res-nav'); top.appendChild(b); } });
@@ -42,7 +42,10 @@
     rail.appendChild(foot);
     var rl=function(id,t){ var b=el(id), s=b&&b.querySelector('.rl'); if(s) s.textContent=t; };
     var ri=function(id,t){ var b=el(id), s=b&&b.querySelector('.ri'); if(s) s.textContent=t; };
-    rl('railSetup','Setup & connections'); rl('railGuide','How to use MyPopPro'); ri('railGuide','▷'); rl('railAI','MyPop AI');
+    rl('railSetup','Setup & connections'); rl('railGuide','How to use MyPopPro'); rl('railAI','MyPop AI');
+    /* the icon pack (Jesse, 11 Dec): the older rail buttons get the same SVG set as the sidebar above */
+    [['railGuide','how-to'],['railMeet','meeting-invite'],['railNews','whats-new'],['railSuggest','suggestions'],['railSetup','setup-connections'],['railCollapse','collapse-nav'],['railAI','mypop-ai']]
+      .forEach(function(x){ var b=el(x[0]), s=b&&b.querySelector('.ri'); if(s) s.innerHTML=popIcon(x[1],'pop-nav-icon'); });
 
     /* the top bar: where you are on the left */
     var crumb=document.createElement('div'); crumb.className='v2-crumb'; crumb.id='v2crumb'; bar.insertBefore(crumb,bar.firstChild);
@@ -60,10 +63,10 @@
     document.querySelectorAll('#rail .v2-nav').forEach(function(b){ b.classList.toggle('v2-on',PAGE?b.dataset.v2===PAGE:b.dataset.v2==='clients'); });
     var S=window.S||{}, c=el('v2crumb');
     if(c){ var cr=crumbs(), key=JSON.stringify(cr); if(c.dataset.k!==key){ c.dataset.k=key;
-      c.innerHTML='<span class="v2-path" title="'+h(cr.map(function(x){ return x[0]; }).join(' / ').replace('⌂','MyPopPro'))+'">'+cr.map(function(x,i){ return (i?'<span class="v2-cs">/</span>':'')+(x[1]&&i<cr.length-1?'<a href="'+hashOf(x[1])+'">'+h(x[0])+'</a>':'<b>'+h(x[0])+'</b>'); }).join('')+'</span>'
-        +'<button type="button" class="v2-copylink" title="Copy a link to this page, to send to another agent">🔗 Link</button>';
+      c.innerHTML='<span class="v2-path" title="'+h(cr.map(function(x){ return x[0]; }).join(' / ').replace('⌂','MyPopPro'))+'">'+cr.map(function(x,i){ return (i?'<span class="v2-cs">/</span>':'')+(x[1]&&i<cr.length-1?'<a href="'+hashOf(x[1])+'"'+(x[0]==='⌂'?' class="v2-crhome" aria-label="Home">'+popIcon('home'):'>'+h(x[0]))+'</a>':'<b>'+(x[0]==='⌂'?'<span class="v2-crhome" aria-label="Home">'+popIcon('home')+'</span>':h(x[0]))+'</b>'); }).join('')+'</span>'
+        +'<button type="button" class="v2-copylink" title="Copy a link to this page, to send to another agent">'+popIcon('link')+' Link</button>';
       c.querySelector('.v2-copylink').onclick=function(){ var u=location.origin+location.pathname+hashOf(curRoute()), b=this;
-        var done=function(){ b.textContent='✓ Copied'; setTimeout(function(){ b.textContent='🔗 Link'; },1800); };
+        var done=function(){ b.textContent='✓ Copied'; setTimeout(function(){ b.innerHTML=popIcon('link')+' Link'; },1800); };
         if(navigator.clipboard) navigator.clipboard.writeText(u).then(done,function(){ prompt('Copy this link',u); }); else prompt('Copy this link',u); }; } }
     mark();
     var a=agentName(), ag=el('v2agent');
@@ -307,9 +310,9 @@
         +'<div class="v2-row"><button type="button" class="v2-btn gold" data-new="1">Start a new client</button><button type="button" class="v2-btn ghostw" data-load="1">Load a saved client</button>'+resumeBtn('ghostw')+'</div></div>'
         +'<div class="v2-hero-art" aria-hidden="true"><small>The client journey</small><b>Compare. Layer. Protect.</b><span>Discovery</span><span class="g">Build POP</span><span class="w">Present</span><span>Enroll</span><span class="g">Benefits Review</span></div></div>'
         +'<div class="v2-grid3">'
-        +'<button type="button" class="v2-card v2-dest" data-go="clients"><span class="v2-ico gr">◎</span><h3>Your clients</h3><p>Start, resume and follow through, every client on this computer.</p><strong>Open clients</strong></button>'
-        +'<button type="button" class="v2-card v2-dest" data-go="hub"><span class="v2-ico g">▦</span><h3>Carrier Hub <span class="v2-badge g">Coming next</span></h3><p>Contacts, requirements, service and training for every carrier, from one source.</p><strong>See what’s planned</strong></button>'
-        +'<button type="button" class="v2-card v2-dest" data-go="poppy"><span class="v2-ico">✦</span><h3>Ask Poppy <span class="v2-badge">Planned</span></h3><p>Answers about carriers and plans, with the source beside each one.</p><strong>See what’s planned</strong></button></div>'
+        +'<button type="button" class="v2-card v2-dest" data-go="clients"><span class="v2-ico pop-icon-tile pop-icon-tile--clients">'+popIcon('clients')+'</span><h3>Your clients</h3><p>Start, resume and follow through, every client on this computer.</p><strong>Open clients</strong></button>'
+        +'<button type="button" class="v2-card v2-dest" data-go="hub"><span class="v2-ico pop-icon-tile pop-icon-tile--carrier-hub">'+popIcon('carrier-hub')+'</span><h3>Carrier Hub <span class="v2-badge g">Coming next</span></h3><p>Contacts, requirements, service and training for every carrier, from one source.</p><strong>See what’s planned</strong></button>'
+        +'<button type="button" class="v2-card v2-dest" data-go="poppy"><span class="v2-ico pop-icon-tile pop-icon-tile--ask-poppy">'+popIcon('ask-poppy')+'</span><h3>Ask Poppy <span class="v2-badge">Planned</span></h3><p>Answers about carriers and plans, with the source beside each one.</p><strong>See what’s planned</strong></button></div>'
         +'<div class="v2-grid2"><div class="v2-card"><div class="v2-head"><h2>Pick up where you left off</h2><button type="button" class="v2-btn link" data-go="clients">View all clients</button></div><div id="v2recent"><p class="v2-empty">Loading…</p></div></div>'
         +'<div class="v2-card"><div class="v2-eyebrow">Your agent tools</div><h2 style="margin-bottom:6px">Ready when you are</h2>'+tools()
         +'<div class="v2-res"><div><b>Free agent website, card & calendar</b><small>The suite’s agent offer</small></div><a class="v2-btn" href="https://goatleads.com/registration/new?affiliate_id=66c4aa379e0123651ad2f0e6" target="_blank" rel="noopener">Get it</a></div>'
