@@ -142,7 +142,7 @@
       +'<div class="wh-wrap"><div><input type="search" class="v2-search" id="v2whq" placeholder="Find a tool or resource" aria-label="Find a tool or resource"><div class="wh-grid">'
       +C.map(function(c){ return '<div class="v2-card wh-card" data-search="'+h((c.t+' '+c.d+' '+c.a.map(function(x){ return x.l; }).join(' ')+' '+String(c.x||'').replace(/<[^>]+>/g,' ')).toLowerCase())+'"><h3>'+h(c.t)+'</h3><p>'+h(c.d)+'</p><div class="wh-acts">'+c.a.map(wlnk).join('')+'</div>'+(c.x||'')+'</div>'; }).join('')
       +'</div><p class="v2-empty" id="v2whnone" style="display:none">Nothing matches. Try another word.</p></div>'
-      +'<aside class="v2-card wh-help"><h3>Need help with contracting?</h3><p>chooder@riseabovesolutions.co<br>808-518-3269</p><div class="wh-acts"><a class="v2-act" href="mailto:chooder@riseabovesolutions.co">Email</a><a class="v2-act" href="sms:+18085183269">Text</a><a class="v2-act" href="tel:+18085183269">Call</a></div></aside></div>'; }
+      +'</div>'; }
   function aiPage(){
     return '<div class="v2-eyebrow">Resources</div><h1>MyPop AI</h1><p class="v2-lede">Turn a recorded discovery call into a MyPopPro client file, in the AI you already use.</p>'
       +'<div class="v2-card"><h2>How it works</h2><ol class="ai-steps">'
