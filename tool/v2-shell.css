@@ -268,3 +268,21 @@ html body:not(.client) .brandbar .v2-crumb{display:flex;align-items:center;min-w
 .mi-keep{display:flex;align-items:center;gap:18px;justify-content:space-between}.mi-keep p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
 
 .mi-links a{display:block;white-space:nowrap}.mi-links a+a{margin-top:4px}
+
+/* MyPop AI connect section */
+.ai-connect h2{margin-top:0}.ai-pks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:700px){.ai-pks{grid-template-columns:1fr}}
+.ai-pk{font:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;color:var(--ink)}
+.ai-pk b{display:block;color:var(--navy);font-size:16px}.ai-pk span{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:2px}
+.ai-pk:hover{border-color:#a7bac5}.ai-pk[aria-pressed="true"]{border-color:var(--gold);background:#fff8e3;box-shadow:0 0 0 3px #f3dc9a}
+.ai-body{margin-top:16px}.ai-f{display:none}.ai-none{color:var(--muted);text-align:center;margin:14px 0 4px}
+.ai-body[data-pick="claude"] .ai-f[data-for~="claude"],.ai-body[data-pick="chatgpt"] .ai-f[data-for~="chatgpt"],.ai-body[data-pick="code"] .ai-f[data-for~="code"]{display:block}
+.ai-body[data-pick="claude"] .ai-none,.ai-body[data-pick="chatgpt"] .ai-none,.ai-body[data-pick="code"] .ai-none{display:none}
+.ai-st{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}.ai-st h3{margin:2px 0 6px}.ai-st p{margin:0 0 8px}.ai-st>div{flex:1;min-width:0}
+.ai-n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ai-m{color:var(--muted);font-size:14px}.ai-ver{font-size:13px;background:#eef3fb;color:var(--navy);border-radius:8px;padding:4px 10px}
+.ai-see summary{cursor:pointer;font-weight:600;color:var(--navy)}
+.ai-connect pre{white-space:pre-wrap;word-break:break-word;background:#f6f8fa;border:1px solid var(--line);border-radius:8px;padding:12px;font:12.5px/1.5 ui-monospace,Menlo,monospace;max-height:380px;overflow:auto}
+.ai-connect code{background:#eef2f5;border-radius:5px;padding:1px 6px}
+.ai-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid var(--line);padding-top:14px}@media(max-width:700px){.ai-two{grid-template-columns:1fr}}
+.ai-two h3{margin:0 0 6px;font-size:15px}.ai-yes h3{color:#1f7a46}.ai-no h3{color:#b42318}.ai-two ul{padding-left:20px;margin:0}.ai-two li{margin:4px 0}
+.ai-h{border-top:1px solid var(--line);padding-top:14px;margin:14px 0 6px}

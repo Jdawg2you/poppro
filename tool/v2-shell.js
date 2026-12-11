@@ -148,17 +148,68 @@
       +C.map(function(c){ return '<div class="v2-card wh-card" data-search="'+h((c.t+' '+c.d+' '+c.a.map(function(x){ return x.l; }).join(' ')+' '+String(c.x||'').replace(/<[^>]+>/g,' ')).toLowerCase())+'"><h3>'+h(c.t)+'</h3><p>'+h(c.d)+'</p><div class="wh-acts">'+c.a.map(wlnk).join('')+'</div>'+(c.x||'')+'</div>'; }).join('')
       +'</div><p class="v2-empty" id="v2whnone" style="display:none">Nothing matches. Try another word.</p></div>'
       +'</div>'; }
+  /* MyPop AI (Jesse, 11 Dec): the old AI Assist page (tool/ai/) folded in here in the v2 look. "Connect your AI" opens a
+     section below: pick Claude, ChatGPT or Claude Code and its steps show. The prompt still comes from ai/prompt.txt (the
+     prompt itself checks mypoppro.com/tool/ai/ for its version, so that page stays). The pick is remembered (mpp_ai_pick,
+     the same key the old page used). */
+  var AI_OPEN=false;
   function aiPage(){
+    var pk=''; try{ pk=localStorage.getItem('mpp_ai_pick')||''; }catch(e){} if(!/^(claude|chatgpt|code)$/.test(pk)) pk='';
+    var F=function(ps,html){ return '<div class="ai-f" data-for="'+ps+'">'+html+'</div>'; };
+    var st=function(n,t,body){ return '<div class="ai-st"><span class="ai-n">'+n+'</span><div><h3>'+t+'</h3>'+body+'</div></div>'; };
+    var pickB=function(p,t,d){ return '<button type="button" class="ai-pk" data-aipick="'+p+'" aria-pressed="'+(pk===p)+'"><b>'+t+'</b><span>'+d+'</span></button>'; };
+    var copyStep=st(1,'Copy the prompt','<p>This block of instructions teaches the AI how to build a MyPopPro file. It’s the same prompt for Claude and ChatGPT.</p>'
+      +'<p class="v2-row"><button type="button" class="v2-btn gold" id="aiCopy">📋 Copy the prompt</button><span class="ai-ver" id="aiVer"></span></p>'
+      +'<details class="ai-see"><summary>See what you’re copying</summary><pre id="aiPrompt">Loading…</pre></details>');
+    var setup='<div class="v2-card ai-connect" id="aiConnect"'+(AI_OPEN?'':' hidden')+'><h2>Connect your AI of choice</h2><p class="v2-lede" style="margin:0 0 12px">Which AI do you use? Pick one and the setup for it appears below.</p>'
+      +'<div class="ai-pks" role="group" aria-label="Which AI do you use">'
+      +pickB('claude','Claude','claude.ai, the phone app, or the Claude app for Mac or Windows')
+      +pickB('chatgpt','ChatGPT','chatgpt.com, the phone app, or the desktop app')
+      +pickB('code','Claude Code','on a Mac, for people who use the Code tab or the terminal')+'</div>'
+      +'<div class="ai-body" data-pick="'+pk+'">'
+      +'<p class="ai-none">Pick one above and the steps for it appear here.</p>'
+      +F('claude chatgpt',copyStep)
+      +F('claude',st(2,'Paste it into a new Claude conversation','<p>Open <b>claude.ai</b> or the Claude app, start a <b>new</b> conversation, paste the prompt, and send it. Claude replies in two lines to say it’s ready.</p><p class="ai-m">Doing this a lot? Make a Claude <b>Project</b> and paste the prompt into its instructions. Every conversation in that Project will already know what to do.</p>'))
+      +F('chatgpt',st(2,'Paste it into a new ChatGPT chat','<p>Open <b>chatgpt.com</b> or the ChatGPT app, start a <b>new</b> chat, paste the prompt, and send it. ChatGPT replies in two lines to say it’s ready.</p><p class="ai-m">Doing this a lot? Make a ChatGPT <b>Project</b> and paste the prompt into its instructions. Every chat in that Project will already know what to do.</p>'))
+      +F('claude chatgpt',st(3,'Paste your transcript and say “build POP Pro”','<p>Paste the whole call. The AI reads all of it, builds the file, then tells you in plain words what it left blank and why.</p>'))
+      +F('claude chatgpt',st(4,'Download the file','<p>You get a file named like <code>POP_Pro_First_Last_2026-11-21.json</code>. Download it.</p>'+'<p class="ai-m ai-f" data-for="chatgpt">If ChatGPT shows you a block of code instead of a file, reply “give me that as a downloadable file.”</p>'))
+      +F('claude chatgpt',st(5,'Load it into MyPopPro','<p><b>Load client</b> → pick the file. Your intake is filled in.</p><button type="button" class="v2-btn" data-load="1">Load a client file</button>'))
+      +F('code',st(1,'Get the build-poppro kit','<p>Ask Jesse for the <b>build-poppro</b> kit. You install it once. After that, “build POP Pro” works in any Claude Code session, and you never copy a prompt.</p>'))
+      +F('code',st(2,'Install it','<p>Ask Claude Code: “install this kit as my build-poppro skill” and give it the folder. Or put it in place yourself:</p><pre>cp -R poppro-json-kit ~/.claude/skills/build-poppro</pre>'))
+      +F('code',st(3,'Paste your transcript and say “build POP Pro”','<p>Claude Code builds the file. Before it hands the file over, it runs a checker that loads the file into MyPopPro and fails it if anything is wrong. Only this route has the checker.</p>'))
+      +F('code',st(4,'Load it into MyPopPro','<p><b>Load client</b> → pick the file. Your intake is filled in.</p><button type="button" class="v2-btn" data-load="1">Load a client file</button>'))
+      +F('claude chatgpt code','<div class="ai-two"><div class="ai-yes"><h3>✓ Fills in, from what was said</h3><ul><li>Names, state, ZIP, dates of birth and ages</li><li>Address, phone and email, if they came up</li><li>Who is on the quote, and the kids</li><li>Income, medications and conditions they told you</li><li>What they pay today, if they said</li><li>A brief at the top of the intake with every open item</li></ul></div>'
+        +'<div class="ai-no"><h3>✗ Leaves blank on purpose</h3><ul><li>Anything nobody asked. Blank means “not asked”, never “no”</li><li><b>Tobacco, if nobody asked.</b> MyPopPro can only store yes or no, so an unasked tobacco question shows as “no”. The brief flags it as <b>NEVER ASKED</b>: ask before you quote</li><li>A medication it can’t spell. It flags it in the brief instead</li><li>Anything it would have to guess</li></ul></div></div>'
+        +'<p><b>Before you quote from it:</b> read the brief at the top of the intake, confirm every medication and condition with the client, and check the state. A number the AI worked out itself is marked <b>MODELLED</b>. Never read a modelled number to a client as a quote.</p>')
+      +F('claude chatgpt','<h3 class="ai-h">Keeping it current</h3><p>When MyPopPro adds a field, the prompt here gets updated. Your copy has its version stamped at the top. The first time you build a file in a conversation, the AI checks for a newer version and tells you in one line if yours is older. Copying the prompt again <b>is</b> the update; an older one still works, it may just miss the newest fields.</p><p class="ai-m" id="aiVerLine"></p>')
+      +F('code','<h3 class="ai-h">Keeping it current</h3><p>When MyPopPro adds a field, Jesse sends an updated kit. Copy it over your old one, using the same command.</p>')
+      +'</div></div>';
     return '<div class="v2-eyebrow">Resources</div><h1>MyPop AI</h1><p class="v2-lede">Turn a recorded discovery call into a MyPopPro client file, in the AI you already use.</p>'
       +'<div class="v2-card"><h2>How it works</h2><ol class="ai-steps">'
       +'<li><b>Record the discovery call.</b> Use what you already record with: your phone, Zoom or your CRM. You need the transcript (the words), not the audio.</li>'
-      +'<li><b>Copy the MyPop AI prompt.</b> One block of instructions that teaches Claude or ChatGPT how to build a MyPopPro file.</li>'
+      +'<li><b>Copy the MyPop AI prompt.</b> One block of instructions that teaches Claude or ChatGPT how to build a MyPopPro file. <button type="button" class="v2-btn link" data-aiopen="1">Get the prompt and set it up ↓</button></li>'
       +'<li><b>Paste it into a new conversation,</b> then paste the transcript and say “build POP Pro”.</li>'
       +'<li><b>Download the file it makes</b> and open it in MyPopPro with <b>Load a client file</b>.</li>'
       +'<li><b>Check the brief at the top of the intake.</b> Blank means “not asked”, never “no”. Ask anything it flags before you quote.</li></ol>'
-      +'<div class="v2-row" style="margin-top:14px"><a class="v2-btn navy" href="ai/">Open MyPop AI</a><button type="button" class="v2-btn" data-load="1">Load a client file</button></div></div>'
-      +'<div class="v2-grid2 v2-g2eq"><div class="v2-card"><h3>Your details never go in the file</h3><p>A client file holds the client, never you: no agency, phone, NPN, booking link or codes. MyPopPro fills yours in when you open a file, so save your Setup once.</p><button type="button" class="v2-btn link" data-setup="1">Open Setup & connections</button></div>'
-      +'<div class="v2-card"><h3>Mind the personal information</h3><p>A client file is personal information. Keep it on your computer and in MyPopPro; don’t email or post it. Use your own AI account and delete the conversation when you’re done with it.</p></div></div>'; }
+      +'<div class="v2-row" style="margin-top:14px"><button type="button" class="v2-btn navy" data-aiopen="1" aria-expanded="'+AI_OPEN+'">Connect your AI of choice '+(AI_OPEN?'▴':'▾')+'</button><button type="button" class="v2-btn" data-load="1">Load a client file</button></div></div>'
+      +setup
+      +'<div class="v2-card"><h3>Mind the personal information</h3><p>A client file is personal information. Keep it on your computer and in MyPopPro; don’t email or post it. Use your own AI account and delete the conversation when you’re done with it.</p></div>'; }
+  var AI_TXT='';
+  function aiWire(box){ var c=box.querySelector('#aiConnect'); if(!c) return;
+    box.querySelectorAll('[data-aiopen]').forEach(function(b){ b.onclick=function(){ var open=b.dataset.aiopen==='1'&&b.classList.contains('navy')?!AI_OPEN:true; AI_OPEN=open; c.hidden=!open;
+      var nb=box.querySelector('.v2-btn.navy[data-aiopen]'); if(nb){ nb.innerHTML='Connect your AI of choice '+(open?'▴':'▾'); nb.setAttribute('aria-expanded',open); }
+      if(open) c.scrollIntoView({behavior:'smooth',block:'start'}); }; });
+    var body=c.querySelector('.ai-body');
+    c.querySelectorAll('[data-aipick]').forEach(function(b){ b.onclick=function(){ var p=b.dataset.aipick; body.dataset.pick=p; try{ localStorage.setItem('mpp_ai_pick',p); }catch(e){}
+      c.querySelectorAll('[data-aipick]').forEach(function(x){ x.setAttribute('aria-pressed',x===b); }); }; });
+    var pre=c.querySelector('#aiPrompt'), ver=c.querySelector('#aiVer'), vl=c.querySelector('#aiVerLine');
+    var showTxt=function(){ if(pre) pre.textContent=AI_TXT; };
+    if(AI_TXT) showTxt(); else fetch('ai/prompt.txt',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(t){ AI_TXT=t; showTxt(); }).catch(function(){ if(pre) pre.textContent='Couldn’t load the prompt. Refresh the page.'; });
+    fetch('ai/version.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(v){ if(ver) ver.textContent='Version '+v.promptVersion; if(vl) vl.textContent='This prompt: version '+v.promptVersion+', for the MyPopPro release of '+v.toolRelease+'.'; }).catch(function(){});
+    var cb=c.querySelector('#aiCopy'); if(cb) cb.onclick=function(){ if(!AI_TXT) return; var where=body.dataset.pick==='chatgpt'?'ChatGPT':'Claude';
+      var done=function(){ cb.textContent='✓ Copied — now paste it into '+where; setTimeout(function(){ cb.textContent='📋 Copy the prompt'; },4000); };
+      var fb=function(){ var a=document.createElement('textarea'); a.value=AI_TXT; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); done(); }catch(e){ cb.textContent='Couldn’t copy — open “See what you’re copying” and copy it from there'; } a.remove(); };
+      if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(AI_TXT).then(done,fb); else fb(); }; }
 
   /* My info (Jesse, 11 Dec): the agent's own details at a glance - licenses by state, writing numbers with Copy, the
      portal for each carrier. Read from Setup (S.agentLic, S.agentWN); edited there. Never in a client file. */
@@ -272,6 +323,7 @@
     box.querySelectorAll('[data-news]').forEach(function(b){ b.onclick=function(){ if(window.openNews) openNews(); }; });
     box.querySelectorAll('[data-hub]').forEach(function(b){ b.onclick=function(e){ e.preventDefault(); v2Go('hub',b.dataset.hub); }; });
     box.querySelectorAll('[data-quote]').forEach(function(b){ b.onclick=function(){ goStep('quote'); }; });
+    aiWire(box);
     var wq=el('v2whq'); if(wq) wq.oninput=function(){ var v=wq.value.trim().toLowerCase(), n=0; box.querySelectorAll('.wh-card').forEach(function(c){ var on=!v||c.dataset.search.indexOf(v)>=0; c.style.display=on?'':'none'; if(on) n++; }); el('v2whnone').style.display=n?'none':''; };
     var hq=el('v2hubq'); if(hq) hq.oninput=function(){ var v=hq.value.trim().toLowerCase(); box.querySelectorAll('[data-search]').forEach(function(c){ c.style.display=!v||c.dataset.search.indexOf(v)>=0?'':'none'; }); };
     var ask=function(q){ var c=el('v2conv'); if(!c) return; c.innerHTML='<div class="v2-bubble me">'+h(q)+'</div><div class="v2-bubble"><b>Here’s where to look.</b><p>Poppy isn’t connected yet, so it won’t make up an answer. For carrier contacts and portals, open the carrier in the Carrier Hub; your own enrollment links are in Setup & connections.</p><div class="v2-row"><button type="button" class="v2-btn link" data-hub="hub">Open the Carrier Hub</button><button type="button" class="v2-btn link" data-setup="1">Setup & connections</button></div></div>';
