@@ -3544,7 +3544,7 @@ function brochFor(f,c,agentGeneral){ var st=(S.client.state||'').toUpperCase(); 
 /* Jesse, 6 Dec: every document we hold for a product - brochure, summary of benefits, drug list, provider search - at the
    top of its (i) slide-out, so they're there while pricing. [label, url, agentOnly] */
 function prodDocs(f,c){ var L=[], add=function(l,u,a){ if(u&&!L.some(function(x){ return x[1]===u; })) L.push([l,u,!!a]); };
-  if(f==='amst'){ amstDocs(amstPlan(effCfg(chosenTier())||{})).forEach(function(d){ add(d[0],d[1],false); }); return L; }
+  if(f==='amst'){ amstDocs(amstPlan(c||{})).forEach(function(d){ add(d[0],d[1],false); }); return L; }
   if(f==='amerus'){ AMERUS_DOCS.forEach(function(d){ add(d[0],d[1],/questions/i.test(d[0])); }); return L; }
   if(f==='triad'){ var tp=String((c&&c.triadPlan)||'7350');
     add('Summary of benefits (SBC) — '+tp,triadDrive(TRIAD_SBC[tp]||TRIAD_SBC['7350'])); add('Drug list — summary',triadDrive(TRIAD_FORMULARY_SUM)); add('Drug list — full',triadDrive(TRIAD_FORMULARY));
@@ -9094,6 +9094,7 @@ var CUTOFFS={
     how:'Send a complete application. You request a draft and start date, but the issued policy sets it. Aim for week 3 of the month to leave about a week for underwriting, and don’t promise a next-day start.',
     q:'Agent guide, October 2026',until:null,
     yearEnd:{until:'2026-12-29',t:'Year-end: <b>December 29</b> is ManhattanLife’s last processing day for new business this year (3 Nov notice). Submit well before it.'}},
+  amst:{car:'Ameristead',cut:'the 20th',how:'The client’s e-signature must be complete by <b>the 20th at 11:59 p.m. Eastern</b> or the effective date rolls one month. Changes to the bank payment need written notice at least 15 days before the next debit. Annual plan changes run 1 November to 5 December.',q:'Ameristead enrolment portal, 10 Dec 2026'},
   amerus:{car:'Amerus',cut:'the 20th',how:'Submit in the Amerus portal by the 20th for the 1st of next month.',q:'Not confirmed with Amerus — check the portal',weak:1,qn:'Exact cutoff time not confirmed.'},
   brightlife:{car:'Bright Life',cut:'the 20th',how:'Application and every signature done by the end of the 20th for the 1st of next month — still subject to approval.',
     q:'Training only — confirm',weak:1,qn:'Time zone and payment deadline not confirmed.'},
@@ -9101,7 +9102,7 @@ var CUTOFFS={
   triad:{car:'Triad-Cigna PPO (USA Health)',cut:'the 15th',how:'The client has to sign the acceptance email by the 25th — tell them to watch for it; if they sit on it past the 25th the 1st-of-month start is gone, even though you filed on time. <b>The first draft is around the 27th of the month BEFORE coverage starts</b> — never say nothing comes out until the start date.',q:'Your USA Health material',triad:1}
 };
 function cutoffKeys(pt){ var c=effCfg(pt)||{}, pk=(S.packages||{})[pt]||{}, k=[], add=function(x){ if(k.indexOf(x)<0) k.push(x); };
-  if(c.base==='amerus') add('amerus'); else if(c.base==='brightlife') add('brightlife'); else if(c.base==='lifex') add('lifex'); else if(c.base==='triad') add('triad'); else if(!c.base||c.base==='afc') add('ml');
+  if(c.base==='amst') add('amst'); else if(c.base==='amerus') add('amerus'); else if(c.base==='brightlife') add('brightlife'); else if(c.base==='lifex') add('lifex'); else if(c.base==='triad') add('triad'); else if(!c.base||c.base==='afc') add('ml');
   (pk.products||[]).forEach(function(p){ if(!(+p.monthly>0)||p.k==='base'||p.k==='lbx'||isLBk(p.k)||p.k==='mec'||p.k==='amz') return; if(p.k==='dvh'&&/Sparkle/.test(String(p.name||''))) return; add('ml'); });
   return k; }
 function cutoffNoteHTML(pt){ var ks=cutoffKeys(pt); if(!ks.length) return ''; var today=new Date().toISOString().slice(0,10);
@@ -9133,7 +9134,7 @@ function renderEnroll(){
   var useA=actualOn()&&S.actual.from===t, pt=useA?'actual':t, pk=S.packages[pt]||{products:[]}, c=effCfg(pt);
   if($('enCutoffs')) $('enCutoffs').innerHTML=cutoffNoteHTML(pt);
   var name=S.client.pname||'Client'; if(S.client.sname) name+=' & '+S.client.sname;
-  var carrierOf=function(p){ if(p.k==='base') return c.base==='amerus'?'Amerus — agent portal (guaranteed issue)':c.base==='lifex'?'LifeX (E123 site)':c.base==='brightlife'?'Bright Life (hired as a Wellness Associate)':c.base==='aca'?'The marketplace — you send the application from HealthSherpa':c.base==='amaze'?'Amaze — care access, not insurance':'Triad-Cigna — USA Health (1Enrollment)';
+  var carrierOf=function(p){ if(p.k==='base') return c.base==='amst'?'Ameristead — 1Enrollment (medically underwritten: 11 questions, 3 attestations)':c.base==='amerus'?'Amerus — agent portal (guaranteed issue)':c.base==='lifex'?'LifeX (E123 site)':c.base==='brightlife'?'Bright Life (hired as a Wellness Associate)':c.base==='aca'?'The marketplace — you send the application from HealthSherpa':c.base==='amaze'?'Amaze — care access, not insurance':'Triad-Cigna — USA Health (1Enrollment)';
     if(p.k==='lbx'){ var cs=lbxList(c).map(lbCarName).filter(function(v,i,a){ return a.indexOf(v)===i; }); return cs.length===1?cs[0]:'Additional living benefits — '+cs.join(', '); }
     if(isLBk(p.k)){ var lco=(c.lb||{})[p.k.slice(2)]||{}; if(lbManual(lco.carrier)) return lbCarName(lco);
       var nm=String(p.name||''); if(/americo/i.test(nm)) return 'Americo'; if(/mutual|omaha/i.test(nm)) return 'Mutual of Omaha';   // the policy actually priced
@@ -11329,7 +11330,7 @@ function pbSummary(k,c,live){
   if(k==='base'&&c.base==='aca'){ var aa=S.aca||{}, ap=+aa.prem||0, as=+aa.subsidy||0;
     return ap&&as?'their marketplace plan: '+fmt2(ap)+' − '+fmt2(as)+' subsidy = '+fmt2(acaNetPrem())+'/mo net':'their marketplace plan, priced on the ACA panel'; }
   if(k==='base'&&c.base==='amaze') return fmt2(AMAZE_MO)+'/mo · virtual primary & urgent care';
-  if(k==='base') return c.base==='amerus'?'$500 deductible EPO · First Health network':c.base==='lifex'?(c.lifexPlan||'$500 PPO')+' · '+((LX&&LX.plans[c.lifexPlan||'$500 PPO']||{}).family||''):c.base==='brightlife'?blPlanName(c)+' · '+((BLR&&(BLR.plans[c.blPlan||BL_DEFAULT]||{}).net)||'')+' network':'$'+Number(c.triadPlan||3500).toLocaleString('en-US')+' deductible PPO';
+  if(k==='base') return c.base==='amst'?amstName(amstPlan(c))+' · $'+AMST.ded[amstPlan(c)].split(' / ')[0].replace(/^\$/,'')+' deductible · Cigna PPO network':c.base==='amerus'?'$500 deductible EPO · First Health network':c.base==='lifex'?(c.lifexPlan||'$500 PPO')+' · '+((LX&&LX.plans[c.lifexPlan||'$500 PPO']||{}).family||''):c.base==='brightlife'?blPlanName(c)+' · '+((BLR&&(BLR.plans[c.blPlan||BL_DEFAULT]||{}).net)||'')+' network':'$'+Number(c.triadPlan||3500).toLocaleString('en-US')+' deductible PPO';
   if(k==='afc') return LVLNAME[c.afc]+' plan';
   if(k==='sdr') return m(c.sdr.max)+' annual max · '+m(c.sdr.ded)+' deductible';
   if(k==='his') return m(c.his.ben)+' per hospital stay'+(+c.his.outp?' · '+m(c.his.outp)+' outpatient surgery':'')+' · ambulance';
@@ -11489,6 +11490,8 @@ var EV_TIERS=[['good','Essential'],['better','Complete'],['best','Comprehensive'
    fine. The moment one of them is a different carrier, those names hide the only thing the client
    needs to compare — so the header becomes the carrier and the plan it is actually quoting. */
 function evTierCarrier(t){ var c=effCfg(t);
+  if(c.base==='amst') return {co:'Ameristead', plan:amstName(amstPlan(c))};
+  if(c.base==='amerus') return {co:'Amerus', plan:'VL 500'};
   if(c.base==='lifex') return {co:'LifeX', plan:String(c.lifexPlan||'$500 PPO').replace(/\s*PPO$/,'')+' PPO'};
   if(c.base==='brightlife') return {co:'Bright Life', plan:c.blPlan||BL_DEFAULT};
   if(c.base==='triad') return {co:'Triad-Cigna', plan:'$'+Number(c.triadPlan||3500).toLocaleString('en-US')};
@@ -11889,7 +11892,7 @@ function renderBuilder(){
   if(PR_STATE==='loading'){ host.innerHTML='<div class="bh"><h3>Package builder</h3><small>Loading the ManhattanLife rates… the packages appear in a moment.</small></div>'; return; }
   // Version B structure (2026-09-29): saved quotes from before it carry old per-package settings (SDR in
   // every tier, a flat $45 life line). Reset those once so every package starts from the core four.
-  if(S.cfgVersion!=='B-core4-v2'){ S.cfgVersion='B-core4-v2'; S.cfg={}; ['good','better','best'].forEach(function(t){ var pk=S.packages[t]; if(!pk) return; pk.lb=0; pk.lbCarrier=''; pk.lbCov=''; pk.dropped=(pk.dropped||[]).filter(function(k){ return k==='dvh'; }); }); setTimeout(pbReprice,0); }
+  if(cfgMigrateB()) setTimeout(pbReprice,0);
   // Jesse's standard: dental is an add-on, outside the package price. Applied once per quote.
   if(!S.dvhChoice){ S.dvhChoice='addon'; ['good','better','best'].forEach(function(t){ var pk=S.packages[t]; pk.dropped=pk.dropped||[]; if(pk.dropped.indexOf('dvh')<0) pk.dropped.push('dvh'); }); setTimeout(pbReprice,0); }
   var tiers=[['good','Good','Essential'],['better','Better','Complete'],['best','Best','Comprehensive']], totals={};
@@ -12039,7 +12042,13 @@ function pbResetTier(t){
   (pk.products||[]).forEach(function(p){ if(p.k) delete p.manual; });
   Object.keys(PB_OPEN).forEach(function(k){ if(k.indexOf(t+'|')===0) delete PB_OPEN[k]; });
 }
+/* Version B structure (2026-09-29): reset a pre-B saved quote's per-package settings once. Its own function so a
+   lineup applied BEFORE the builder ever rendered (the Amerus pill or the Ameristead link on a brand-new client) runs
+   it first - otherwise the builder's first render ran it afterwards and wiped the lineup's columns (10 Dec). */
+function cfgMigrateB(){ if(S.cfgVersion==='B-core4-v2') return false; S.cfgVersion='B-core4-v2'; S.cfg={};
+  ['good','better','best'].forEach(function(t){ var pk=(S.packages||{})[t]; if(!pk) return; pk.lb=0; pk.lbCarrier=''; pk.lbCov=''; pk.dropped=(pk.dropped||[]).filter(function(k){ return k==='dvh'; }); }); return true; }
 function pbApplyLineup(id){
+  cfgMigrateB();
   /* Jesse, 9 Nov: which plans show on Client View belongs to the lineup - Comprehensive picked on Manhattan only must not
      carry over to Bright Life · Manhattan · Triad-Cigna. Each lineup keeps its own; a lineup not visited yet shows all three. */
   S.includeBy=S.includeBy||{}; S.includeBy[S.lineup||'mh']=Object.assign({},S.include||{});
