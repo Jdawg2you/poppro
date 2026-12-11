@@ -163,8 +163,8 @@
   }
 
   var HUB_LOADING=false;
-  function hubLoad(){ if(HUB_LOADING) return; HUB_LOADING=true; var n=0, done=function(){ if(++n===2&&PAGE==='hub') render(); };
-    ['hub-data.js','v2-hub.js'].forEach(function(f){ var sc=document.createElement('script'); sc.src=f; sc.onload=done; sc.onerror=function(){ HUB_LOADING=false; var b=el('v2home'); if(b&&PAGE==='hub') b.innerHTML='<div class="v2p"><h1>The Carrier Hub didn’t load</h1><p class="v2-lede">Check your connection and click Carrier Hub again.</p></div>'; }; document.body.appendChild(sc); }); }
+  function hubLoad(){ if(HUB_LOADING) return; HUB_LOADING=true; var n=0, done=function(){ if(++n===3&&PAGE==='hub') render(); };
+    ['hub-data.js','commission-data.js','v2-hub.js'].forEach(function(f){ var sc=document.createElement('script'); sc.src=f; sc.onload=done; sc.onerror=function(){ HUB_LOADING=false; var b=el('v2home'); if(b&&PAGE==='hub') b.innerHTML='<div class="v2p"><h1>The Carrier Hub didn’t load</h1><p class="v2-lede">Check your connection and click Carrier Hub again.</p></div>'; }; document.body.appendChild(sc); }); }
   function start(){
     if(!build()) return;
     /* every step change leaves the page view and refreshes the bar */

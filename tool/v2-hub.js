@@ -27,7 +27,7 @@
 
   function list(mode){ var H=window.HUB;
     var out='<div class="v2-eyebrow">The Carrier Hub</div><h1>Find the right resource. Keep moving.</h1><p class="v2-lede">Carrier information, service contacts and learning, beside your client workspace.</p>'
-      +tabs(mode,[['carriers','Carriers'],['deadlines','Carrier Deadlines'],['rx','Rx Help'],['training','Training']],'hub/');
+      +tabs(mode,[['carriers','Carriers'],['deadlines','Carrier Deadlines'],['commissions','Commissions'],['rx','Rx Help'],['training','Training']],'hub/');
     if(mode==='carriers'){
       out+='<input type="search" class="v2-search" id="v2hubq" placeholder="Search carriers or plans" aria-label="Search carriers or plans"><div class="v2-grid3">'
         +allCarriers().map(function(c){ var pend=!!c.pending;
@@ -36,6 +36,8 @@
             +'<h2>'+h(c.name)+'</h2><p>'+h(c.native?'Virtual care membership. Your sign-up link, the app, brochures and member services.':pend?c.pending:c.id==='manhattan-life'?'Quoted by state in MyPopPro. Portals, contacts, requirements and service help.':(function(n){ return !n&&isNew()?'Not quoted for new agents':n+(n===1?' plan':' plans')+(isNew()?' for new agents':' in the supplied reference'); })(visPlans(c).length)+'. Portals, contacts, requirements and service help.')+'</p><strong>Open carrier resources</strong></button>'; }).join('')+'</div>';
     } else if(mode==='deadlines'){
       out+='<div class="v2-card"><h2>Enrollment timing & important dates</h2><p class="v2-lede" style="margin:8px 0 14px">Requested effective dates are subject to carrier confirmation. Reference dates may be out of date.</p>'+nested(H.deadlines)+'</div>';
+    } else if(mode==='commissions'){
+      out+='<div class="v2-card"><h2>Commissions</h2><p class="v2-lede" style="margin:8px 0 14px">What each carrier pays you, at your level.</p>'+commissions()+'</div>'; return out;
     } else if(mode==='rx'){
       out+='<div class="v2-card"><h2>Prescription support</h2>'+nested(H.rx)+'</div>';
     } else {
@@ -140,6 +142,47 @@
       +'</div><div class="v2-src">Source: Amaze’s own member documents in MyPopPro (overview, setup sheet, welcome kit). The App Store listing was checked on 11 Dec 2026.</div>'; }
   function allCarriers(){ return ((window.HUB||{}).carriers||[]).concat([{id:'amaze',name:'Amaze',abbr:'AZ',native:1}]); }
 
+  /* ===== Commissions (Jesse, 11 Dec): our own copy of the RAS commission schedule, the Hub's carriers only
+     (tool/commission-data.js, built by tools/build-commissions.py). Agent-only. Tap a level's heading and it stays
+     highlighted for that carrier on this computer; Amerus works out your pay from your percentage. ===== */
+  var HH={EE:'Individual',ESP:'+ spouse',ECH:'+ children',FAM:'Family'};
+  function lvlGet(){ try{ return JSON.parse(localStorage.getItem('pp_comm_lvl')||'{}'); }catch(e){ return {}; } }
+  function th(cid,i,lab){ var on=lvlGet()[cid]===i; return '<th class="cm-l'+(on?' on':'')+'" data-col="'+i+'"><button type="button" data-lvl="'+h(cid)+':'+i+'" title="Mark this as your level">'+h(lab).replace(/ · (.*)$/,'<small>$1</small>')+(on?' ✓':'')+'</button></th>'; }
+  function td(cid,i,v){ return '<td class="cm-v'+(lvlGet()[cid]===i?' on':'')+'">'+h(v||'—')+'</td>'; }
+  function commML(C){ var D=C.data, L=D.levels;
+    return D.sections.map(function(S,si){ return '<details class="v2-acc"'+(si===0?' open':'')+'><summary><span class="v2-acc-t">'+h(S.title)+'</span><span class="v2-acc-m">'+S.rows.length+' rows</span></summary><div class="v2-acc-b"><div class="cm-scroll"><table class="cm-t"><thead><tr><th rowspan="2" class="cm-p">Product</th><th colspan="'+L.length+'" class="cm-grp">First year</th><th rowspan="2" class="cm-per">Renewals</th><th colspan="'+L.length+'" class="cm-grp">Renewal pay</th></tr><tr>'
+      +L.map(function(l,i){ return th(C.id,i,l); }).join('')+L.map(function(l,i){ return th(C.id,i,l); }).join('')+'</tr></thead><tbody>'
+      +S.rows.map(function(r){ var per=r.renew.map(function(x){ return h(x[0]); }).join('<br>');
+        return '<tr><td class="cm-p"><b>'+h(r.product).replace(/\n/g,'<br>')+'</b>'+(r.where?'<small>'+h(r.where)+'</small>':'')+'</td>'+L.map(function(l,i){ return td(C.id,i,r.fy[i]); }).join('')+'<td class="cm-per">'+per+'</td>'
+          +L.map(function(l,i){ return '<td class="cm-v'+(lvlGet()[C.id]===i?' on':'')+'">'+r.renew.map(function(x){ return h((x[1]||[])[i]||'—'); }).join('<br>')+'</td>'; }).join('')+'</tr>'; }).join('')
+      +'</tbody></table></div>'+S.notes.map(function(n){ return '<p class="v2-acc-src">'+h(n)+'</p>'; }).join('')+'</div></details>'; }).join('')+D.notes.map(function(n){ return '<p class="v2-acc-src">'+h(n)+'</p>'; }).join(''); }
+  function commCHC(C){ var D=C.data, L=D.levels, same=D.rows.every(function(r){ return r.y1.join()===r.y2.join(); }), by=[], seen={};
+    D.rows.forEach(function(r){ if(!seen[r.product]){ seen[r.product]=[]; by.push(r.product); } seen[r.product].push(r); });
+    return '<p class="v2-acc-src" style="margin:0 0 10px">'+h(D.source)+(same?' · years 2+ pay the same as year 1':'')+'. Dollar amounts are per enrolled policy; percentages are of premium.</p><div class="cm-scroll"><table class="cm-t"><thead><tr><th class="cm-p">Product · household</th>'+L.map(function(l,i){ return th(C.id,i,l.replace('CHC ','')); }).join('')+'</tr></thead><tbody>'
+      +by.map(function(p){ return '<tr class="cm-sub"><td colspan="'+(L.length+1)+'">'+h(p)+'</td></tr>'+seen[p].map(function(r){ return '<tr><td class="cm-p">'+h(HH[r.group]||r.group)+'</td>'+L.map(function(l,i){ return td(C.id,i,r.y1[i]); }).join('')+'</tr>'; }).join(''); }).join('')+'</tbody></table></div>'
+      +(same?'':'<p class="v2-acc-src">Years 2+ differ: check the carrier’s schedule.</p>'); }
+  function commAmst(C){ var D=C.data;
+    return '<p class="v2-acc-src" style="margin:0 0 10px">'+h(D.basis)+'.</p><div class="cm-scroll"><table class="cm-t"><thead><tr><th class="cm-p">Plan group</th>'+D.levels.map(function(l,i){ return th(C.id,i,l); }).join('')+'</tr></thead><tbody>'
+      +D.rows.map(function(r){ return '<tr><td class="cm-p"><b>'+h(r.plan)+'</b></td>'+D.levels.map(function(l,i){ return td(C.id,i,r.pay[i]); }).join('')+'</tr>'; }).join('')+'</tbody></table></div>'+D.notes.map(function(n){ return '<p class="v2-acc-src">'+h(n)+'</p>'; }).join(''); }
+  function money(n){ return '$'+n.toFixed(2).replace(/\.00$/,'').replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+  function commAmerus(C){ var D=C.data, r=lvlGet()[C.id]; r=typeof r==='number'?r:3; var pct=parseFloat(D.rates[r])/100;
+    return '<div class="cm-rates"><span>Your percentage</span>'+D.rates.map(function(x,i){ return '<button type="button" class="v2-pill'+(i===r?' on':'')+'" data-lvl="'+C.id+':'+i+'">'+h(x)+'</button>'; }).join('')+'</div>'
+      +'<div class="cm-scroll"><table class="cm-t"><thead><tr><th class="cm-p">Plan</th>'+D.households.map(function(x){ return '<th>'+h(x)+'</th>'; }).join('')+'</tr></thead><tbody>'
+      +D.plans.map(function(p){ return '<tr><td class="cm-p"><b>'+h(p.plan)+'</b></td>'+D.households.map(function(x){ var v=parseFloat(String(p.value[x]||'').replace(/[$,]/g,'')); return '<td class="cm-v on">'+(isNaN(v)?'—':'<b>'+money(v*pct)+'</b><small>of '+money(v)+'</small>')+'</td>'; }).join('')+'</tr>'; }).join('')
+      +D.flat.map(function(p){ return '<tr><td class="cm-p"><b>'+h(p)+'</b></td><td colspan="4" class="cm-v">Flat amount per paid month: check your own in the agent portal</td></tr>'; }).join('')+'</tbody></table></div>'
+      +D.notes.map(function(n){ return '<p class="v2-acc-src">'+h(n)+'</p>'; }).join(''); }
+  function commissions(){ var K=window.COMMISSIONS; if(!K) return '<p class="v2-empty">Loading the commission schedule…</p>';
+    return '<div class="v2-note v2-bennote"><b>Your pay, by carrier.</b> First find your level (each carrier says where), then read across. Tap a level’s heading and it stays highlighted on this computer. For agents only: never share this screen with a client.</div>'
+      +'<div class="v2-fams"><div class="v2-fam"><span class="v2-fam-n">Carriers</span><span class="v2-fam-b">'+K.carriers.map(function(C){ return '<button type="button" class="v2-pill" data-jump="cm-'+C.id+'">'+h(C.name)+'</button>'; }).join('')+'</span></div></div>'
+      +K.carriers.map(function(C){ var body=C.kind==='ml'?commML(C):C.kind==='chc'?commCHC(C):C.kind==='amst'?commAmst(C):commAmerus(C);
+        return '<div class="v2-card cm-car" id="cm-'+C.id+'"><div class="v2-plan-h" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">'+h(C.name)+(C.via?' <span class="v2-badge">'+h(C.via)+'</span>':'')+'</h2><button type="button" class="v2-btn link" data-hub="carrier/'+h(C.id)+'">Carrier page</button></div>'
+          +'<div class="cm-how"><b>Find your level</b><ol>'+C.how.map(function(x){ return '<li>'+h(x)+'</li>'; }).join('')+'</ol>'+(C.portal?chip(C.portal,'Amerus agent portal'):'')+'</div>'+body+'</div>'; }).join('')
+      +'<p class="v2-empty">No commission schedule yet for '+h(K.none.join(', ').replace(/, ([^,]*)$/,' or $1'))+'.</p>'
+      +'<div class="v2-src">'+h(K.source)+'. Confirm against your own contract: the carrier’s schedule is what pays.</div>'; }
+  if(!window.__v2lvl){ window.__v2lvl=1; document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-lvl]'); if(!b) return; e.preventDefault();
+    var p=b.dataset.lvl.split(':'), L=lvlGet(), i=+p[1]; if(L[p[0]]===i&&p[0]!=='amerus') delete L[p[0]]; else L[p[0]]=i; try{ localStorage.setItem('pp_comm_lvl',JSON.stringify(L)); }catch(x){}
+    var card=document.getElementById('cm-'+p[0]), y=window.scrollY; if(card){ var w=document.createElement('div'); w.innerHTML=commissions(); var n=w.querySelector('#cm-'+p[0]); if(n){ var op=[].map.call(card.querySelectorAll('details'),function(d){ return d.open; }); card.replaceWith(n); [].forEach.call(n.querySelectorAll('details'),function(d,k){ if(op[k]!=null) d.open=op[k]; }); n.querySelectorAll('[data-hub]').forEach(function(x){ x.onclick=function(ev){ ev.preventDefault(); v2Go('hub',x.dataset.hub); }; }); window.scrollTo(0,y); } } }); }
+
   var CATS=['Overview','Plans','Requirements','Application questions','Providers & Rx','Claims & care','Contacts & portals','Updates','Training'];
   function contactView(c){
     return '<h3>Agent access & member portals</h3><div class="v2-grid2 v2-g2eq">'+(c.portalLinks||[]).map(function(x){ return '<div class="v2-card v2-mini"><h3>'+h(x.label)+'</h3><p>Standard carrier destination</p>'+link(x.url,'Open portal')+'</div>'; }).join('')+'</div>'
@@ -167,7 +210,7 @@
       :has(v)?nested(v):'<p class="v2-empty">Nothing in the supplied reference for this yet.</p>';
     return '<button type="button" class="v2-btn link" data-hub="hub/carriers">← Carrier Hub</button>'
       +'<div class="v2-row" style="justify-content:space-between;align-items:flex-start;margin-top:12px"><div><div class="v2-eyebrow">Carrier reference</div><h1>'+h(c.name)+'</h1><p class="v2-lede">The same reference information supports your client journey.</p></div>'
-      +'<button type="button" class="v2-btn navy" data-quote="1">Use with client</button></div>'
+      +'<span class="v2-row">'+((window.COMMISSIONS&&window.COMMISSIONS.carriers.some(function(k){ return k.id===id; }))?'<button type="button" class="v2-btn" data-hub="hub/commissions/'+h(id)+'">Commissions</button>':'')+'<button type="button" class="v2-btn navy" data-quote="1">Use with client</button></span></div>'
       +'<div class="v2-grid2 v2-g2eq"><div class="v2-card"><h3>Your carrier connection</h3>'+(my||'<p class="v2-empty" style="padding:8px 0">No personal link for '+h(c.name)+' in your Setup yet.</p>')+'<p style="margin:12px 0 0"><button type="button" class="v2-btn" data-setup="1">Manage in Setup</button></p></div>'
       +'<div class="v2-card"><h3>Quick access</h3>'+((c.portalLinks||[]).slice(0,3).map(function(x){ return '<div class="v2-hr">'+link(x.url,x.label)+'</div>'; }).join('')||'<p class="v2-empty" style="padding:8px 0">Portal links pending a verified source.</p>')+'</div></div>'
       +tabs(tab,CATS.map(function(t){ return [t,t]; }),'carrier/'+id+'/')
@@ -175,5 +218,6 @@
 
   window.v2Hub=function(route){ var p=String(route||'hub').split('/');
     if(p[0]==='carrier') return carrier(p[1],p.slice(2).join('/'));
-    return list(['carriers','deadlines','rx','training'].indexOf(p[1])>=0?p[1]:'carriers'); };
+    if(p[1]==='commissions'&&p[2]) setTimeout(function(){ var t=document.getElementById('cm-'+p[2]); if(t) t.scrollIntoView({block:'start'}); },60);
+    return list(['carriers','deadlines','commissions','rx','training'].indexOf(p[1])>=0?p[1]:'carriers'); };
 })();

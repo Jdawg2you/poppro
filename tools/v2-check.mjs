@@ -139,6 +139,12 @@ const TEST = `(async function(){
   ok('Hub: benefit summaries linked, with the built-in note', qa('#v2home .v2-plan a.v2-act').some(function(a){ return /drive\.google/.test(a.href); })&&!!q('#v2home .v2-bennote'));
   ok('Hub: a back-to-top button exists', !!$('v2top')); S.agentLevel=lvl0;
   v2Go('hub','carrier/bright-life/Updates'); var up=qa('#v2home details.v2-acc'); ok('Hub: updates are stacked folding rows', up.length>=2&&up.every(function(d){ return !d.open; }), up.length);
+  v2Go('hub','hub/commissions'); ok('Hub: Commissions tab lists the five carriers with schedules', qa('#v2home .cm-car').length===5&&q('#v2home .v2-tabs button.on').dataset.hub==='hub/commissions', qa('#v2home .cm-car').length);
+  var lv0=localStorage.getItem('pp_comm_lvl'); localStorage.removeItem('pp_comm_lvl'); v2Go('hub','hub/commissions'); q('#v2home [data-lvl="ameristead:2"]').click();
+  ok('Hub: tapping a level highlights that column', qa('#cm-ameristead td.on').length===3&&qa('#cm-ameristead td.on')[0].textContent==='$86');
+  q('#v2home [data-lvl="amerus:5"]').click(); ok('Hub: Amerus works out pay at 12%', q('#cm-amerus tbody tr').textContent.indexOf('$84')>=0);
+  if(lv0==null) localStorage.removeItem('pp_comm_lvl'); else localStorage.setItem('pp_comm_lvl',lv0);
+  v2Go('hub','carrier/bright-life'); ok('Hub: a carrier page has a Commissions button', !!q('#v2home [data-hub="hub/commissions/bright-life"]'));
   v2Go('hub','hub/carriers'); qa('#v2home .v2-carrier').filter(function(b){ return /Amaze/.test(b.textContent); })[0].click();
   ok('Hub: Amaze has its own page', h1()==='Amaze'&&qa('#v2home .v2-send').length===3&&qa('#v2home a.v2-act').length>=6&&/720-577-5251/.test(q('#v2home').textContent));
   ok('Hub: Amaze links open in a new tab and copy buttons carry the link', qa('#v2home a.v2-act').every(function(a){ return a.target==='_blank'; })&&qa('#v2home [data-copy]').some(function(b){ return b.dataset.copy.indexOf('onelink.to/amazehealth')>=0; }));
