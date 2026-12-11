@@ -1343,7 +1343,9 @@ hs_income:{s:"3",pf:"income",t:"Income",l:[
 {t:"ask",when:["has_assets","Yes"],unless:["asset_employer","Current employer"],x:"Now &mdash; is that in a <b>protected position</b>, or is it still at <b>market risk</b>? {{asset_risk}} <details class=\"ideas\"><summary>If they ask what you mean by protected</summary><p>What I mean by protected is this: is your money in a position where, when the market drops again &mdash; not if &mdash; the way it did in 2008, it doesn&rsquo;t take your savings with it? Back then some people lost 47% of their life savings, and for some it took nine years just to get back to even.</p><p>And here&rsquo;s the part most people haven&rsquo;t done the math on. If you lose half, getting half back doesn&rsquo;t put you level. A hundred, down fifty percent, is fifty. Fifty, up fifty percent, is seventy-five. You&rsquo;re still a quarter down.</p><p>That&rsquo;s survivable at forty. At the point you actually need the money, you may not have the time to recover. So it&rsquo;s worth a look &mdash; not today, but it&rsquo;s worth a look.</p></details>"},
 {t:"do",when:["has_assets","Yes"],unless:["asset_employer","Current employer"],x:"They usually don&rsquo;t know what &ldquo;protected position&rdquo; means &mdash; but they know <i>protected</i> and they know <i>risk</i>. Whatever they say, note it and move on. <b>Don&rsquo;t fix it today</b>: you&rsquo;re planting it for a later conversation, not selling an annuity on a health call."},
 {t:"ask",x:"Have you given any thought to a target age for retirement? ___(your retirement age)"},
-{t:"ask",when:["has_assets","No"],x:"And are you putting anything away for retirement right now?"},
+{t:"ask",when:["has_assets","No"],x:"And are you putting anything away for retirement right now? {{retire_saving}}"},
+{t:"ask",when:["retire_saving","Yes"],unless:["has_assets","Yes"],x:"Got it &mdash; roughly how much a month, and where does it go?"},
+{t:"pf",ks:["retire_save_amt","retire_save_where"],when:["retire_saving","Yes"],unless:["has_assets","Yes"]},
 {t:"pf",ks:["sp_retire"],when:["married",["Married","Partnered"]]},
 {t:"ask",x:"And God forbid something happened to you tomorrow &mdash; who would cover the final expenses? {{final_exp}}"},
 {t:"pf",ks:["final_exp_note"],when:["final_exp",["Family would","Not sure","Savings","Insurance"]]},
@@ -2433,6 +2435,10 @@ PF_SPEC_HEALTH=[
  {k:"asset_employer",drives:true,l:"Where it's held",w:1,opt:["","Current employer","Previous employer","They hold it themselves","Mixed"],showIf:["has_assets","Yes"]},
  {k:"asset_prot",l:"Protectable?",w:1,opt:["","Yes","No"],showIf:["has_assets","Yes"]},
  {k:"asset_risk",l:"Protected or at market risk?",w:1,opt:["","Protected","Market risk","Not sure"],showIf:["has_assets","Yes"]},
+ /* Jesse, 11 Dec: "are you putting anything away for retirement?" gets a yes / no, and on yes how much and where */
+ {k:"retire_saving",drives:true,l:"Putting anything away for retirement now?",w:1,opt:["","No","Yes"],showIf:["has_assets","No"]},
+ {k:"retire_save_amt",l:"How much a month",money:"plain",w:1,showIf:["retire_saving","Yes"]},
+ {k:"retire_save_where",l:"Where it goes",hint:"401(k), IRA, a savings account&hellip;",w:2,showIf:["retire_saving","Yes"]},
  {k:"asset_notes",l:"Notes on their money / details",w:2},
  {k:"final_exp",drives:true,l:"Final expenses \u2014 who'd cover them",w:2,opt:["","Insurance","Savings","Family would","Not sure"]},
  {k:"final_exp_note",l:"Final expenses \u2014 notes",w:3,showIf:["final_exp",["Insurance","Savings","Family would","Not sure"]]},
@@ -3698,7 +3704,7 @@ function pAge(dob){
 }
 
 
-var PF_DRIVERS=["inplace","inplace_kind","married","has_assets","has_mortgage","recent_stay","asset_employer"];
+var PF_DRIVERS=["inplace","inplace_kind","married","has_assets","retire_saving","has_mortgage","recent_stay","asset_employer"];
 /* Neuropathy is a row in the wizard's own grids, so answering yes to it as a diabetes
    follow-up has to tick it as a condition too - otherwise the agent answers the question
    and the carriers never hear it. Only ever added, never removed: taking back something
@@ -4625,6 +4631,8 @@ function pPrint(){
   if(any("asset_amt","asset_where","asset_employer","asset_prot"))
     finrows+=row("1fr 1fr 1.3fr 1fr",f("Retirement assets",v("asset_amt"))+f("Account",v("asset_where"))+
         f("Held where",v("asset_employer"))+f("Protectable",v("asset_prot")));
+  if(any("retire_saving","retire_save_amt","retire_save_where"))   /* Jesse, 11 Dec */
+    finrows+=row("1fr 1fr 2fr",f("Saving for retirement now",v("retire_saving"))+f("How much a month",v("retire_save_amt"))+f("Where it goes",v("retire_save_where")));
   finrows+=row("1fr",f("Debt / savings / contributions / retirement timeline",fin.join(" &middot; "),"note"));
   a(card("Financial &amp; coverage snapshot",finrows));
   a('</div>');
