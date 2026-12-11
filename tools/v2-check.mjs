@@ -131,6 +131,10 @@ const TEST = `(async function(){
   var acc=qa('#v2home details.v2-acc'); ok('Hub: training folds by carrier, all closed', acc.length>=10&&acc.every(function(d){ return !d.open; }), acc.length);
   var lvl0=S.agentLevel; S.agentLevel='new'; v2Go('hub','carrier/bright-life/Plans');
   ok('Hub: a new agent sees Bright Life PPO 1250 only, with the note', qa('#v2home .v2-plan').length===1&&/PPO 1250/.test(q('#v2home .v2-plan').textContent)&&/new agent/.test((q('#v2home .v2-newnote')||{}).textContent||''));
+  v2Go('hub','carrier/cigna-triad'); ok('Hub: Triad has Get in (back office, add a state, phones) from the Health Hub', !!q('#v2home .gi')&&q('#v2home .gi').innerHTML.indexOf('1enrollment.com/manage')>=0&&q('#v2home .gi').textContent.indexOf('Support@USAHealthPlans.com')>=0&&!q('#v2home a[href*="here.now"]'));
+  v2Go('hub','carrier/aither'); ok('Hub: Aither shows its eCONNECT login and notes instead of a blank page', q('#v2home').innerHTML.indexOf('brokers.enrollfirst.com')>=0&&qa('#v2home .gi .v2-acc').length===2);
+  var ecf=window.effCfg; try{ window.effCfg=effCfg=function(){ return {base:'amerus'}; }; var lu0=S.lineup; S.lineup='amerus'; var ttl=quoteEmailPlan('better').title; S.lineup=lu0; } finally { window.effCfg=effCfg=ecf; }
+  ok('Quote email: an Amerus package is never called ManhattanLife', /Amerus/.test(ttl)&&!/ManhattanLife/.test(ttl), ttl);
   v2Go('hub','carrier/manhattan-life/Plans'); ok('Hub: ManhattanLife lists no plans', !qa('#v2home .v2-plan').length&&/aren’t listed here/.test(q('#v2home').textContent));
   S.agentLevel='exp'; v2Go('hub','carrier/bright-life/Plans'); var pl=qa('#v2home .v2-plan'), pi=qa('#v2home .v2-pill');
   ok('Hub: an experienced agent sees every Bright Life plan, no note', pl.length===16&&!q('#v2home .v2-newnote'), pl.length);
@@ -142,7 +146,7 @@ const TEST = `(async function(){
   ok('Nav: Resources holds Where is it?, MyPop AI, How to use, meeting invite', (function(){ var t=q('#rail .v2-top'); return !!t&&/Resources/.test(t.textContent)&&!!t.querySelector('[data-v2="where"]')&&!!t.querySelector('[data-v2="ai"]')&&!!t.querySelector('#railGuide')&&!!t.querySelector('#railMeet'); })());
   ok('Nav: Setup sits by the agent name, AI Assist is gone from the foot', !!q('.v2-bottom #railSetup')&&q('.v2-bottom #railSetup').nextElementSibling===q('#v2agent')&&!q('.v2-bottom #railAI').offsetParent);
   q('#v2agent').click(); ok('Nav: clicking your name opens Setup', q('#setupModal').classList.contains('open')); v2Go('home');
-  v2Go('where'); ok('Where is it?: 11 cards, no Carriers card or contracting box, none link to the reference guide', qa('#v2home .wh-card').length===11&&!qa('#v2home .wh-card h3').some(function(x){ return x.textContent==='Carriers'; })&&!q('#v2home .wh-help')&&q('#v2home').textContent.indexOf('chooder')<0&&!qa('#v2home a[href]').some(function(a){ return a.getAttribute('href').indexOf('here.now')>=0||a.getAttribute('href').indexOf('riseabovecrm')>=0; }));
+  v2Go('where'); ok('Where is it?: 19 cards, no Carriers card or contracting box, none link to the reference guide', qa('#v2home .wh-card').length===19&&!qa('#v2home .wh-card h3').some(function(x){ return x.textContent==='Carriers'; })&&!q('#v2home .wh-help')&&q('#v2home').textContent.indexOf('chooder')<0&&!qa('#v2home a[href]').some(function(a){ return a.getAttribute('href').indexOf('here.now')>=0||a.getAttribute('href').indexOf('riseabovecrm')>=0; }));
   var wq=q('#v2whq'); wq.value='crankwheel'; wq.dispatchEvent(new Event('input')); ok('Where is it?: search finds the CrankWheel guide', qa('#v2home .wh-card').filter(function(c){ return c.style.display!=='none'; }).length===1); wq.value=''; wq.dispatchEvent(new Event('input'));
   q('#v2home .wh-card [data-hub="hub/commissions"]').click(); ok('Where is it?: Commission schedules opens our Commissions tab', q('#v2home .v2-tabs button.on').dataset.hub==='hub/commissions');
   v2Go('ai'); ok('MyPop AI page explains the steps; Connect your AI opens below, not the old page', qa('#v2home .ai-steps li').length===5&&!q('#v2home a[href="ai/"]')&&q('#aiConnect').hidden&&!/never go in the file/.test(q('#v2home').textContent));
@@ -155,7 +159,7 @@ const TEST = `(async function(){
   history.pushState(null,'','#/setup/carriers'); window.dispatchEvent(new PopStateEvent('popstate'));
   ok('Links: a Setup tab has its own address', q('#setupModal').classList.contains('open')&&window.setupTab==='carriers');
   history.pushState(null,'','#/where'); window.dispatchEvent(new PopStateEvent('popstate'));
-  ok('Links: leaving Setup by address closes it', !q('#setupModal').classList.contains('open')&&qa('#v2home .wh-card').length===11);
+  ok('Links: leaving Setup by address closes it', !q('#setupModal').classList.contains('open')&&qa('#v2home .wh-card').length===19);
   /* My info (11 Dec): licenses + writing numbers in Setup, a My info page, the agent's own Triad enroll link */
   var keep0={lic:S.agentLic,wn:S.agentWN,te:S.agentTriadEnroll};
   ok('My info: Setup has Licenses and Writing numbers tabs', !!q('#setupTabs [data-stab="lic"]')&&!!q('#setupTabs [data-stab="wn"]'));
@@ -174,7 +178,7 @@ const TEST = `(async function(){
   S.agentTriadEnroll='www.1enrollment.com/index.cfm?id=555'; var mine='https://www.1enrollment.com/index.cfm?id=555';
   ok('Triad: the agent’s own enroll link replaces HealthFirst’s for Triad, Sparkle and MEC', t0&&triadEnrollUrl()===mine&&sparkleEnrollUrl()===mine&&mecEnrollUrl()===mine);
   var wl=wnLinks('triad'), wb=wnLinks('brightlife'), wbS=S.agentBlSignup; S.agentBlSignup='';
-  ok('Writing numbers: a link typed in Carrier links shows on that carrier row', wl.length===1&&wl[0].u===mine&&wl[0].own===1&&wnLinks('brightlife').length===1);
+  ok('Writing numbers: a link typed in Carrier links shows on that carrier row', wl.length===2&&wl[1].u.indexOf('1enrollment.com/manage')>0&&wl[0].u===mine&&wl[0].own===1&&wnLinks('brightlife').length===1);
   S.agentBlSignup=wbS;
   ok('Triad: the enroll link has a Setup box and stays out of client files', !!q('#in_atriadenroll')&&AGENT_KEYS.indexOf('agentTriadEnroll')>=0);
   S.agentLic=keep0.lic; S.agentWN=keep0.wn; S.agentTriadEnroll=keep0.te; if(window.myInfoFill) myInfoFill();

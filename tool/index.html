@@ -1369,6 +1369,8 @@ body.client #classicWrap>summary{display:none}
   .lic-notify{background:#eef4fb;border:1px solid #cddcee;border-radius:10px;padding:10px 13px;font-size:13.5px;line-height:1.45;color:#1d3557;margin:0 0 12px}.lic-ml{display:block;margin-top:4px;color:#0b7a5a}
   .cp-cell{display:flex;align-items:center;gap:6px}.cp-btn{flex:none;border:1px solid #d8dde6;background:#fff;border-radius:7px;padding:5px 9px;font:600 12px -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--navy);cursor:pointer}.cp-btn:hover{border-color:var(--navy)}.cp-btn.ok{background:#1f7a46;border-color:#1f7a46;color:#fff}
   .lic-in:placeholder-shown+.cp-btn{display:none}
+  .wn-note{display:block;white-space:normal;max-width:220px;font-size:11.5px;line-height:1.35;color:var(--muted);margin-top:3px}
+  .lic-routes{margin-top:8px}.lic-routes summary{cursor:pointer;font-weight:700;color:var(--navy)}.lic-routes ul{margin:6px 0;padding-left:20px}.lic-routes li{margin:3px 0}.lic-routes p{margin:4px 0}.lic-flag{color:#8a5a00}
   .wn-safe{background:#fff6e5;border:1px solid #f0d9a8;border-radius:10px;padding:10px 13px;font-size:13.5px;line-height:1.45;color:#5b4a1e;margin:0 0 12px}
   .wn-go{display:block;font-size:13px;font-weight:600;color:var(--navy);white-space:nowrap}.wn-go+.wn-go{margin-top:4px}.wn-go.own{color:#0b7a5a}.wn-nogo{color:#b6c1ca}.wn-del{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px}.wn-del:hover{color:#b42318}
   #wnAdd{margin-top:10px}
@@ -2221,7 +2223,8 @@ clRender();
    links yet; "Add a carrier" covers anything else. ===== */
 var US_STATES=[['AL','Alabama'],['AK','Alaska'],['AZ','Arizona'],['AR','Arkansas'],['CA','California'],['CO','Colorado'],['CT','Connecticut'],['DE','Delaware'],['DC','District of Columbia'],['FL','Florida'],['GA','Georgia'],['HI','Hawaii'],['ID','Idaho'],['IL','Illinois'],['IN','Indiana'],['IA','Iowa'],['KS','Kansas'],['KY','Kentucky'],['LA','Louisiana'],['ME','Maine'],['MD','Maryland'],['MA','Massachusetts'],['MI','Michigan'],['MN','Minnesota'],['MS','Mississippi'],['MO','Missouri'],['MT','Montana'],['NE','Nebraska'],['NV','Nevada'],['NH','New Hampshire'],['NJ','New Jersey'],['NM','New Mexico'],['NY','New York'],['NC','North Carolina'],['ND','North Dakota'],['OH','Ohio'],['OK','Oklahoma'],['OR','Oregon'],['PA','Pennsylvania'],['RI','Rhode Island'],['SC','South Carolina'],['SD','South Dakota'],['TN','Tennessee'],['TX','Texas'],['UT','Utah'],['VT','Vermont'],['VA','Virginia'],['WA','Washington'],['WV','West Virginia'],['WI','Wisconsin'],['WY','Wyoming']];
 var WN_EXTRA=[{base:'ameribenefit',name:'AmeriBenefit'},{base:'aither',name:'Aither'}];
-var WN_PORTAL={afc:['ManhattanLife agent portal','https://producer.manhattanlife.com/'],brightlife:['MVP back office','https://www.mvpbackoffice.com/login'],amst:['1Enrollment back office','https://www.1enrollment.com/manage'],ameribenefit:['Everon portal','https://portal.everon.tech'],amerus:['Amerus quoting platform','https://quoting-plaform.vercel.app/']};
+/* Jesse, 11 Dec: the general back office every agent of that carrier signs in to (enrollment links are the agent's own, in Setup) */
+var WN_PORTAL={afc:['ManhattanLife agent portal','https://producer.manhattanlife.com/life/account/login.aspx?AsAgent'],triad:['USA Health back office (view your clients)','https://www.1enrollment.com/manage/index.cfm'],aither:['Enrollment First eCONNECT','https://brokers.enrollfirst.com'],lifex:['1Enrollment back office','https://www.1enrollment.com/manage/index.cfm'],brightlife:['MVP back office','https://www.mvpbackoffice.com'],amst:['1Enrollment back office','https://www.1enrollment.com/manage/index.cfm'],ameribenefit:['Everon portal','https://portal.everon.tech'],amerus:['Amerus quoting platform','https://quoting-plaform.vercel.app/dashboard']};
 var LIC_ONLY_MINE=false, LIC_SHOW='all';   /* all | mine | life | health (Jesse, 11 Dec: sort by Life or Health) */
 function wnCarriers(){ return CARRIER_LINKS.map(function(C){ return {base:C.base,name:C.name}; }).concat(WN_EXTRA); }
 function licOf(v){ var o={}; if(v&&typeof v==='object') Object.keys(v).forEach(function(k){ var r=v[k]||{}; if(!/^[A-Z]{2}$/.test(k)) return; var x={l:!!r.l,h:!!r.h,no:String(r.no||'').trim(),exp:String(r.exp||'').trim(),n:!!r.n}; if(x.l||x.h||x.no||x.exp) o[k]=x; }); return o; }
@@ -2242,10 +2245,15 @@ function licRender(){ var host=$('licHost'); if(!host) return; var n=licCount();
   host.innerHTML='<div class="sg-h"><b>Your state licenses</b><span>Tick Life, Health or both for every state you hold a license in. The number and expiry date are optional.</span></div>'
     +'<div class="lic-bar"><span class="lic-sum" id="licSum">'+licSumText(n)+'</span><input type="search" id="licFind" placeholder="Find a state" aria-label="Find a state">'
     +'<span class="lic-show" role="group" aria-label="Show">'+[['all','All states'],['mine','My states'],['life','Life'],['health','Health']].map(function(o){ return '<button type="button" data-licshow="'+o[0]+'" aria-pressed="'+(LIC_SHOW===o[0])+'">'+o[1]+'</button>'; }).join('')+'</span></div>'
-    +'<div class="lic-notify"><b>Notify your carriers of every new license.</b> Carriers require it: when you add a state, reach out to each carrier’s agent support or contracting team and tell them. Tick <b>Notified</b> once you have. <span class="lic-ml">ManhattanLife is the exception: it checks your license status for you on every new license, so you don’t need to tell it.</span></div>'
+    +'<div class="lic-notify"><b>Notify your carriers of every new license.</b> Carriers require it: when you add a state, reach out to each carrier’s agent support or contracting team and tell them. Tick <b>Notified</b> once you have. <span class="lic-ml">ManhattanLife is the exception: it checks your license status for you on every new license, so you don’t need to tell it.</span>'+licRoutes()+'</div>'
     +'<div class="lic-wrap"><table class="lic-t"><thead><tr><th>State</th><th>Life</th><th>Health</th><th>License number</th><th>Expires</th><th>Carriers notified</th></tr></thead><tbody>'+US_STATES.map(licRow).join('')+'</tbody></table></div>'
     +'<p class="lic-none" id="licNone" hidden>No states match. Choose “All states” to see them all.</p>';
   licFilter(); }
+/* how each carrier takes a new state (Jesse, 11 Dec, from tool/carrier-info.js) */
+function licRoutes(){ var I=window.CARRIER_INFO||{}, ks=Object.keys(I).filter(function(k){ return I[k].addState; }); if(!ks.length) return '';
+  return '<details class="lic-routes"><summary>How each carrier takes a new state</summary><ul>'+ks.map(function(k){ var a=I[k].addState;
+    return '<li><b>'+esc(I[k].name)+':</b> '+esc(a.how)+(a.email?' <a href="mailto:'+esc(a.email)+'">'+esc(a.email)+'</a>':'')+(a.url&&!a.email?' <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Open ↗</a>':'')+'</li>'; }).join('')
+    +'</ul><p>Not on file yet for Amerus, Ameristead, AmeriBenefit, LifeX or Amaze: ask their agent support.</p><p class="lic-flag">⚠️ ManhattanLife: this list says email marketing mail for a new state, and the note above says it checks your license itself. Jesse is confirming which applies.</p></details>'; }
 function licSumText(n){ return n.any?'Life in <b>'+n.l+'</b> state'+(n.l===1?'':'s')+' · Health in <b>'+n.h+'</b>':'No licenses entered yet'; }
 function licFilter(){ var q=String(($('licFind')||{}).value||'').trim().toLowerCase(), shown=0;
   document.querySelectorAll('#licHost .lic-r').forEach(function(tr){ var st=tr.dataset.st, nm=(US_STATES.filter(function(s){ return s[0]===st; })[0]||[])[1]||'';
@@ -2272,7 +2280,7 @@ function wnRender(){ var host=$('wnHost'); if(!host) return; var W=wnOf(S.agentW
   host.innerHTML='<div class="sg-h"><b>Your writing numbers</b><span>The agent number each carrier gave you. Every carrier we sell is listed; add any other carrier at the bottom.</span></div>'
     +'<div class="wn-safe"><b>Usernames only, never passwords.</b> These details stay in this browser and in your Setup file; MyPopPro never sends them anywhere. The Setup file is plain text, so a password in it is a password anyone with the file can read. Keep passwords in your browser’s password manager (Chrome, Safari or 1Password): it fills them in on the carrier’s portal for you.</div>'
     +'<div class="lic-wrap"><table class="wn-t"><thead><tr><th>Carrier</th><th>Writing number</th><th>Portal username <small>optional</small></th><th>Portal</th><th></th></tr></thead><tbody>'
-    +wnCarriers().map(function(C){ var r=W.c[C.base]||{}; return '<tr class="wn-r" data-wc="'+esc(C.base)+'"><th>'+esc(C.name)+'</th><td><span class="cp-cell"><input class="lic-in" data-wk="no" value="'+esc(r.no||'')+'" placeholder="Writing number" aria-label="'+esc(C.name)+' writing number"><button type="button" class="cp-btn" data-cpin="1" title="Copy">Copy</button></span></td><td><span class="cp-cell"><input class="lic-in" data-wk="user" value="'+esc(r.user||'')+'" placeholder="Username" autocomplete="off" aria-label="'+esc(C.name)+' portal username"><button type="button" class="cp-btn" data-cpin="1" title="Copy">Copy</button></span></td><td class="wn-pc">'+portal(C.base)+'</td><td></td></tr>'; }).join('')
+    +wnCarriers().map(function(C){ var r=W.c[C.base]||{}; var WI=(window.CARRIER_INFO||{})[C.base]; return '<tr class="wn-r" data-wc="'+esc(C.base)+'"><th>'+esc(C.name)+(WI&&WI.wnNote?'<small class="wn-note">'+esc(WI.wnNote)+'</small>':'')+'</th><td><span class="cp-cell"><input class="lic-in" data-wk="no" value="'+esc(r.no||'')+'" placeholder="Writing number" aria-label="'+esc(C.name)+' writing number"><button type="button" class="cp-btn" data-cpin="1" title="Copy">Copy</button></span></td><td><span class="cp-cell"><input class="lic-in" data-wk="user" value="'+esc(r.user||'')+'" placeholder="Username" autocomplete="off" aria-label="'+esc(C.name)+' portal username"><button type="button" class="cp-btn" data-cpin="1" title="Copy">Copy</button></span></td><td class="wn-pc">'+portal(C.base)+'</td><td></td></tr>'; }).join('')
     +W.x.map(function(r,i){ return '<tr class="wn-x" data-wx="'+i+'"><th><input class="lic-in" data-wk="name" value="'+esc(r.name)+'" placeholder="Carrier name" aria-label="Carrier name"></th><td><span class="cp-cell"><input class="lic-in" data-wk="no" value="'+esc(r.no)+'" placeholder="Writing number" aria-label="Writing number"><button type="button" class="cp-btn" data-cpin="1" title="Copy">Copy</button></span></td><td><span class="cp-cell"><input class="lic-in" data-wk="user" value="'+esc(r.user)+'" placeholder="Username" autocomplete="off" aria-label="Portal username"><button type="button" class="cp-btn" data-cpin="1" title="Copy">Copy</button></span></td><td><input class="lic-in" data-wk="url" value="'+esc(r.url)+'" placeholder="Portal address" aria-label="Portal address"></td><td><button type="button" class="wn-del" data-wdel="'+i+'" title="Remove this carrier">×</button></td></tr>'; }).join('')
     +'</tbody></table></div><button type="button" class="picbtn" id="wnAdd">+ Add a carrier</button>'; }
 function wnRead(){ if(!document.querySelector('#wnHost .wn-r')) return; var c={}, x=[];
@@ -11285,7 +11293,9 @@ function quoteEmailPlan(t){ var c=effCfg(t)||{}, b=c.base||'afc', pk=(S.packages
   var sum=function(p){ try{ return String(pbSummary(p.k,c,p)||''); }catch(e){ return ''; } };
   var LN=(LINEUP_NAMES[S.lineup]||{})[t];
   /* Jesse, 24 Nov: what it's called - ManhattanLife Complete, Bright Life, Triad Cigna; anything else by its own name */
-  var title=b==='triad'?'Triad Cigna':b==='brightlife'?'Bright Life':b==='lifex'?'LifeX':(LN&&(b==='aca'||b==='amaze'))?LN[0].replace(/^The /,''):'ManhattanLife '+(TIER_NAME[t]||'');
+  /* Jesse, 11 Dec: the subject and the letter name what was quoted - an Amerus package never says ManhattanLife.
+     planName() names every base (Amerus, Ameristead, Aither, AmeriBenefit, Amaze...), the same name the Present button uses. */
+  var title=planName(t);
   var dd=/^(triad|brightlife|lifex|aca)$/.test(b), L=[];
   P.forEach(function(p){ var k=p.k, s=sum(p), nm=((PB_SLOTS.filter(function(x){ return x.k===k; })[0])||{}).name||String(p.name||'').split(' — ')[0], line='';
     if(isLBk(k)) return;
@@ -12986,6 +12996,7 @@ function sgSend(){ var t=document.getElementById('sgText'), txt=(t&&t.value||'')
   fetch(SG_FORM,{method:'POST',mode:'no-cors',body:fd}).then(function(){ done(true); },function(){ done(false); }); }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.getElementById('sgModal')) sgClose(); });
 </script>
+<script src="carrier-info.js"></script>
 <script src="v2-shell.js"></script>
 </body>
 </html>

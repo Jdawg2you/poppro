@@ -17,11 +17,11 @@
   function has(v){ if(v==null||v==='') return false; if(Array.isArray(v)) return v.length>0; if(typeof v==='object') return Object.keys(v).some(function(k){ return has(v[k]); }); return true; }
 
   /* the agent's own links, from Setup & connections (each agent's own - never another agent's) */
-  var MINE={'manhattan-life':[['agentBenefits','Your ManhattanLife benefits page'],['agentDrxLink','Your Direction Rx link']],'bright-life':[['agentBlBen','Your Bright Life benefits page'],['agentBlSignup','Your Bright Life application link']],'amerus':[['agentAmerusBen','Your Amerus benefits page']],'cigna-triad':[['agentTriadBen','Your Triad-Cigna benefits page']],'ameristead':[['agentAmstBen','Your Ameristead benefits page'],['agentAmstSignup','Your Ameristead 1Enrollment link']],'lifex':[['agentLifexBen','Your LifeX benefits page']]};   /* same boxes as Setup -> Carrier links (11 Dec) */
+  var MINE={'manhattan-life':[['agentBenefits','Your ManhattanLife benefits page'],['agentDrxLink','Your Direction Rx link']],'bright-life':[['agentBlBen','Your Bright Life benefits page'],['agentBlSignup','Your Bright Life application link']],'amerus':[['agentAmerusBen','Your Amerus benefits page']],'cigna-triad':[['agentTriadEnroll','Your enroll page (USA Health / 1Enrollment)'],['agentTriadBen','Your Triad-Cigna benefits page']],'ameristead':[['agentAmstBen','Your Ameristead benefits page'],['agentAmstSignup','Your Ameristead 1Enrollment link']],'lifex':[['agentLifexBen','Your LifeX benefits page']]};   /* same boxes as Setup -> Carrier links (11 Dec) */
   function mine(id){ var S=window.S||{}; return (MINE[id]||[]).map(function(m){ var u=String(S[m[0]]||'').trim(); if(!u) return ''; if(!/^https?:\/\//i.test(u)) u='https://'+u; return '<div class="v2-hr">'+link(u,m[1])+'</div>'; }).join(''); }
 
   var SRC=function(id){ var H=window.HUB||{}; return '<div class="v2-src">Source: the supplied Carrier Hub, imported '+h(H.importedAt||'')+'. A third-party reference, not checked against the carrier: confirm before you rely on it. '
-    +link('https://rustic-vigil-927v.here.now/'+(id?'#carrier='+id:''),'View the original')+'</div>'; };
+    +link(window.HEALTH_HUB_URL||'https://rustic-vigil-927v.here.now/','Open the Health Hub')+'</div>'; };   /* Jesse, 11 Dec: the Health Hub is the link to use */
 
   function tabs(cur,list,pre){ return '<div class="v2-tabs">'+list.map(function(t){ return '<button type="button" class="'+(cur===t[0]?'on':'')+'" data-hub="'+pre+t[0]+'">'+h(t[1])+'</button>'; }).join('')+'</div>'; }
 
@@ -139,7 +139,9 @@
       +'<div class="v2-card"><h3>Member services</h3>'
         +'<div class="v2-hr"><strong>Login help and questions</strong><p>'+link('tel:7205775251','720-577-5251')+' · from the member welcome kit</p></div>'
         +'<div class="v2-hr"><strong>Account questions</strong><p>'+link('mailto:Account.Admin@amazehealth.com','Account.Admin@amazehealth.com')+' · '+link('tel:8668262934','(866) 826-2934')+' · from the app setup sheet</p></div></div>'
-      +'</div><div class="v2-src">Source: Amaze’s own member documents in MyPopPro (overview, setup sheet, welcome kit). The App Store listing was checked on 11 Dec 2026.</div>'; }
+      +'</div><div class="v2-src">Source: Amaze’s own member documents in MyPopPro (overview, setup sheet, welcome kit). The App Store listing was checked on 11 Dec 2026.</div>'
+      +'<div class="v2-note gi-flag">⚠️ Two numbers: the member welcome kit gives 720-577-5251 for login help; Jesse’s Health Hub says 720-577-5251 is the number hidden behind their welcome page’s link and to use 720-575-6614.</div>'
+      +infoCard('amaze'); }
   function allCarriers(){ return ((window.HUB||{}).carriers||[]).concat([{id:'amaze',name:'Amaze',abbr:'AZ',native:1}]); }
 
   /* ===== Commissions (Jesse, 11 Dec): our own copy of the RAS commission schedule, the Hub's carriers only
@@ -184,6 +186,28 @@
     var card=document.getElementById('cm-'+p[0]), y=window.scrollY; if(card){ var w=document.createElement('div'); w.innerHTML=commissions(); var n=w.querySelector('#cm-'+p[0]); if(n){ var op=[].map.call(card.querySelectorAll('details'),function(d){ return d.open; }); card.replaceWith(n); [].forEach.call(n.querySelectorAll('details'),function(d,k){ if(op[k]!=null) d.open=op[k]; }); n.querySelectorAll('[data-hub]').forEach(function(x){ x.onclick=function(ev){ ev.preventDefault(); v2Go('hub',x.dataset.hub); }; }); window.scrollTo(0,y); } } }); }
 
   var CATS=['Overview','Plans','Requirements','Application questions','Providers & Rx','Claims & care','Contacts & portals','Updates','Training'];
+  /* "Get in": back office, contracting, client login, adding a state, phones, then the carrier's own notes
+     (Jesse, 11 Dec, tool/carrier-info.js). Shown at the top of every carrier page that has it. */
+  function infoRows(L){ return (L||[]).map(function(x){ return '<div class="v2-hr"><strong>'+h(x[0])+'</strong>'+(x[1]?'<p>'+link(x[1],x[1].replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))+'</p>':'')+(x[2]?'<p class="gi-n">'+h(x[2])+'</p>':'')+'</div>'; }).join(''); }
+  function telOrText(v){ return h(v).replace(/\b([\w.+-]+@[\w-]+\.[\w.]+)/g,'<a class="v2-a" href="mailto:$1">$1</a>').replace(/(\(?\d{3}\)?[ -]\d{3}-\d{4}|1-\d{3}-\d{3}-\d{4})/g,function(m){ return '<a class="v2-a" href="tel:'+m.replace(/[^0-9]/g,'')+'">'+m+'</a>'; }); }
+  function infoCard(id){ var I=(window.CARRIER_INFO||{})[id]; if(!I) return '';
+    var a=I.addState;
+    return '<div class="v2-card gi"><h2>Get in · contracting · phone</h2>'
+      +'<div class="v2-grid2 v2-g2eq"><div>'
+        +(I.login?'<h3>🔑 Where you log in</h3>'+infoRows(I.login):'')
+        +(I.enrollNote?'<p class="gi-n">'+h(I.enrollNote)+'</p>':'')
+        +(I.contracting?'<h3>📝 Contracting</h3>'+infoRows(I.contracting):'')
+        +(I.client?'<h3>👤 For the client</h3>'+infoRows(I.client):'')
+        +(I.support?'<h3>🎫 Support</h3>'+infoRows(I.support):'')
+      +'</div><div>'
+        +(a?'<h3>🗺️ Adding a state license</h3><p>'+h(a.how)+(a.email?' '+link('mailto:'+a.email,a.email):'')+(a.url&&!a.email?' '+link(a.url,'Open'):'')+'</p>':'')
+        +(I.phones?'<h3>☎️ If you get stuck</h3>'+I.phones.map(function(p){ return '<div class="v2-hr"><strong>'+h(p[0])+'</strong><p>'+telOrText(p[1])+'</p></div>'; }).join(''):'')
+        +(I.hours?'<p class="gi-n">'+h(I.hours)+'</p>':'')
+        +(I.wnNote?'<h3>Writing number</h3><p>'+h(I.wnNote)+'</p>':'')
+      +'</div></div>'
+      +(I.flags?I.flags.map(function(f){ return '<div class="v2-note gi-flag">⚠️ '+h(f)+'</div>'; }).join(''):'')
+      +(I.notes?I.notes.map(function(n){ return '<details class="v2-acc"><summary><span class="v2-acc-t">'+h(n[0])+'</span></summary><div class="v2-acc-b"><ul class="gi-l">'+n[1].map(function(x){ return '<li>'+h(x)+'</li>'; }).join('')+'</ul></div></details>'; }).join(''):'')
+      +'<div class="v2-src">From Jesse’s Health Hub, 11 Dec 2026. '+link(window.HEALTH_HUB_URL||'','Open the Health Hub')+'</div></div>'; }
   function contactView(c){
     return '<h3>Agent access & member portals</h3><div class="v2-grid2 v2-g2eq">'+(c.portalLinks||[]).map(function(x){ return '<div class="v2-card v2-mini"><h3>'+h(x.label)+'</h3><p>Standard carrier destination</p>'+link(x.url,'Open portal')+'</div>'; }).join('')+'</div>'
       +'<h3>Who to contact</h3><div class="v2-grid2 v2-g2eq">'+(c.contacts||[]).map(function(x){ return '<div class="v2-card v2-mini"><h3>'+h(x.purpose||'Carrier contact')+'</h3>'+(x.legacy?'<span class="v2-badge g" style="margin:0">Historical contact · confirm the current route</span>':'')
@@ -201,7 +225,7 @@
     else if(tab==='Updates') v=(H.carrierUpdates||{})[id];
     else if(tab==='Training') v=((H.liveTrainings||{}).carriers||{})[id];
     var my=mine(id);
-    var body=c.pending?'<div class="v2-note">'+h(c.pending)+'</div>'
+    var body=c.pending?(window.CARRIER_INFO&&window.CARRIER_INFO[id]?'<p class="v2-empty">The plan reference for '+h(c.name)+' is still being sourced. Everything on file is in Get in above.</p>':'<div class="v2-note">'+h(c.pending)+'</div>')
       :tab==='Overview'?'<p>Start a client in MyPopPro to compare plans. This page is the reference when you need the detail.</p><div class="v2-grid3">'+['Plans','Requirements','Contacts & portals'].map(function(t){ return '<div class="v2-card v2-mini"><h3>'+t+'</h3><button type="button" class="v2-btn" data-hub="carrier/'+h(id)+'/'+t+'">Explore</button></div>'; }).join('')+'</div>'
       :tab==='Contacts & portals'?contactView(c)
       :tab==='Plans'?plansView(c)
@@ -212,7 +236,8 @@
       +'<div class="v2-row" style="justify-content:space-between;align-items:flex-start;margin-top:12px"><div><div class="v2-eyebrow">Carrier reference</div><h1>'+h(c.name)+'</h1><p class="v2-lede">The same reference information supports your client journey.</p></div>'
       +'<span class="v2-row">'+((window.COMMISSIONS&&window.COMMISSIONS.carriers.some(function(k){ return k.id===id; }))?'<button type="button" class="v2-btn" data-hub="hub/commissions/'+h(id)+'">Commissions</button>':'')+'<button type="button" class="v2-btn navy" data-quote="1">Use with client</button></span></div>'
       +'<div class="v2-grid2 v2-g2eq"><div class="v2-card"><h3>Your carrier connection</h3>'+(my||'<p class="v2-empty" style="padding:8px 0">No personal link for '+h(c.name)+' in your Setup yet.</p>')+'<p style="margin:12px 0 0"><button type="button" class="v2-btn" data-setup="1">Manage in Setup</button></p></div>'
-      +'<div class="v2-card"><h3>Quick access</h3>'+((c.portalLinks||[]).slice(0,3).map(function(x){ return '<div class="v2-hr">'+link(x.url,x.label)+'</div>'; }).join('')||'<p class="v2-empty" style="padding:8px 0">Portal links pending a verified source.</p>')+'</div></div>'
+      +'<div class="v2-card"><h3>Quick access</h3>'+((c.portalLinks&&c.portalLinks.length?c.portalLinks.map(function(x){ return [x.label,x.url]; }):(((window.CARRIER_INFO||{})[id]||{}).login||[])).slice(0,3).map(function(x){ return x[1]?'<div class="v2-hr">'+link(x[1],x[0])+'</div>':''; }).join('')||'<p class="v2-empty" style="padding:8px 0">Portal links pending a verified source.</p>')+'</div></div>'
+      +infoCard(id)
       +tabs(tab,CATS.map(function(t){ return [t,t]; }),'carrier/'+id+'/')
       +'<div class="v2-card"><h2 style="margin-bottom:14px">'+h(tab)+'</h2>'+body+SRC(id)+'</div>'; }
 

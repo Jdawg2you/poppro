@@ -294,3 +294,10 @@ button.mi-st{font:inherit;text-align:left;cursor:pointer;position:relative;color
 .mi-ok{color:#1f7a46!important}button.mi-st.mi-ok{border-color:#1f7a46;background:#eef8f1}.mi-ok small{color:#1f7a46;font-weight:700}
 .mi-fil{display:flex;align-items:center;margin:0 0 10px;flex-wrap:wrap}.mi-fil button{font:600 13px Arial,sans-serif;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px;cursor:pointer}.mi-fil button:first-child{border-radius:8px 0 0 8px}.mi-fil button:nth-child(3){border-radius:0 8px 8px 0}.mi-fil button+button{border-left:0}.mi-fil button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}.mi-fil span{margin-left:12px;color:var(--muted);font-size:13px}
 .mi-notify{background:#eef4fb;border:1px solid #cddcee;border-radius:8px;padding:9px 12px;font-size:13.5px;color:#1d3557;margin:0 0 10px}
+
+/* Carrier Hub: Get in card (11 Dec) */
+.gi h2{margin:0 0 6px}.gi h3{font-size:15px;margin:14px 0 4px}.gi .v2-hr p{margin:2px 0}.gi-n{color:var(--muted);font-size:13px;margin:2px 0}
+.gi-flag{margin-top:10px;background:#fff8e6;border-color:#f0d9a8;color:#6b4e12}.gi-l{margin:0;padding-left:20px}.gi-l li{margin:5px 0;line-height:1.45}.gi .v2-acc{margin-top:10px}
+
+.wh-tw{overflow-x:auto}.wh-t{width:100%;border-collapse:collapse;font-size:13px}.wh-t th{text-align:left;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:5px 6px;border-bottom:1px solid var(--line)}.wh-t td{padding:6px;border-bottom:1px solid #eef1f5;vertical-align:top;line-height:1.4}.wh-t td a{word-break:break-word}.wh-n{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.wh-wide{grid-column:1/-1}.wh-l{display:inline-block;margin:2px 14px 2px 0;font-weight:600;color:var(--navy)}
