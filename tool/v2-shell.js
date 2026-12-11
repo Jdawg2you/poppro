@@ -238,13 +238,13 @@
     var mine=ST.filter(function(s){ var r=L[s[0]]; return r&&(r.l||r.h); }), nl=0, nh=0, soon=[], unn=[];
     var chips=mine.map(function(s){ var r=L[s[0]]; if(r.l) nl++; if(r.h) nh++; var flag='';
       if(r.exp){ var d=Math.round((new Date(r.exp+'T00:00:00')-today)/864e5); if(d<0){ flag='<em class="mi-bad">expired</em>'; soon.push(s[1]+' expired'); } else if(d<=60){ flag='<em class="mi-warn">'+d+' day'+(d===1?'':'s')+'</em>'; soon.push(s[1]+' in '+d+' day'+(d===1?'':'s')); } }
-      if(!r.n) unn.push(s[0]);
+      if(r.h&&!r.n) unn.push(s[0]);   /* Jesse, 11 Dec: only health licenses need the carriers told */
       /* Jesse, 11 Dec: click a state and it gives you the state and its license number, copied */
       return '<button type="button" class="mi-st" data-lic="'+(r.l?'l':'')+(r.h?'h':'')+'"'+(r.h?'':' hidden')+(r.no?' data-copy="'+h(r.no)+'"':'')+' title="'+h(s[1])+(r.no?' · license #'+h(r.no)+' · click to copy':'')+(r.exp?' · expires '+h(r.exp):'')+'"><b>'+s[0]+'</b>'+(r.l?'<span class="mi-l">Life</span>':'')+(r.h?'<span class="mi-h">Health</span>':'')+flag+'<small>'+h(s[1])+(r.no?' · #'+h(r.no):'')+'</small></button>'; }).join('');
     var lic='<div class="v2-card"><div class="v2-head"><h2>State licenses</h2>'+edit('lic',mine.length?'Edit licenses':'Add your licenses')+'</div>'
       +(mine.length?'<p class="mi-sum">Life in <b>'+nl+'</b> state'+(nl===1?'':'s')+' · Health in <b>'+nh+'</b></p>'
         +(soon.length?'<div class="mi-alert">Renew soon: '+h(soon.join(', '))+'</div>':'')
-        +(unn.length?'<div class="mi-notify"><b>Carriers not told yet: '+h(unn.join(', '))+'.</b> Every carrier needs to hear about a new license: contact each one’s agent support or contracting team, then tick <b>Notified</b> in Setup. ManhattanLife checks your license status itself, so it doesn’t need telling.</div>':'')
+        +(unn.length?'<div class="mi-notify"><b>Health carriers not told yet: '+h(unn.join(', '))+'.</b> Every health carrier needs to hear about a new health license: contact each one’s agent support or contracting team, then tick <b>Notified</b> in Setup. ManhattanLife checks your license status itself, so it doesn’t need telling.</div>':'')
         +'<div class="mi-fil" role="group" aria-label="Show"><button type="button" data-mifil="h" aria-pressed="true">Health</button><button type="button" data-mifil="l" aria-pressed="false">Life</button><button type="button" data-mifil="" aria-pressed="false">All</button><span>Click a state to copy its license number.</span></div>'
         +'<div class="mi-sts">'+chips+'</div>'
         :'<p class="v2-empty">No licenses yet. Tick your states in Setup and they show here, with a warning 60 days before one expires.</p>')+'</div>';
