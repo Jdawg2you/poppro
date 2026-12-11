@@ -179,3 +179,8 @@
   }
   if(document.readyState==='complete') setTimeout(start,0); else window.addEventListener('load',function(){ setTimeout(start,0); });
 })();
+/* back to the top (Jesse, 11 Dec): a round button bottom-right on the workspace pages once you've scrolled down */
+(function(){ var b=document.createElement('button'); b.type='button'; b.id='v2top'; b.title='Back to the top'; b.setAttribute('aria-label','Back to the top'); b.textContent='↑';
+  b.onclick=function(){ window.scrollTo({top:0,behavior:'smooth'}); }; document.body.appendChild(b);
+  var paint=function(){ b.classList.toggle('on',document.body.classList.contains('v2-page-on')&&window.scrollY>400); };
+  window.addEventListener('scroll',paint,{passive:true}); setInterval(paint,800); })();

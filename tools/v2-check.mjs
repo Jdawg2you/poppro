@@ -127,7 +127,15 @@ const TEST = `(async function(){
   ok('Hub: every page says the import is unverified', /not checked against the carrier/.test(q('#v2home').textContent));
   q('#v2home [data-hub="hub/carriers"]').click(); ok('Hub: back to the list', qa('#v2home .v2-carrier').length===7);
   ['deadlines','rx','training'].forEach(function(m){ q('#v2home [data-hub="hub/'+m+'"]').click(); ok('Hub: '+m+' page has content', q('#v2home').querySelectorAll('a').length>3&&q('#v2home .v2-tabs button.on').dataset.hub==='hub/'+m); });
-  var links=qa('#v2home a.v2-a'); ok('Hub links open in a new tab', links.every(function(a){ return a.target==='_blank'||/^(tel|mailto):/.test(a.getAttribute('href')); }));
+  ok('Hub: the tab says Carrier Deadlines', /Carrier Deadlines/.test(q('#v2home .v2-tabs').textContent)&&!/Deadline Wall/.test(q('#v2home').textContent));
+  var acc=qa('#v2home details.v2-acc'); ok('Hub: training folds by carrier, all closed', acc.length>=10&&acc.every(function(d){ return !d.open; }), acc.length);
+  v2Go('hub','carrier/bright-life/Plans'); var pl=qa('#v2home .v2-plan'), pi=qa('#v2home .v2-pill');
+  ok('Hub: one jump button per plan', pl.length>0&&pi.length===pl.length, pi.length+'/'+pl.length);
+  ok('Hub: every jump button has its plan', pi.every(function(b){ return !!document.getElementById(b.dataset.jump); }));
+  ok('Hub: benefit summaries linked, with the built-in note', qa('#v2home .v2-plan a.v2-chip').some(function(a){ return /drive\.google/.test(a.href); })&&!!q('#v2home .v2-bennote'));
+  ok('Hub: a back-to-top button exists', !!$('v2top'));
+  v2Go('hub','carrier/bright-life/Updates'); var up=qa('#v2home details.v2-acc'); ok('Hub: updates are stacked folding rows', up.length>=2&&up.every(function(d){ return !d.open; }), up.length);
+  var links=qa('#v2home a.v2-a, #v2home a.v2-chip'); ok('Hub links open in a new tab', links.every(function(a){ return a.target==='_blank'||/^(tel|mailto):/.test(a.getAttribute('href')); }));
   v2Go('hub','carrier/amerus'); q('#v2home [data-setup]').click(); ok('Hub: Manage in Setup opens Setup', setupOpen()); nav('hub');
   v2Go('hub','carrier/amerus'); q('#v2home [data-quote]').click(); ok('Hub: Use with client → Quote', !page()&&S.step==='quote');
 
