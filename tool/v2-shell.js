@@ -59,7 +59,13 @@
     document.body.classList.toggle('v2-page-on',!!PAGE);
     document.querySelectorAll('#rail .v2-nav').forEach(function(b){ b.classList.toggle('v2-on',PAGE?b.dataset.v2===PAGE:b.dataset.v2==='clients'); });
     var S=window.S||{}, c=el('v2crumb');
-    if(c) c.innerHTML=PAGE?'MyPopPro / <b>'+h(NAMES[PAGE])+'</b>':'MyPopPro / Clients / <b>'+h(clientName()||'New client')+'</b> · '+h(STEPS[S.step]||'');
+    if(c){ var cr=crumbs(), key=JSON.stringify(cr); if(c.dataset.k!==key){ c.dataset.k=key;
+      c.innerHTML='<span class="v2-path" title="'+h(cr.map(function(x){ return x[0]; }).join(' / ').replace('⌂','MyPopPro'))+'">'+cr.map(function(x,i){ return (i?'<span class="v2-cs">/</span>':'')+(x[1]&&i<cr.length-1?'<a href="'+hashOf(x[1])+'">'+h(x[0])+'</a>':'<b>'+h(x[0])+'</b>'); }).join('')+'</span>'
+        +'<button type="button" class="v2-copylink" title="Copy a link to this page, to send to another agent">🔗 Link</button>';
+      c.querySelector('.v2-copylink').onclick=function(){ var u=location.origin+location.pathname+hashOf(curRoute()), b=this;
+        var done=function(){ b.textContent='✓ Copied'; setTimeout(function(){ b.textContent='🔗 Link'; },1800); };
+        if(navigator.clipboard) navigator.clipboard.writeText(u).then(done,function(){ prompt('Copy this link',u); }); else prompt('Copy this link',u); }; } }
+    mark();
     var a=agentName(), ag=el('v2agent');
     if(ag) ag.innerHTML=!a?'<i>?</i><div>Add your name<small>Setup & connections</small></div>':'<i>'+h(a.split(/\s+/).map(function(w){ return w[0]; }).slice(0,2).join('').toUpperCase())+'</i><div>'+h(a)+'<small>'+h(S.agency&&S.agency!=='HealthFirst'?S.agency:'MyPopPro agent')+'</small></div>';
   }
@@ -154,6 +160,40 @@
       +'<div class="v2-grid2 v2-g2eq"><div class="v2-card"><h3>Your details never go in the file</h3><p>A client file holds the client, never you: no agency, phone, NPN, booking link or codes. MyPopPro fills yours in when you open a file, so save your Setup once.</p><button type="button" class="v2-btn link" data-setup="1">Open Setup & connections</button></div>'
       +'<div class="v2-card"><h3>Mind the personal information</h3><p>A client file is personal information. Keep it on your computer and in MyPopPro; don’t email or post it. Use your own AI account and delete the conversation when you’re done with it.</p></div></div>'; }
 
+  /* ===== Links to a page, and a back button that retraces your path (Jesse, 11 Dec). Every place has its own
+     address after the #: #/where, #/hub/commissions/amerus, #/hub/carrier/bright-life/Plans, #/setup/carriers,
+     #/client/quote. Each move adds a history entry; Back and Forward replay them; a link opens that page. ===== */
+  var ROUTING=false, ROUTER_ON=false;
+  function setupOpen(){ var sm=el('setupModal'); return !!sm&&sm.classList.contains('open'); }
+  function curRoute(){ var S=window.S||{};
+    if(setupOpen()){ var card=document.querySelector('#setupModal .wl-card'); if(card&&card.classList.contains('mode-guide')) return 'guide'; return 'setup'+(window.setupTab?'/'+window.setupTab:''); }
+    if(PAGE==='hub') return HUBR.indexOf('carrier/')===0?'hub/'+HUBR:HUBR;
+    if(PAGE) return PAGE;
+    return 'client/'+(S.step||'quote'); }
+  function hashOf(r){ return '#/'+String(r).split('/').map(encodeURIComponent).join('/'); }
+  function mark(){ if(!ROUTER_ON||ROUTING) return; var hs=hashOf(curRoute()); if(location.hash!==hs) history.pushState(null,'',hs); }
+  function route(hs){ var p=String(hs||'').replace(/^#\/?/,'').split('/').filter(Boolean).map(function(x){ try{ return decodeURIComponent(x); }catch(e){ return x; } });
+    if(!p.length) return false; ROUTING=true;
+    try{
+      if(p[0]==='setup'||p[0]==='guide'){ if(p[0]==='guide') openSetup('guide'); else { if(!setupOpen()) openSetup('setup'); else if(window.setupMode) setupMode('setup'); if(p[1]&&window.setupTabGo) setupTabGo(p[1]); } }
+      else if(p[0]==='client'){ closeOverlays(); goStep(STEPS[p[1]]?p[1]:((window.S||{}).step||'quote')); }
+      else if(p[0]==='hub') v2Go('hub',p.length<2?'hub':p[1]==='carrier'?p.slice(1).join('/'):'hub/'+p.slice(1).join('/'));
+      else if(NAMES[p[0]]) v2Go(p[0]);
+      else return false;
+    } finally { ROUTING=false; }
+    sync(); return true; }
+  function onNav(){ if(location.hash&&location.hash!==hashOf(curRoute())) route(location.hash); }
+  window.addEventListener('popstate',onNav); window.addEventListener('hashchange',onNav);
+  var HUBTAB={carriers:'Carriers',deadlines:'Carrier Deadlines',commissions:'Commissions',rx:'Rx Help',training:'Training'};
+  function crumbs(){ var S=window.S||{}, r=curRoute().split('/'), out=[['⌂','home']];
+    if(r[0]==='setup'||r[0]==='guide'){ out.push([r[0]==='guide'?'How to use MyPopPro':'Setup & connections','setup']); if(r[1]){ var T=(window.SETUP_TABS||[]).filter(function(t){ return t[0]===r[1]; })[0]; out.push([T?T[1]:r[1],null]); } return out; }
+    if(r[0]==='client'){ out.push(['Clients','clients'],[(clientName()||'New client')+' · '+(STEPS[S.step]||''),null]); return out; }
+    if(r[0]==='hub'){ out.push(['Carrier Hub','hub']);
+      if(r[1]==='carrier'){ var c=((window.HUB||{}).carriers||[]).filter(function(x){ return x.id===r[2]; })[0]; out.push([c?c.name:(r[2]==='amaze'?'Amaze':r[2]),'hub/carrier/'+r[2]]); if(r[3]) out.push([r.slice(3).join('/'),null]); }
+      else if(r[1]){ out.push([HUBTAB[r[1]]||r[1],'hub/'+r[1]]); if(r[1]==='commissions'&&r[2]){ var k=((window.COMMISSIONS||{}).carriers||[]).filter(function(x){ return x.id===r[2]; })[0]; if(k) out.push([k.name,null]); } }
+      return out; }
+    out.push([NAMES[r[0]]||r[0],null]); return out; }
+
   function render(){
     var box=el('v2home'); if(!box) return; var S=window.S||{}, out='';
     if(PAGE==='home'){
@@ -224,8 +264,12 @@
     if(typeof window.goStep==='function'&&!window.goStep._v2){ var g=window.goStep; window.goStep=function(){ PAGE=null; var r=g.apply(this,arguments); sync(); return r; }; window.goStep._v2=1; }
     if(typeof window.openSetup==='function'&&!window.openSetup._v2){ var os=window.openSetup; window.openSetup=function(){ var from=PAGE; var r=os.apply(this,arguments); SETUP_FROM=from; sync(); return r; }; window.openSetup._v2=1; }
     var g2=window.goStep; window.goStep=function(){ var back=SETUP_FROM, sm=el('setupModal'); var r=g2.apply(this,arguments); if(back&&sm&&!sm.classList.contains('open')){ SETUP_FROM=null; v2Go(back); } return r; }; window.goStep._v2=1;
+    if(typeof window.setupTabGo==='function'&&!window.setupTabGo._v2){ var stg=window.setupTabGo; window.setupTabGo=function(){ var r=stg.apply(this,arguments); sync(); return r; }; window.setupTabGo._v2=1; }
+    if(typeof window.closeSetup==='function'&&!window.closeSetup._v2){ var cs=window.closeSetup; window.closeSetup=function(){ var r=cs.apply(this,arguments); sync(); return r; }; window.closeSetup._v2=1; }
     var seen=null; try{ seen=sessionStorage.getItem('v2_seen'); }catch(e){}
-    if(!seen&&window.innerWidth>=1000) v2Go('home'); else sync();
+    var linked=location.hash&&route(location.hash);
+    if(!linked){ if(!seen&&window.innerWidth>=1000) v2Go('home'); else sync(); }
+    ROUTER_ON=true; history.replaceState(null,'',hashOf(curRoute())); sync();
     setInterval(sync,4000);
     var stuck=function(){ var st=el('v2stage'); if(!st) return; var on=!PAGE&&window.innerWidth>=1000&&window.scrollY>20&&st.getBoundingClientRect().top<=0.5; st.classList.toggle('v2-stuck',on); };
     window.addEventListener('scroll',stuck,{passive:true}); window.addEventListener('resize',stuck);   /* the client's name and the agent chip follow edits made anywhere */

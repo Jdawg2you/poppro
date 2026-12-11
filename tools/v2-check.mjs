@@ -146,6 +146,14 @@ const TEST = `(async function(){
   var wq=q('#v2whq'); wq.value='crankwheel'; wq.dispatchEvent(new Event('input')); ok('Where is it?: search finds the CrankWheel guide', qa('#v2home .wh-card').filter(function(c){ return c.style.display!=='none'; }).length===1); wq.value=''; wq.dispatchEvent(new Event('input'));
   q('#v2home .wh-card [data-hub="hub/commissions"]').click(); ok('Where is it?: Commission schedules opens our Commissions tab', q('#v2home .v2-tabs button.on').dataset.hub==='hub/commissions');
   v2Go('ai'); ok('MyPop AI page explains the steps and opens the tool', qa('#v2home .ai-steps li').length===5&&!!q('#v2home a[href="ai/"]'));
+  v2Go('where'); ok('Links: each page has its own address', location.hash==='#/where'&&!!q('#v2crumb .v2-copylink'));
+  v2Go('hub','carrier/bright-life/Plans'); ok('Links: a carrier tab has its own address and breadcrumbs', location.hash==='#/hub/carrier/bright-life/Plans'&&/Carrier Hub/.test(q('#v2crumb').textContent)&&!!q('#v2crumb a[href="#/hub"]'));
+  history.pushState(null,'','#/hub/commissions/amerus'); window.dispatchEvent(new PopStateEvent('popstate'));
+  ok('Links: opening an address (a sent link, or Back) shows that page', q('#v2home .v2-tabs button.on').dataset.hub==='hub/commissions'&&!!q('#cm-amerus'));
+  history.pushState(null,'','#/setup/carriers'); window.dispatchEvent(new PopStateEvent('popstate'));
+  ok('Links: a Setup tab has its own address', q('#setupModal').classList.contains('open')&&window.setupTab==='carriers');
+  history.pushState(null,'','#/where'); window.dispatchEvent(new PopStateEvent('popstate'));
+  ok('Links: leaving Setup by address closes it', !q('#setupModal').classList.contains('open')&&qa('#v2home .wh-card').length===11);
   v2Go('hub','hub/commissions'); ok('Hub: Commissions tab lists the five carriers with schedules', qa('#v2home .cm-car').length===5&&q('#v2home .v2-tabs button.on').dataset.hub==='hub/commissions', qa('#v2home .cm-car').length);
   var lv0=localStorage.getItem('pp_comm_lvl'); localStorage.removeItem('pp_comm_lvl'); v2Go('hub','hub/commissions'); q('#v2home [data-lvl="ameristead:2"]').click();
   ok('Hub: tapping a level highlights that column', qa('#cm-ameristead td.on').length===3&&qa('#cm-ameristead td.on')[0].textContent==='$86');
