@@ -31,8 +31,8 @@ const TEST = `(async function(){
   try{
   /* 1. first load lands on Home */
   ok('first load shows Home', page()&&WHERE.home.test(h1()), h1());
-  ok('sidebar: 4 places', qa('#rail .v2-nav').length===4);
-  ['railSetup','railNews','railGuide','railMeet','railAI','railSuggest','railCollapse'].forEach(function(id){ ok('sidebar foot has '+id, vis($(id))); });
+  ok('sidebar: 4 places + 2 resource pages', qa('#rail .v2-nav[data-v2]').length===6);
+  ['railSetup','railNews','railGuide','railMeet','railSuggest','railCollapse'].forEach(function(id){ ok('sidebar shows '+id, vis($(id))); });
   ok('agent tools card present', qa('#v2home .v2-res').length>=5);
   ok('journey chips name the steps', /Discovery.*Build POP.*Present.*Enroll.*Benefits Review/.test((q('.v2-hero-art')||{}).textContent||''));
 
@@ -139,6 +139,13 @@ const TEST = `(async function(){
   ok('Hub: benefit summaries linked, with the built-in note', qa('#v2home .v2-plan a.v2-act').some(function(a){ return /drive\.google/.test(a.href); })&&!!q('#v2home .v2-bennote'));
   ok('Hub: a back-to-top button exists', !!$('v2top')); S.agentLevel=lvl0;
   v2Go('hub','carrier/bright-life/Updates'); var up=qa('#v2home details.v2-acc'); ok('Hub: updates are stacked folding rows', up.length>=2&&up.every(function(d){ return !d.open; }), up.length);
+  ok('Nav: Resources holds Where is it?, MyPop AI, How to use, meeting invite', (function(){ var t=q('#rail .v2-top'); return !!t&&/Resources/.test(t.textContent)&&!!t.querySelector('[data-v2="where"]')&&!!t.querySelector('[data-v2="ai"]')&&!!t.querySelector('#railGuide')&&!!t.querySelector('#railMeet'); })());
+  ok('Nav: Setup sits by the agent name, AI Assist is gone from the foot', !!q('.v2-bottom #railSetup')&&q('.v2-bottom #railSetup').nextElementSibling===q('#v2agent')&&!q('.v2-bottom #railAI').offsetParent);
+  q('#v2agent').click(); ok('Nav: clicking your name opens Setup', q('#setupModal').classList.contains('open')); v2Go('home');
+  v2Go('where'); ok('Where is it?: 12 cards, none link to the reference guide', qa('#v2home .wh-card').length===12&&!qa('#v2home a[href]').some(function(a){ return a.getAttribute('href').indexOf('here.now')>=0||a.getAttribute('href').indexOf('riseabovecrm')>=0; }));
+  var wq=q('#v2whq'); wq.value='crankwheel'; wq.dispatchEvent(new Event('input')); ok('Where is it?: search finds the CrankWheel guide', qa('#v2home .wh-card').filter(function(c){ return c.style.display!=='none'; }).length===1); wq.value=''; wq.dispatchEvent(new Event('input'));
+  q('#v2home .wh-card [data-hub="hub/commissions"]').click(); ok('Where is it?: Commission schedules opens our Commissions tab', q('#v2home .v2-tabs button.on').dataset.hub==='hub/commissions');
+  v2Go('ai'); ok('MyPop AI page explains the steps and opens the tool', qa('#v2home .ai-steps li').length===5&&!!q('#v2home a[href="ai/"]'));
   v2Go('hub','hub/commissions'); ok('Hub: Commissions tab lists the five carriers with schedules', qa('#v2home .cm-car').length===5&&q('#v2home .v2-tabs button.on').dataset.hub==='hub/commissions', qa('#v2home .cm-car').length);
   var lv0=localStorage.getItem('pp_comm_lvl'); localStorage.removeItem('pp_comm_lvl'); v2Go('hub','hub/commissions'); q('#v2home [data-lvl="ameristead:2"]').click();
   ok('Hub: tapping a level highlights that column', qa('#cm-ameristead td.on').length===3&&qa('#cm-ameristead td.on')[0].textContent==='$86');
