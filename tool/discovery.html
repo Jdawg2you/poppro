@@ -285,6 +285,7 @@ main{flex:1;padding:8px 16px 16px}
 .key{font-size:10px;font-weight:700;color:var(--muted);background:var(--cream);
   border-radius:5px;padding:3px 7px;flex-shrink:0}
 .blabel{font-family:var(--serif);font-size:17px;line-height:1.3}
+.bnext{color:var(--muted,#6b7385);font-size:14px}
 .branch.go{border-left-color:var(--green)}
 .branch.go:hover{background:var(--greensoft)}
 .branch.go .key{background:var(--greensoft);color:var(--green)}
@@ -1113,9 +1114,9 @@ hs_warm:{s:"1",pf:"who",t:"Warm reach-out",l:[
 {t:"ask",x:"I've got your date of birth as ___(DOB) &mdash; is that right?"},
 {t:"do",x:"Confirm one thing you already have. It proves the request was real and it earns the next sixty seconds."},
 {t:"train",x:"They did not book this call, so the first objection lands here rather than later. Handle it and keep going, or book it properly &mdash; do not push a discovery call into a bad moment."}
-],bh:"How does it land?",b:[
-{k:"Good — keep going now",to:"hs_warm_yes",c:"go"},
-{k:"Not a good time — book it",to:"hs_warm_book",c:"alert"}]},
+],bh:"What do they say?",b:[
+{k:"Now works",to:"hs_warm_yes",c:"go"},
+{k:"Not a good time",to:"hs_warm_book",c:"alert"}]},
 
 hs_warm_yes:{s:"1",t:"They'll talk now",l:[
 {t:"say",x:"Perfect &mdash; this'll only take a few minutes, and I'll tell you straight away whether I can help."},
@@ -1135,7 +1136,7 @@ hs_book_times:{s:"1",t:"Two times",l:[
 {t:"do",x:"Let them pick the half of the day. You are narrowing, not offering a blank calendar."},
 {t:"ask",when:["did_discovery",["","No"]],dflt:true,x:"Okay &mdash; I have ___(time A) or ___(time B). Which is better for you?"},
 {t:"warn",x:"<b>Two times, from your own calendar, in their time zone.</b> You captured their ZIP at qualification, so you know which one that is. Never ask &ldquo;when are you free?&rdquo;"}
-],b:[{k:"They have a spouse or partner",to:"hs_book_who",c:"go"},{k:"Just them",to:"hs_book_lock"}]},
+],bh:"Who will be on it?",b:[{k:"A spouse or partner too",to:"hs_book_who",c:"go"},{k:"Just them",to:"hs_book_lock"}]},
 
 hs_book_who:{s:"1",pf:"who",t:"Who else needs to be on it",l:[
 {t:"ask",x:"Would you like your ___(spouse or partner) to be with you for the presentation call?"},
@@ -1177,7 +1178,7 @@ hs_open:{s:"2",pf:"who",t:"Open",l:[
 {t:"say",x:"Hi ___(first name) &mdash; this is ___(your name) with ___(your agency). We have the appointment for the private health insurance. How are you today?"},
 {t:"do",x:"Pause."},
 {t:"say",x:"<i>Optional &mdash; (is this still a good time to connect?)</i>"}
-],b:[{k:"Next",to:"hs_role",c:"go"}]},
+],bh:"What do they say?",b:[{k:"Now works",to:"hs_role",c:"go"},{k:"Not a good time",to:"hs_warm_book",c:"alert"}]},
 
 /* Kara DeNardo's Role & Purpose, 2 Nov - identity before the first question. Jesse, 5 Dec: who you are is said once, here -
    the intro (name, licensed field underwriter, the state, all the A-rated carriers), the set health / life / retirement
@@ -1213,8 +1214,8 @@ hs_found:{s:"2",pf:"why",t:"\u201cI already found something great\u201d",l:[
 {t:"note",x:"<b>4 &middot; The rest of the picture.</b> &ldquo;While I've got you &mdash; is anything in place if you couldn't work for a few months? Life cover? Anything for retirement?&rdquo; This is the Package of Protection conversation and it is the reason the call was worth making."},
 {t:"warn",x:"<b>If all four come back covered, end it and mean it.</b> &ldquo;Honestly, it sounds like you're in good shape &mdash; I'm not going to try to sell you something you don't need. If anything changes, keep my number.&rdquo; You will get referrals from that call. You will not get them from the other kind."}
 ],bh:"Where did that land?",b:[
-{k:"There's a gap \u2014 keep going",to:"hs_tone",c:"go"},
-{k:"They're genuinely covered \u2014 end well",to:"hs_found_end"}]},
+{k:"There's a gap",to:"hs_tone",c:"go"},
+{k:"They're genuinely covered",to:"hs_found_end"}]},
 
 hs_found_end:{s:"2",t:"Ending it well",l:[
 {t:"say",x:"Honestly &mdash; it sounds like you're in good shape, and I'm not going to try to sell you something you don't need."},
@@ -1294,9 +1295,9 @@ hs_why:{s:"2",pf:"why",t:"Why they're shopping",l:[
 {t:"pf",ks:["why_note"]},
 {t:"do",x:"Anything more they tell you goes in <b>their story</b> &mdash; it's for you, not read back. If this answer says it better than the first one, put their words in the <b>why</b> box instead."}
 ],bh:"What's next?",b:[
-{k:"Their plan \u2014 the last few details",to:"hs_current",c:"go",when:[["why_tags","~Too expensive"],["why_tags","~Deductible"],["why_tags","~Losing"],["why_tags","~Doctor"],["why_tags","~Other"]]},
+{k:"Next (their plan details)",to:"hs_current",c:"go",when:[["why_tags","~Too expensive"],["why_tags","~Deductible"],["why_tags","~Losing"],["why_tags","~Doctor"],["why_tags","~Other"]]},
 {k:"Who we\u2019re covering",to:"hs_family",c:"go",allOf:[["why_tags","!~Too expensive"],["why_tags","!~Deductible"],["why_tags","!~Losing"],["why_tags","!~Doctor"],["why_tags","!~Other"]]},
-{k:"Skip the plan details",to:"hs_family",when:[["why_tags","~Too expensive"],["why_tags","~Deductible"],["why_tags","~Losing"],["why_tags","~Doctor"],["why_tags","~Other"]]}]},
+{k:"Skip their plan details",to:"hs_family",when:[["why_tags","~Too expensive"],["why_tags","~Deductible"],["why_tags","~Losing"],["why_tags","~Doctor"],["why_tags","~Other"]]}]},
 
 hs_current:{s:"2",pf:"current",t:"Their plan \u2014 the last details",l:[
 {t:"say",x:"Just a couple more on the plan, so I'm comparing like for like."},
@@ -1358,7 +1359,7 @@ hs_income:{s:"3",pf:"income",t:"Income",l:[
 {t:"train",x:"<b>You are not selling any of this today.</b> You are finding out whether a big medical bill would land on savings, on a retirement account, or on nothing at all. That answer is what the Package of Protection conversation is built from on the presentation call."}
 ],b:[{k:"Next",to:"hs_budget",c:"go"}]},
 
-hs_budget:{s:"3",t:"Continued",l:[
+hs_budget:{s:"3",t:"Budget &amp; banking",l:[
 {t:"ask",when:[["why_tags","~Losing coverage"],["why_tags","~No coverage now"]],x:"And if a medical bill landed tomorrow, what could you pay without it hurting? ___(bill tomorrow)"},
 {t:"do",when:[["why_tags","~Losing coverage"],["why_tags","~No coverage now"]],x:"Only because they have no cover to lean on. If they have a plan today, skip it."},
 {t:"say",x:"The coverage is drafted from a checking or savings account &mdash; most carriers don't take cards."},
@@ -1445,7 +1446,7 @@ hs_sp_history:{s:"6",pf:"sphealth",t:"Spouse — details and health",l:[
 ],b:[{k:"Recent history \u2014 both of you",to:"hs_conds",c:"go"}]},
 
 /* Recent history for both of them on one card (team call, 3 Nov): each question to you, then straight to the spouse. */
-hs_conds:{s:"6",pf:"health",t:"Recent history \u2014 both of you",l:[
+hs_conds:{s:"6",pf:"health",t:"Recent history",l:[
 {t:"ask",x:"In the last five years, any surgeries? {{recent_stay}}"},
 {t:"ask",when:["recent_stay","Yes"],x:"What was that for? ___(what for)"},
 {t:"ask",when:["married",["Married","Partnered"]],x:"And for ___(spouse first name)? {{sp_recent_stay}}"},
@@ -2079,11 +2080,18 @@ function render(){
      Keep the first button for any given destination rather than showing it twice. */
   var seenTo={}; bl=bl.filter(function(b){ if(seenTo[b.to]) return false; seenTo[b.to]=1; return true; });
   if(!bl.length) bl=n.b||[];
-  $("branchhead").textContent = n.bh || (bl.length===1 ? "Next" : "They say");
+  /* Jesse, 11 Dec: one way forward reads "Next (where it goes)", worked out from the next page's title so it can't
+     drift; a split is named by what the client says ("Still looking" / "They found something great"). A button back
+     to the start keeps its own words. */
+  function btnLabel(b,count){
+    if(count!==1 || /_start$/.test(b.to) || !N[b.to]) return b.k;
+    return 'Next <span class="bnext">('+String(N[b.to].t).replace(/<[^>]+>/g,"")+')</span>';
+  }
+  $("branchhead").textContent = bl.length===1 ? "Next" : (n.bh || "They say");
   $("branches").innerHTML=bl.map(function(b,i){
     return '<button class="branch '+(b.c||"")+'" data-to="'+b.to+'"'+
     (b.set?' data-set=\''+JSON.stringify(b.set).replace(/'/g,"&#39;")+'\'':'')+'><span class="key">'+(i+1)+
-    '</span><span class="blabel">'+b.k+'</span><span class="bid">&rarr; '+(ID[b.to]||"?")+'</span></button>';}).join("");
+    '</span><span class="blabel">'+btnLabel(b,bl.length)+'</span><span class="bid">&rarr; '+(ID[b.to]||"?")+'</span></button>';}).join("");
   Array.prototype.slice.call(document.querySelectorAll(".branch")).forEach(function(el){
     el.onclick=function(){
       var sv=el.getAttribute("data-set");
