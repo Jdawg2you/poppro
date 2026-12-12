@@ -6,7 +6,7 @@
   function el(id){ return document.getElementById(id); }
   function h(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   var PAGE=null, HUBR='hub', SETUP_FROM=null;   /* 'home' | 'clients' | 'hub' | 'poppy' | null (working on a client) */
-  var NAMES={home:'Home',clients:'Clients',hub:'Carrier Hub',poppy:'Ask Poppy',where:'Where is it?',myinfo:'My info',ai:'MyPop AI'};
+  var NAMES={home:'Home',clients:'Clients',hub:'Carrier Hub',poppy:'Ask Poppy',where:'Where is it?',tools:'Agent tools',myinfo:'My info',ai:'MyPop AssIst'};
   var STEPS={call:'Discovery',intake:'Intake',tree:'Decision Tree',quote:'Quote',present:'Present',enroll:'Enroll',review:'Benefits Review'};
 
   function agentName(){ var S=window.S||{}; return String(((S.client||{}).agent)||'').trim(); }
@@ -30,7 +30,7 @@
         return '<button type="button" class="rail-x v2-nav" data-v2="'+p[0]+'" title="'+p[2]+'"><span class="ri">'+popIcon(p[1],'pop-nav-icon')+'</span><span class="rl">'+p[2]+'</span></button>'; }).join('');
     /* Resources (Jesse, 11 Dec): Where is it?, MyPop AI, How to use, Copy meeting invite */
     top.innerHTML+='<div class="v2-label">Resources</div>'
-      +['where:search:Where is it?','myinfo:my-info:My info','ai:mypop-ai:MyPop AI'].map(function(x){ var p=x.split(':');
+      +['where:search:Where is it?','tools:agent-tools:Agent tools','myinfo:my-info:My info','ai:mypop-ai:MyPop AssIst'].map(function(x){ var p=x.split(':');
         return '<button type="button" class="rail-x v2-nav v2-res-nav" data-v2="'+p[0]+'" title="'+p[2]+'"><span class="ri">'+popIcon(p[1],'pop-nav-icon')+'</span><span class="rl">'+p[2]+'</span></button>'; }).join('');
     rail.insertBefore(top,rail.firstChild);
     top.querySelectorAll('[data-v2]').forEach(function(b){ b.onclick=function(){ v2Go(b.dataset.v2); }; });
@@ -42,7 +42,7 @@
     rail.appendChild(foot);
     var rl=function(id,t){ var b=el(id), s=b&&b.querySelector('.rl'); if(s) s.textContent=t; };
     var ri=function(id,t){ var b=el(id), s=b&&b.querySelector('.ri'); if(s) s.textContent=t; };
-    rl('railSetup','Setup & connections'); rl('railGuide','How to use MyPopPro'); rl('railAI','MyPop AI');
+    rl('railSetup','Setup & connections'); rl('railGuide','How to use MyPopPro'); rl('railAI','MyPop AssIst');
     /* the icon pack (Jesse, 11 Dec): the older rail buttons get the same SVG set as the sidebar above */
     [['railGuide','how-to'],['railMeet','meeting-invite'],['railNews','whats-new'],['railSuggest','suggestions'],['railSetup','setup-connections'],['railCollapse','collapse-nav'],['railAI','mypop-ai']]
       .forEach(function(x){ var b=el(x[0]), s=b&&b.querySelector('.ri'); if(s) s.innerHTML=popIcon(x[1],'pop-nav-icon'); });
@@ -141,23 +141,22 @@
   function wguide(t,steps){ return '<details class="v2-acc wh-g"><summary><span class="v2-acc-t">'+h(t)+'</span></summary><div class="v2-acc-b"><ol>'+steps.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ol></div></details>'; }
   function wtable(hd,rows,wide){ return '<details class="v2-acc wh-g"'+(wide?'':'')+'><summary><span class="v2-acc-t">Show the list ('+rows.length+')</span></summary><div class="v2-acc-b wh-tw"><table class="wh-t"><thead><tr>'+hd.map(function(x){ return '<th>'+h(x)+'</th>'; }).join('')+'</tr></thead><tbody>'+rows.map(function(r){ return '<tr>'+r.map(function(c){ return '<td>'+c+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div></details>'; }
   function whereCards(){ return [
-    {t:'Carrier Hub', d:'Choose a carrier for brochures, underwriting, health questions, doctor networks and prescription tools. Live webinars and portal recordings are on the Training tab.', a:[{l:'Open the Carrier Hub',hub:'hub'},{l:'Live carrier training',hub:'hub/training'}]},
+    {t:'Carrier Hub', d:'Choose a carrier for brochures, underwriting, health questions, doctor networks and prescription tools. Deadlines, commissions, prescription help and training are there too.', a:[{l:'Open the Carrier Hub',hub:'hub'},{l:'Carrier deadlines',hub:'hub/deadlines'}]},
     {t:'Quoting: MyPopPro', d:'Start a client and MyPopPro walks you through it: discovery, the quote, plans side by side, and the package you present.', a:[{l:'Open your clients',go:'clients'},{l:'Start a new client',newc:1}]},
     {t:'Health questions', d:'Each carrier’s health and underwriting questions are on that carrier’s page: open the carrier, then Plans. Ask them on the call and note the answers in the client’s file.', a:[{l:'Open Carriers',hub:'hub/carriers'}]},
-    {t:'Contracting Tracker', d:'Your private copy in Google Drive for carrier statuses, writing numbers and portal links. The Personal Info Tracker tab holds your licensing details and document links.', a:[{l:'Make my tracker copy',url:'https://docs.google.com/spreadsheets/d/15s1SKbUNd2H5m-PIh7nd2Vy2OlKRVVykNoRRJ_ECfb4/copy'},{l:'Open my Google Drive',url:'https://drive.google.com/drive/my-drive'}]},
+    {t:'Contracting Tracker', d:'Your private copy in Google Drive for carrier statuses, writing numbers and portal links. The Personal Info Tracker tab holds your licensing details and document links. It’s also in Setup → Carrier links. Keep passwords in Chrome, not in the sheet.', a:[{l:'Make my tracker copy',url:'https://docs.google.com/spreadsheets/d/15s1SKbUNd2H5m-PIh7nd2Vy2OlKRVVykNoRRJ_ECfb4/copy'},{l:'Open my Google Drive',url:'https://drive.google.com/drive/my-drive'}]},
     {t:'Commission schedules', d:'What each carrier pays at your level, and where to find your level.', a:[{l:'Open Commissions',hub:'hub/commissions'}]},
     {t:'Leads', d:'NextLevel Ad Manager runs Facebook and Instagram ads for health and life in your own ad account. Their team builds and watches the ads; you follow up with the leads.', a:[{l:'Explore NextLevel Ad Manager',url:'https://nextlevelcrm.io/ad-manager/'}]},
     {t:'Bundle Village & CRM', d:'Your CRM for client notes, calls and follow-ups, through Bundle Village.', a:[{l:'Open Bundle Village',url:WHERE_LINK.bundleVillage}]},
-    {t:'Sales call practice and objections', d:'Practise the discovery call and the pitch with a partner. The discovery in MyPopPro is your script: read it as you go.', a:[{l:'10 practice objections (PDF)',url:'docs/practice-objections.pdf'},{l:'Open MyPopPro',go:'clients'}]},
+    {t:'Discovery through Benefits Review', d:'Use the scripting already in MyPopPro. Open a client and read it as you go: discovery, the quote, the presentation, enrollment and the Benefits Review.', a:[{l:'Start a new client',newc:1},{l:'Open your clients',go:'clients'}]},
     {t:'Discord and Live Dials', d:'Team updates and questions happen in the Bundle Village Discord. Live Dials invitations arrive by email: open the calendar event to join.', a:[{l:'Join the Bundle Village Discord',url:WHERE_LINK.bvDiscord},{l:'Open Google Calendar',url:'https://calendar.google.com/'}]},
-    {t:'Licensing and training', d:'Product and carrier training is in the Carrier Hub. Use NIPR for state requirements, to check your licences and to add a line of authority, and NAPA for errors and omissions (E&O) cover.', a:[{l:'Training',hub:'hub/training'},{l:'Find your state’s requirements',url:'https://nipr.com/licensing-center/state-requirements'},{l:'Check your licences',url:'https://nipr.com/licensing/verify-existing-licenses'},{l:'Add a line of authority',url:'https://nipr.com/licensing-center/add-a-line-of-authority'},{l:'NAPA E&O',url:'https://www.napa-benefits.org/nd/errors-and-omissions#life-and-health-newly-licensed-agents'}]},
-    {t:'Screen sharing and Marketplace comparisons', d:'On the pitch call, show the Marketplace results first, then the private plan. Walk through the client’s priorities before you give the private price.', a:[{l:'Public Marketplace plans (HealthSherpa)',url:'https://www.healthsherpa.com/individuals'},{l:'HealthSherpa agent account (optional)',url:'https://www.healthsherpa.com/agents/new'}],
-      x:wguide('Practise a public Marketplace quote',['Open HealthSherpa’s public plan search. No sign-in needed.','Enter the ZIP code, everyone’s age and the household income.','Note the cheapest Bronze and Silver: the monthly price after the tax credit, and the deductible.','Use those figures as the Marketplace side of your comparison in MyPopPro.'])
-       +wguide('Share your screen in Google Meet',['Start or join the meeting from Google Calendar or meet.google.com.','Click <b>Share screen</b> at the bottom of the call.','Choose <b>A tab</b> and pick the MyPopPro tab: the client sees only that, not your other windows.','Click <b>Stop sharing</b> when you’re done.'])
+    {t:'Licensing and training', d:'Training is in the Carrier Hub. Use NIPR for state requirements, to check your licenses and to add a line of authority.', a:[{l:'Training',hub:'hub/training'},{l:'Find your state’s requirements',url:'https://nipr.com/licensing-center/state-requirements'},{l:'Check your licenses',url:'https://nipr.com/licensing/verify-existing-licenses'},{l:'Add a line of authority',url:'https://licensehub.app.nipr.com/identify-licensee/individual'}]},
+    {t:'Marketplace comparisons', d:'On the pitch call, show the Marketplace results first, then the private plan. Walk through the client’s priorities before you give the private price.', a:[{l:'Public Marketplace plans (HealthSherpa)',url:'https://www.healthsherpa.com/individuals'},{l:'HealthSherpa agent account (optional)',url:'https://www.healthsherpa.com/agents/new'}]},
+    {t:'Screen sharing', d:'Show the client only the MyPopPro tab while you talk.', a:[],
+      x:wguide('Share your screen in Google Meet',['Start or join the meeting from Google Calendar or meet.google.com.','Click <b>Share screen</b> at the bottom of the call.','Choose <b>A tab</b> and pick the MyPopPro tab: the client sees only that, not your other windows.','Click <b>Stop sharing</b> when you’re done.'])
        +wguide('Share your screen with CrankWheel',['Add the CrankWheel extension to Chrome and sign in.','Open the MyPopPro tab, click the CrankWheel icon and share that tab.','Send the client the viewer link by text or email. They open it in any browser; nothing to install.','Stop sharing from the CrankWheel bar.'])},
     /* Jesse, 11 Dec: links and resources from his Health Hub (tool/carrier-info.js) - every card searchable */
-    {t:'Carrier back offices', w:1, d:'Where you log in for every carrier, in one place. Enrollment links that are yours alone live in Setup → Carrier links.', a:[{l:'Carrier Hub',hub:'hub/carriers'}], x:wtable(['Carrier','Where you log in'],(window.BACK_OFFICES||[]).map(function(r){ return [r[1]?'<button type="button" class="v2-btn link" data-hub="carrier/'+h(r[1])+'">'+h(r[0])+'</button>':h(r[0]), r[2].length?r[2].map(function(l){ return '<a class="wh-l" href="'+h(l[1])+'" target="_blank" rel="noopener" title="'+h(l[1])+'">'+h(l[0])+' ↗</a>'; }).join(''):'<i>Nothing on file yet: send Jesse the link</i>']; }),1)},
-    {t:'Doctor, dentist and eye doctor lookups', w:1, d:'“Is my doctor in it?” Search by the network the plan uses, which is often not the name on the card. Always ring the office and confirm.', a:[], x:wtable(['Network','Used by','Where to look'],(window.PROVIDER_LOOKUPS||[]).map(function(r){ return [h(r[0]),h(r[1]||''),'<a href="'+h(r[2])+'" target="_blank" rel="noopener">'+h(r[2].replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))+'</a>'+(r[3]?'<div class="wh-n">'+h(r[3])+'</div>':'')]; }),1)},
+    {t:'Doctor, dentist and eye doctor lookups', w:1, d:'“Is my doctor in it?” Search by the network the plan uses, which is often not the name on the card. Always ring the office and confirm.', a:[], x:wtable(['Network','Used by','Where to look'],(window.PROVIDER_LOOKUPS||[]).map(function(r){ return window.agentExp&&agentExp()||!r[4]?r:r[4]==='hide'?null:[r[0],r[4][0],r[2],r[4][1]]; }).filter(Boolean).map(function(r){ return [h(r[0]),h(r[1]||''),'<a href="'+h(r[2])+'" target="_blank" rel="noopener">'+h(r[2].replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))+'</a>'+(r[3]?'<div class="wh-n">'+h(r[3])+'</div>':'')]; }),1)},
     {t:'Client savings: labs, imaging, pharmacy', w:1, d:'The ancillary services where clients actually save money, with the codes they need.', a:[], x:wtable(['Partner','Phone & link','Code'],(window.CLIENT_SAVINGS||[]).map(function(r){ var S=window.S||{};
         if(r[2]==='DRX'){ var u=String(S.agentDrxLink||'').trim()||'https://bit.ly/4wf5B7V', cd=String(S.agentDrxCode||'').trim()||'4-MEM-26-6'; if(!/^https?:/i.test(u)) u='https://'+u; return [h(r[0]),'<a href="'+h(u)+'" target="_blank" rel="noopener">Explore DirectionRx</a>',h(cd)+' (30% off every price)']; }
         return [h(r[0]),h(r[1])+(r[2]?' · <a href="'+h(r[2])+'" target="_blank" rel="noopener">'+h(r[2].replace(/^https?:\/\/(www\.)?/,''))+'</a>':''),h(r[3]||'—')]; }),1)
@@ -165,9 +164,7 @@
     {t:'MDsave: what a procedure actually costs', d:'Outside resource. Search a procedure and a place and it shows real upfront prices at named local providers: MRI, CT, colonoscopy, mammogram, sleep study, physical therapy, lab work, surgery.', a:[{l:'mdsave.com',url:'https://www.mdsave.com'},{l:'Just look up a price: FAIR Health',url:'https://www.fairhealthconsumer.org'}],
       x:'<details class="v2-acc wh-g"><summary><span class="v2-acc-t">When to use it, and what to say</span></summary><div class="v2-acc-b"><p>Reach for it when a client asks “what does this cost?” and you don’t want to guess. Clients often overestimate these prices, and a real price on screen stops a panic.</p><p>⚠️ It is a marketplace, not a price list: the client buys the procedure up front and takes a voucher to the appointment. It’s a purchase, not a quote. For a look-up with nothing to buy, use fairhealthconsumer.org.</p><p>Their own figures (theirs, not ours): about 50% average saving; MRI without contrast $612 against a $900 national average; CT without contrast $355 against $434. Prices are all-inclusive, with a refund if the client never has the procedure. (844) 256-7696, Mon–Fri 7am–5pm CT. Owned by Tendo.</p></div></details>'},
     {t:'Final expense and more agent tools', d:'Final expense pricing and finding, and the rest of the free Optimum agent tools.', a:[{l:'Optimum Agent Tools',url:'https://tools.ffloptimum.com/'}]},
-    {t:'Training: the HealthFirst Selling System', d:'Kyle Lichlyter’s selling system. Chapter 10 holds the post-close emails.', a:[{l:'Open the Selling System',url:'https://training.healthfirstquotes.com/4hy9uiT'},{l:'Live carrier training',hub:'hub/training'}]},
-    {t:'Bright Life recruiter certification', d:'60 questions; 80% passes. Watch the intro video first: nearly every answer is in it. A pass stands on the record and needs no retake.', a:[{l:'networkpros-recruitmenthub.com',url:'https://networkpros-recruitmenthub.com'}], x:'<p class="wh-n">Access code <b>Recruiter</b> · programme line 1-844-500-8729</p>'},
-    {t:'The Health Hub', d:'Jesse’s full reference: the script, every carrier’s details, the knowledge behind MyPopPro.', a:[{l:'Open the Health Hub',url:window.HEALTH_HUB_URL||''}]}
+    {t:'Training: the HealthFirst Selling System', d:'Kyle Lichlyter’s selling system. Chapter 10 holds the post-close emails.', a:[{l:'Open the Selling System',url:'https://training.healthfirstquotes.com/4hy9uiT'}]},
   ]; }
   function wherePage(){ var C=whereCards();
     return '<div class="v2-eyebrow">Resources</div><h1>Where is it?</h1><p class="v2-lede">Everything you reach for, in one place. Check a plan against the carrier’s current guide before you present it.</p>'
@@ -201,7 +198,7 @@
       +F('claude chatgpt',st(3,'Paste your transcript and say “build POP Pro”','<p>Paste the whole call. The AI reads all of it, builds the file, then tells you in plain words what it left blank and why.</p>'))
       +F('claude chatgpt',st(4,'Download the file','<p>You get a file named like <code>POP_Pro_First_Last_2026-11-21.json</code>. Download it.</p>'+'<p class="ai-m ai-f" data-for="chatgpt">If ChatGPT shows you a block of code instead of a file, reply “give me that as a downloadable file.”</p>'))
       +F('claude chatgpt',st(5,'Load it into MyPopPro','<p><b>Load client</b> → pick the file. Your intake is filled in.</p><button type="button" class="v2-btn" data-load="1">Load a client file</button>'))
-      +F('code',st(1,'Get the build-poppro kit','<p>Ask Jesse for the <b>build-poppro</b> kit. You install it once. After that, “build POP Pro” works in any Claude Code session, and you never copy a prompt.</p>'))
+      +F('code',st(1,'Get the build-poppro kit','<p>You install the <b>build-poppro</b> kit once. After that, “build POP Pro” works in any Claude Code session, and you never copy a prompt.</p>'))
       +F('code',st(2,'Install it','<p>Ask Claude Code: “install this kit as my build-poppro skill” and give it the folder. Or put it in place yourself:</p><pre>cp -R poppro-json-kit ~/.claude/skills/build-poppro</pre>'))
       +F('code',st(3,'Paste your transcript and say “build POP Pro”','<p>Claude Code builds the file. Before it hands the file over, it runs a checker that loads the file into MyPopPro and fails it if anything is wrong. Only this route has the checker.</p>'))
       +F('code',st(4,'Load it into MyPopPro','<p><b>Load client</b> → pick the file. Your intake is filled in.</p><button type="button" class="v2-btn" data-load="1">Load a client file</button>'))
@@ -209,12 +206,12 @@
         +'<div class="ai-no"><h3>✗ Leaves blank on purpose</h3><ul><li>Anything nobody asked. Blank means “not asked”, never “no”</li><li><b>Tobacco, if nobody asked.</b> MyPopPro can only store yes or no, so an unasked tobacco question shows as “no”. The brief flags it as <b>NEVER ASKED</b>: ask before you quote</li><li>A medication it can’t spell. It flags it in the brief instead</li><li>Anything it would have to guess</li></ul></div></div>'
         +'<p><b>Before you quote from it:</b> read the brief at the top of the intake, confirm every medication and condition with the client, and check the state. A number the AI worked out itself is marked <b>MODELLED</b>. Never read a modelled number to a client as a quote.</p>')
       +F('claude chatgpt','<h3 class="ai-h">Keeping it current</h3><p>When MyPopPro adds a field, the prompt here gets updated. Your copy has its version stamped at the top. The first time you build a file in a conversation, the AI checks for a newer version and tells you in one line if yours is older. Copying the prompt again <b>is</b> the update; an older one still works, it may just miss the newest fields.</p><p class="ai-m" id="aiVerLine"></p>')
-      +F('code','<h3 class="ai-h">Keeping it current</h3><p>When MyPopPro adds a field, Jesse sends an updated kit. Copy it over your old one, using the same command.</p>')
+      +F('code','<h3 class="ai-h">Keeping it current</h3><p>When MyPopPro adds a field, the kit is updated. Copy it over your old one, using the same command.</p>')
       +'</div></div>';
-    return '<div class="v2-eyebrow">Resources</div><h1>MyPop AI</h1><p class="v2-lede">Turn a recorded discovery call into a MyPopPro client file, in the AI you already use.</p>'
+    return '<div class="v2-eyebrow">Resources</div><h1>MyPop <span class="ai-hi">A</span>ss<span class="ai-hi">I</span>st <small class="ai-sub">(with a little help from your favorite AI)</small></h1><p class="v2-lede">Turn a recorded discovery call into a MyPopPro client file, in the AI you already use.</p>'
       +'<div class="v2-card"><h2>How it works</h2><ol class="ai-steps">'
       +'<li><b>Record the discovery call.</b> Use what you already record with: your phone, Zoom or your CRM. You need the transcript (the words), not the audio.</li>'
-      +'<li><b>Copy the MyPop AI prompt.</b> One block of instructions that teaches Claude or ChatGPT how to build a MyPopPro file. <button type="button" class="v2-btn link" data-aiopen="1">Get the prompt and set it up ↓</button></li>'
+      +'<li><b>Copy the MyPop AssIst prompt.</b> One block of instructions that teaches Claude or ChatGPT how to build a MyPopPro file. <button type="button" class="v2-btn link" data-aiopen="1">Get the prompt and set it up ↓</button></li>'
       +'<li><b>Paste it into a new conversation,</b> then paste the transcript and say “build POP Pro”.</li>'
       +'<li><b>Download the file it makes</b> and open it in MyPopPro with <b>Load a client file</b>.</li>'
       +'<li><b>Check the brief at the top of the intake.</b> Blank means “not asked”, never “no”. Ask anything it flags before you quote.</li></ol>'
@@ -257,11 +254,11 @@
     var lic='<div class="v2-card"><div class="v2-head"><h2>State licenses</h2>'+edit('lic',mine.length?'Edit licenses':'Add your licenses')+'</div>'
       +(mine.length?'<p class="mi-sum">Life in <b>'+nl+'</b> state'+(nl===1?'':'s')+' · Health in <b>'+nh+'</b></p>'
         +(soon.length?'<div class="mi-alert">Renew soon: '+h(soon.join(', '))+'</div>':'')
-        +(unn.length?'<div class="mi-notify"><b>Health carriers not told yet: '+h(unn.join(', '))+'.</b> Every health carrier needs to hear about a new health license: contact each one’s agent support or contracting team, then tick <b>Notified</b> in Setup. ManhattanLife and Amerus check your license themselves, so they don’t need telling.</div>':'')
+        +(unn.length?'<div class="mi-notify"><b>Health carriers not told yet: '+h(unn.join(', '))+'.</b> Every health carrier needs to hear about a new health license: contact each one’s agent support or contracting team, then tick <b>Notified</b> in Setup. '+(window.agentExp&&agentExp()?'ManhattanLife and Amerus check your license themselves, so they don’t need telling.':'ManhattanLife checks your license itself, so it doesn’t need telling.')+'</div>':'')
         +'<div class="mi-fil" role="group" aria-label="Show"><button type="button" data-mifil="h" aria-pressed="true">Health</button><button type="button" data-mifil="l" aria-pressed="false">Life</button><button type="button" data-mifil="" aria-pressed="false">All</button><span>Click a state to copy its license number.</span></div>'
         +'<div class="mi-sts">'+chips+'</div>'
         :'<p class="v2-empty">No licenses yet. Tick your states in Setup and they show here, with a warning 60 days before one expires.</p>')+(window.licGuideHTML?licGuideHTML():'')+'</div>';
-    var rows=(window.wnCarriers?wnCarriers():[]).map(function(c){ var r=W.c[c.base]||{}; return {t:'h',name:c.name,no:r.no,user:r.user,links:window.wnLinks?wnLinks(c.base):[]}; })
+    var rows=(window.wnCarriers?wnCarriers():[]).filter(function(c){ return !window.carrierOn||carrierOn(c.base); }).map(function(c){ var r=W.c[c.base]||{}; return {t:'h',name:c.name,no:r.no,user:r.user,links:window.wnLinks?wnLinks(c.base):[]}; })
       .concat(W.x.filter(function(r){ return String(r.name||r.no).trim(); }).map(function(r){ var u=String(r.url||'').trim(); if(u&&!/^https?:\/\//i.test(u)) u='https://'+u; return {t:r.t||'h',name:r.name||'Other carrier',no:r.no,user:r.user,links:u?[{l:'Portal',t:'Portal',u:u}]:[]}; }));
     /* Jesse, 11 Dec: writing numbers sort by kind, Health first */
     var kind=function(t){ return (t.indexOf('h')>=0?'<span class="mi-h">Health</span>':'')+(t.indexOf('l')>=0?'<span class="mi-l">Life</span>':''); };
@@ -304,10 +301,23 @@
     if(r[0]==='setup'||r[0]==='guide'){ out.push([r[0]==='guide'?'How to use MyPopPro':'Setup & connections','setup']); if(r[1]){ var T=(window.SETUP_TABS||[]).filter(function(t){ return t[0]===r[1]; })[0]; out.push([T?T[1]:r[1],null]); } return out; }
     if(r[0]==='client'){ out.push(['Clients','clients'],[(clientName()||'New client')+' · '+(STEPS[S.step]||''),null]); return out; }
     if(r[0]==='hub'){ out.push(['Carrier Hub','hub']);
-      if(r[1]==='carrier'){ var c=((window.HUB||{}).carriers||[]).filter(function(x){ return x.id===r[2]; })[0]; out.push([c?c.name:(r[2]==='amaze'?'Amaze':r[2]),'hub/carrier/'+r[2]]); if(r[3]) out.push([r.slice(3).join('/'),null]); }
+      if(r[1]==='carrier'){ var c=((window.HUB||{}).carriers||[]).filter(function(x){ return x.id===r[2]; })[0]||(window.CARRIER_EXTRA||[]).filter(function(x){ return x.id===r[2]; })[0]; out.push([c?c.name:(r[2]==='amaze'?'Amaze':r[2]),'hub/carrier/'+r[2]]); if(r[3]) out.push([r.slice(3).join('/'),null]); }
       else if(r[1]){ out.push([HUBTAB[r[1]]||r[1],'hub/'+r[1]]); if(r[1]==='commissions'&&r[2]){ var k=((window.COMMISSIONS||{}).carriers||[]).filter(function(x){ return x.id===r[2]; })[0]; if(k) out.push([k.name,null]); } }
       return out; }
     out.push([NAMES[r[0]]||r[0],null]); return out; }
+
+  /* ---------- Agent tools (Jesse, 11 Dec): cards that open the tool in its own window, so nobody leaves MyPopPro ---------- */
+  function toolsPage(){ var T=window.AGENT_TOOLS||[];
+    return '<div class="v2-eyebrow">Resources</div><h1>Agent tools</h1><p class="v2-lede">Each one opens in its own small window. Your client stays open here.</p><div class="v2-grid3 at-grid">'
+      +T.map(function(t){ return '<a class="v2-card v2-dest at-card" href="'+h(t.u)+'" target="_blank" rel="noopener" data-tool="'+h(t.k)+'"><span class="at-ico" aria-hidden="true">'+t.i+'</span><h3>'+h(t.n)+'</h3><p>'+h(t.d)+'</p><small class="at-when">'+h(t.when)+'</small><strong>Open in a new window ↗</strong></a>'; }).join('')
+      +'</div><p class="v2-acc-src">These are separate tools from the agency site. Nothing about your client is sent to them.</p>'; }
+  /* each tool opens in its own small window on the right of the screen (Jesse, 11 Dec: a popup, not a side panel).
+     If the browser blocks popups the link simply opens a tab. */
+  function toolOpen(k){ var t=(window.AGENT_TOOLS||[]).filter(function(x){ return x.k===k; })[0]; if(!t) return null;
+    var W=Math.min(520,screen.availWidth-40), H=Math.min(860,screen.availHeight-60), L=(screen.availLeft||0)+screen.availWidth-W-20, T=(screen.availTop||0)+30;
+    var w=window.open(t.u,'mypop_'+k,'popup=yes,width='+W+',height='+H+',left='+L+',top='+T+',resizable=yes,scrollbars=yes'); if(w){ try{ w.focus(); }catch(e){} } return w; }
+  window.v2Tool=toolOpen;
+  window.v2Redraw=function(){ if(PAGE) render(); };   /* New / Experienced changed in Setup: the page behind follows */
 
   function render(){
     var box=el('v2home'); if(!box) return; var S=window.S||{}, out='';
@@ -337,6 +347,7 @@
       if(!window.HUB||!window.v2Hub){ out='<div class="v2-eyebrow">Carrier Hub</div><h1>Loading the Carrier Hub…</h1>'; hubLoad(); }
       else out=v2Hub(HUBR);
     } else if(PAGE==='where'){ out=wherePage();
+    } else if(PAGE==='tools'){ out=toolsPage();
     } else if(PAGE==='myinfo'){ out=myInfoPage();
     } else if(PAGE==='ai'){ out=aiPage();
     } else if(PAGE==='poppy'){
@@ -349,6 +360,7 @@
     box.innerHTML='<div class="v2p">'+out+'</div>';
     box.querySelectorAll('[data-go]').forEach(function(b){ b.onclick=function(){ v2Go(b.dataset.go); }; });
     box.querySelectorAll('[data-new]').forEach(function(b){ b.onclick=function(){ el('newBtn').click(); }; });
+    box.querySelectorAll('[data-tool]').forEach(function(b){ b.onclick=function(e){ if(e.metaKey||e.ctrlKey) return; if(toolOpen(b.dataset.tool)) e.preventDefault(); }; });
     box.querySelectorAll('[data-load]').forEach(function(b){ b.onclick=function(){ el('loadBtn').click(); }; });
     box.querySelectorAll('[data-setup]').forEach(function(b){ b.onclick=function(){ openSetup('setup'); }; });
     box.querySelectorAll('[data-stab]').forEach(function(b){ b.onclick=function(){ openSetup('setup'); if(window.setupTabGo) setupTabGo(b.dataset.stab); sync(); }; });
@@ -381,7 +393,7 @@
   }
 
   var HUB_LOADING=false;
-  function hubLoad(){ if(HUB_LOADING) return; HUB_LOADING=true; var n=0, done=function(){ if(++n===3&&PAGE==='hub') render(); };
+  function hubLoad(){ if(HUB_LOADING) return; HUB_LOADING=true; var n=0, done=function(){ if(++n===3&&PAGE==='hub'){ render(); sync(); } };
     ['hub-data.js','commission-data.js','v2-hub.js'].forEach(function(f){ var sc=document.createElement('script'); sc.src=f; sc.onload=done; sc.onerror=function(){ HUB_LOADING=false; var b=el('v2home'); if(b&&PAGE==='hub') b.innerHTML='<div class="v2p"><h1>The Carrier Hub didn’t load</h1><p class="v2-lede">Check your connection and click Carrier Hub again.</p></div>'; }; document.body.appendChild(sc); }); }
   function start(){
     if(!build()) return;

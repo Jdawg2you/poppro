@@ -18,7 +18,7 @@ window.CARRIER_INFO={
           ['New business fax, health','713-481-8216'],['Main office','10777 Northwest Freeway, Suite 600, Houston, TX 77092'],
           ['Telehealth & pharmacy','Rx Valet via EasyCare2go SSO: one login, every ML client']],
   hours:'Mon–Thu 8–5, Fri 8–2 CST. Friday afternoon is closed.',
-  flags:['Two notes on new licenses: “ManhattanLife checks your license status for you on every new license” and “to add a state, email marketingmail@manhattanlife.com”. Ask Jesse which applies before you skip the email.',
+  flags:['Two notes on new licenses: “ManhattanLife checks your license status for you on every new license” and “to add a state, email marketingmail@manhattanlife.com”. Check that the state shows on your account before you skip the email.',
          'The imported Carrier Hub lists 1-800-877-7792 for agent support; this list says 888-441-0770 for agent & client services.']},
 
  'cigna-triad':{name:'USA Health · Triad-Cigna',
@@ -29,7 +29,7 @@ window.CARRIER_INFO={
   notes:[['Underwriting & knockouts',['❌ Ever had: permanently uninsurable (no lookback softens these)','❌ Treated in the last two years: typically uninsurable','❌ See the two lookup tables before quoting: conditions AND medications',
       '✅ Diabetes: insulin alone is NOT a decline','✅ No pre-existing condition limitation once approved: a disclosed condition that clears underwriting is covered. Alex: if the plan approves someone, “they’re obligated to pay”',
       '✅ A diagnosed but untreated cancer has got through: stage-zero CLL, asymptomatic, found in blood work (on the plan a year). Everywhere else auto-flagged it as cancer','✅ Pregnancy: planning yes, currently pregnant no']],
-    ['Deadlines & timing',['15th: submit','25th: client signature deadline','🔴 Two different cutoffs on one carrier; do not conflate them','Last week of Nov: renewal email lands; do not call clients to re-enrol before it','⚠️ Draft day unresolved: the 20th on file, the 27th in the 9 Nov call notes']]]},
+    ['Deadlines & timing',['15th: submit','25th: client signature deadline','🔴 Two different cutoffs on one carrier; do not conflate them','Last week of Nov: renewal email lands; do not call clients to re-enrol before it','First draft: around the 27th of the month before it starts (USA Health, 13 Nov 2026), then around the 27th every month']]]},
 
  'bright-life':{name:'Bright Life',
   login:[['Back office (all agents)','https://www.mvpbackoffice.com','']],
@@ -57,7 +57,6 @@ window.CARRIER_INFO={
           ['Provider search: Pro and Max','https://www.firsthealthlbp.com','First Health, an Aetna subsidiary. 🔴 Hospitals appear in the search but are not covered on these plans.'],
           ['Provider search: Bronze','https://providersearch.multiplan.com','MultiPlan, now called Claretiv: pick PHCS Practitioner & Ancillary.'],
           ['Dental and vision member site','https://www.brightbenefits.com/member','Bright Benefits: BrightSmile dental, BrightVision powered by Davis Vision.'],
-          ['GLP-1 programme','https://glp.enrollfirst.com','Third party, not part of the plan.'],
           ['Training webinars','https://www.gotostage.com/channel/d2b7fa99d6864b5c9f45a1e85ba8a3cf','Named in the approval email.']],
   wnNote:'No writing number: what credits you is the quote email sent from your own portal, or your personal members.enrollfirst.com enrolment link under Resources → Enrollment Links.',
   addState:{how:'Upload it in eCONNECT: My Account → Licences → Upload New.',url:'https://brokers.enrollfirst.com'},
@@ -66,14 +65,13 @@ window.CARRIER_INFO={
           ['Commissions','commissions@enrollfirst.com'],['Group sales','sales@enrollfirst.com · 866-951-8414 (⚠️ the portal FAQ says 866-951-8418; settle it with Broker Support before sending a group). Group quotes are built by their sales team, not by you.'],
           ['Groups 50+, PEOs, associations','Brittney Honeycutt · bhoneycutt@enrollfirst.com · 865-684-1028'],['Trucking groups','Dan Pruitt · dpruitt@enrollfirst.com · 865-243-3900'],
           ['App problems','techsupport@rollingstrong.com'],['Entity','Enrollment First, Inc., 237 Gore Road, Knoxville TN 37919'],
-          ['Telemedicine: how the client switches it on','RelyMD, patient.relymd.app · 855-879-4332. They must pick Find benefit sponsor and type “Enrollment First, Inc - Medical”. The primary must activate before any dependent can use it; dependents 18+ need their own account. Providers see children aged 2 and up'],
-          ['GLP-1 programme','glp.nawp.us: $0 virtual visit then from $199/month all in. Compounded semaglutide via the CareGLP network, not a plan benefit']],
+          ['Telemedicine: how the client switches it on','RelyMD, patient.relymd.app · 855-879-4332. They must pick Find benefit sponsor and type “Enrollment First, Inc - Medical”. The primary must activate before any dependent can use it; dependents 18+ need their own account. Providers see children aged 2 and up']],
   notes:[['Underwriting & knockouts',['✅ Guaranteed Acceptance: no evidence of insurability','🔴 62 exclusions on the metallic plans, including: radiation and chemotherapy · dialysis · organ and tissue transplantation · biotech and specialty drugs including biologics · NICU · CAR-T and gene therapies · skilled nursing · DME and prosthetics · hospice and long-term care · rehabilitative therapies · chiropractic · sleep-apnoea diagnosis and treatment · adult routine eye care · children’s dental and vision',
       '🔴 It is guaranteed issue precisely because it does not pay for the expensive things. A cancer or renal patient is not protected by this plan.','🔴 Hospital and facility claims are “Copay + Balance Subject to Referenced Based Pricing”: real balance-billing exposure.',
       'Pharmacy: preventive generics $0, non-preventive not covered under the plan; a separate DataRx benefit caps at $750 per person, $1,500 per family a year and is not available in NY, SD, WA.',
-      '⚠️ GLP-1s are not covered by the pharmacy benefit, whatever the reason prescribed. The partnership offers them separately from $199/month through a third party: describe it as a discount programme beside the insurance. Specialty drugs are not covered at all. On the accident plan, treatment outside the United States or Canada is excluded, along with professional or semi-professional sport and a named list of adventure sports.']],
+      '⚠️ GLP-1s are not covered by the pharmacy benefit, whatever the reason prescribed. Specialty drugs are not covered at all. On the accident plan, treatment outside the United States or Canada is excluded, along with professional or semi-professional sport and a named list of adventure sports.']],
     ['Deadlines & timing',['Enrol by the 23rd in a 30-day month, the 24th in a 31-day month, for the 1st of the next month','Effective date is the 1st after a 7-day waiting period','🔴 Client must sign the joinder in the app within 30 days of the effective date or coverage is at risk','Commission statements post on the 25th']]],
-  flags:['GLP-1 address: the guide prints glp.enrollfirst.com; the client-facing flyer says glp.nawp.us.','Group sales: 866-951-8414 on the contact sheet, 866-951-8418 in the portal FAQ.']},
+  flags:['Group sales: 866-951-8414 on the contact sheet, 866-951-8418 in the portal FAQ.']},
 
  'amaze':{name:'Amaze Health',
   login:[['Request your free courtesy account','https://learn.amazehealth.com/amaze-courtesy-account-request-1/','Free for you as an agent: use it yourself so you can describe it honestly. Company HealthFirst · Partner Code T6163TB1.'],
@@ -94,26 +92,26 @@ window.BACK_OFFICES=[
  ['Amerus Summit / NBBA','amerus',[['Quoting and member site','https://quoting-plaform.vercel.app/dashboard']]],
  ['Enrollment First (Aither)','aither',[['Broker back office: eCONNECT','https://brokers.enrollfirst.com']]],
  ['Amaze Health','amaze',[['Request your courtesy account','https://learn.amazehealth.com/amaze-courtesy-account-request-1/']]],
- ['Iron Health (Detego / PSM)','',[['Write business','https://www.1enrollment.com/manage/index.cfm'],['Suitability form, every application','https://discover.ironhealthbenefits.com/suitability/'],['PSM certificate','https://populationsciencemanagement.com/recruiters/']]],
+ ['Iron Health (Detego / PSM)','iron-health',[['Write business','https://www.1enrollment.com/manage/index.cfm'],['Suitability form, every application','https://discover.ironhealthbenefits.com/suitability/'],['PSM certificate','https://populationsciencemanagement.com/recruiters/']]],
  ['LifeX','',[['Write business','https://www.1enrollment.com/manage/index.cfm'],['Where the member goes','https://employeewellnesshub.app/login'],['Provider search (PHCS)','https://providersearch.multiplan.com']]],
  ['Philadelphia American (PALIC / New Era)','',[['New Era agent portal','https://apps.neweralife.com/AgentPortal']]],
- ['SB/A MEC Plan','',[]],
- ['UnitedHealthcare (UHOne)','',[]]];
+ ['SB/A MEC Plan','sba-mec',[]],
+ ['UnitedHealthcare (UHOne)','unitedhealthcare',[]]];
 
 /* Provider and dentist lookups, by network (the network the plan uses is often not the name on the card) */
 window.PROVIDER_LOOKUPS=[
- ['First Health','ManhattanLife, Amerus VL First Health','https://www.firsthealthlbp.com/LocateProvider','Always ring the office and confirm: participation changes.'],
- ['First Health via Iron Health / PSM','','https://www.firsthealthlbp.com/LocateProvider','🔑 Access code DETEGO. Read the notice, Continue, then search.'],
- ['PHCS (MultiPlan)','LifeX, Amerus VL PHCS, Bright Life','https://providersearch.multiplan.com','Highlight PHCS first. For PSM RBP pick Practitioner and Ancillary.'],
- ['UnitedHealthcare fixed indemnity','','https://providersearch.multiplan.com','⚠️ It runs on MultiPlan, not a UnitedHealthcare directory.'],
- ['Cigna PPO','Triad, Amerus Ultimate PPO','https://hcpdirectory.cigna.com',''],
+ ['First Health','ManhattanLife, Amerus VL First Health','https://www.firsthealthlbp.com/LocateProvider','Always ring the office and confirm: participation changes.',['ManhattanLife','Always ring the office and confirm: participation changes.']],
+ ['First Health via Iron Health / PSM','','https://www.firsthealthlbp.com/LocateProvider','🔑 Access code DETEGO. Read the notice, Continue, then search.','hide'],
+ ['PHCS (MultiPlan)','LifeX, Amerus VL PHCS, Bright Life','https://providersearch.multiplan.com','Highlight PHCS first. For PSM RBP pick Practitioner and Ancillary.','hide'],
+ ['UnitedHealthcare fixed indemnity','','https://providersearch.multiplan.com','⚠️ It runs on MultiPlan, not a UnitedHealthcare directory.','hide'],
+ ['Cigna PPO','Triad-Cigna, Amerus Ultimate PPO','https://hcpdirectory.cigna.com','',['Triad-Cigna, Bright Life','']],
  ['Bright Life','','https://provider.brightlifehw.com',''],
  ['Careington','ManhattanLife DVH','https://www.careington.com','DentistSearch.'],
  ['Bento','Sparkle Care dental','https://bento.net/sparkle/','Pick Bento+Cigna or Bento+DenteMax before searching.'],
  ['Delta Dental','','https://www.deltadental.com/member/find-a-dentist',''],
  ['VSP vision','','https://www.vsp.com/eye-doctor','Pairs with Delta Dental.'],
- ['UnitedHealthcare dental','','https://dentalsearch.yourdentalplan.com',''],
- ['Humana LifeX dental & vision','','https://findcare.humana.com','Dentists and eye doctors on one search.']];
+ ['UnitedHealthcare dental','','https://dentalsearch.yourdentalplan.com','','hide'],
+ ['Humana LifeX dental & vision','','https://findcare.humana.com','Dentists and eye doctors on one search.','hide']];
 
 /* The ancillary services: where clients actually save money (client codes) */
 window.CLIENT_SAVINGS=[

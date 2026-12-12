@@ -9,6 +9,7 @@ window.POP_ICONS={
 "ask-poppy": "<path d=\"M20.5 12.5v3a3 3 0 0 1-3 3H9l-5.5 3v-5a3 3 0 0 1-1-2.2V7.5a3 3 0 0 1 3-3H12\"/><path d=\"m18 2 1.2 3.8L23 7l-3.8 1.2L18 12l-1.2-3.8L13 7l3.8-1.2Z\"/><path d=\"M7 11h3M7 14.5h7\"/>",
 "search": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"m15.5 15.5 5 5\"/>",
 "my-info": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><circle cx=\"8.5\" cy=\"10\" r=\"2\"/><path d=\"M5.5 16a3 3 0 0 1 6 0M14 9h4M14 13h4M14 16h2\"/>",
+"agent-tools": "<path d=\"M3 9h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1ZM8 9V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 14h6M15 14h6M9 12.5h6v3H9Z\"/>",
 "mypop-ai": "<path d=\"m10 3 2.2 6.8L19 12l-6.8 2.2L10 21l-2.2-6.8L1 12l6.8-2.2ZM20 2v4M18 4h4M21 17v4M19 19h4\"/>",
 "how-to": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m10 8 6 4-6 4V8Z\"/>",
 "meeting-invite": "<path d=\"M20 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h5M7 2v4M16 2v4M3 9h17\"/><path d=\"m14 16 2-2a3 3 0 0 1 4.2 4.2l-1 1M17 17l-2 2a3 3 0 0 1-4.2-4.2l1-1\"/>",

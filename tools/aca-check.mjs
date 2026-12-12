@@ -271,7 +271,7 @@ if (mode === 'engine') {
   const triD = JSON.parse(fs.readFileSync(new URL('../tool/benefits/triad.json', import.meta.url), 'utf8'));
   const flat = m => m.key.concat(...m.sections.map(s => s.rows));
   const afc = (st, L) => ctx.afcEventNums(flat(ctx.benModel(afcD, st, L, {})));
-  const tri = flat(ctx.benModel(triD, 'TX', 'Triad Cigna 3500', {})), tget = re => (tri.find(r => re.test(r.label)) || {}).value;
+  const tri = flat(ctx.benModel(triD, 'TX', 'Triad-Cigna 3500', {})), tget = re => (tri.find(r => re.test(r.label)) || {}).value;
   const cigna = { oop: ctx.evMoneyAll(tget(/^Out-of-pocket maximum/i))[0], ded: ctx.evMoney(tget(/^Calendar-year deductible/i)), coins: 20, visit: ctx.evMoney(tget(/^Primary care visit/i)), urgent: ctx.evMoney(tget(/^Urgent care/i)) };
   const best = st => ({ afcLevel: 'ElitePlus', afc: afc(st, 'ElitePlus'), his: { ben: 10000, amb: 1 }, hisOutp: 1500, gap: { daily: 200, adm: 6350, ea: 1 }, gapOutp: 3000 });
   const two = f => ({ adults: 2, faces: [f, f] });

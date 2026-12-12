@@ -1377,6 +1377,8 @@ body.client #classicWrap>summary{display:none}
   .lh-k{font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;margin-left:7px;background:#e8f3ec;color:#17663a}.lh-k.l{background:#e8effa;color:#23508f}
   .lh .lh-b{display:flex;gap:8px;flex-wrap:wrap}.lh-b a,.lh-b button{font:600 13px Arial,sans-serif;border:1px solid #c9d4e0;border-radius:7px;background:#fff;color:var(--navy);padding:7px 11px;text-decoration:none;cursor:pointer}
   .lh .lh-f{background:#fff6e5;border-radius:8px;padding:8px 11px;font-size:13px;color:#5b4a1e}.lh .lh-s{font-size:12px;color:var(--muted);margin-top:12px}.lh .lh-way{font-weight:700;color:#17663a;margin:0 0 4px}
+  .ct-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}.ct-b{background:#f7f9fb;border:1px solid var(--line);border-radius:10px;padding:13px 15px;display:flex;flex-direction:column}.ct-b h4{margin:0 0 6px;font:700 14.5px -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--navy)}.ct-b p{margin:0 0 9px;font-size:13.5px;line-height:1.45}.ct-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}.ct-a .picbtn{text-decoration:none}
+  body.lvl-new .x-exp{display:none!important}body:not(.lvl-new) .x-new{display:none!important}
   .wn-safe{background:#fff6e5;border:1px solid #f0d9a8;border-radius:10px;padding:10px 13px;font-size:13.5px;line-height:1.45;color:#5b4a1e;margin:0 0 12px}
   .wn-go{display:block;font-size:13px;font-weight:600;color:var(--navy);white-space:nowrap}.wn-go+.wn-go{margin-top:4px}.wn-go.own{color:#0b7a5a}.wn-nogo{color:#b6c1ca}.wn-del{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px}.wn-del:hover{color:#b42318}
   #wnAdd{margin-top:10px}
@@ -2193,12 +2195,12 @@ var CARRIER_LINKS=[
     ben:{id:'in_abenefits',key:'agentBenefits',sub:'for ManhattanLife clients and the Benefits Review',ph:'healthfirstquotes.netlify.app (used if blank)',hint:'Blank uses HealthFirst’s ManhattanLife page. Have your own custom page? Put it here and it’s used instead.'},
     extra:[{id:'in_adrxlink',key:'agentDrxLink',lab:'Direction Rx link',sub:'member pricing for weight loss and hormone therapy',ph:'https://bit.ly/4wf5B7V (used if blank)',hint:'Keep ManhattanLife’s tracking link — it’s how they count the engagement. A typed-in address isn’t counted.'},
       {id:'in_adrxcode',key:'agentDrxCode',lab:'Direction Rx code',sub:'the client enters it for 30% off',ph:'4-MEM-26-6 (used if blank)'}]},
-  {base:'triad',name:'Triad-Cigna',ben:{id:'in_atriadben',key:'agentTriadBen',sub:'for Triad-Cigna clients',ph:'your Triad-Cigna page',hint:'Goes in every Triad-Cigna email and text. Blank = left out.'},
-    /* Jesse, 11 Dec: the agent's OWN 1Enrollment page (USA Health) - Triad-Cigna PPO, Triad MedPlus, Sparkle Care Dental and the
-       SB/A MEC Plan all enroll there. For the agent to click on Present/Enroll; never put in a client email or text. */
-    agent:{id:'in_atriadenroll',key:'agentTriadEnroll',sub:'your own 1Enrollment page: Triad-Cigna PPO, Triad MedPlus, Sparkle Care Dental, SB/A MEC Plan',ph:'https://www.1enrollment.com/index.cfm?id=…',hint:'For you, not the client: MyPopPro opens it when you enroll one of these. Blank uses HealthFirst’s page, which enrolls the client under HealthFirst.'}},
   {base:'brightlife',name:'Bright Life',ben:{id:'in_ablben',key:'agentBlBen',sub:'for Bright Life clients',ph:'your Bright Life page',hint:'Goes in every Bright Life email and text. Blank = left out.'},
     sign:{id:'in_ablsign',key:'agentBlSignup',sub:'where your clients apply',ph:'your Bright Life application link',hint:'Blank uses HealthFirst’s Bright Life link.'}},
+  {base:'triad',name:'Triad-Cigna',ben:{id:'in_atriadben',key:'agentTriadBen',sub:'for Triad-Cigna clients',ph:'your Triad-Cigna page',hint:'Goes in every Triad-Cigna email and text. Blank = left out.'},
+    /* Jesse, 11 Dec: the agent's OWN 1Enrollment page (USA Health) - Triad-Cigna PPO, Triad-Cigna MedPlus, Sparkle Care Dental and the
+       SB/A MEC Plan all enroll there. For the agent to click on Present/Enroll; never put in a client email or text. */
+    agent:{id:'in_atriadenroll',key:'agentTriadEnroll',sub:'your own 1Enrollment page: Triad-Cigna PPO, Triad-Cigna MedPlus, Sparkle Care Dental, SB/A MEC Plan',ph:'https://www.1enrollment.com/index.cfm?id=…',hint:'For you, not the client: MyPopPro opens it when you enroll one of these. Blank uses HealthFirst’s page, which enrolls the client under HealthFirst.'}},
   {base:'amerus',name:'Amerus',ben:{id:'in_aamerusben',key:'agentAmerusBen',sub:'for Amerus clients · VL 500 and VL 1500',ph:'your Amerus page',hint:'Goes in every Amerus email. Blank = left out.'}},
   {base:'amst',name:'Ameristead',mlFallback:1,ben:{id:'in_aamstben',key:'agentAmstBen',sub:'for Ameristead clients',ph:'your Ameristead page',hint:'Blank = the ManhattanLife page goes out, as now.'},
     sign:{id:'in_aamstsign',key:'agentAmstSignup',sub:'your own 1Enrollment client link',ph:'your 1Enrollment link for Ameristead',hint:'Use your own link — one sent by another agent enrolls the client under them.'}},
@@ -2212,12 +2214,18 @@ function clNewKeys(){ return clFields().map(function(f){ return f.key; }).filter
 function clEntry(base){ return CARRIER_LINKS.filter(function(C){ return C.base===base; })[0]||null; }
 function clFill(){ clFields().forEach(function(f){ var el=$(f.id); if(el) el.value=S[f.key]||''; }); }
 function clRead(){ clFields().forEach(function(f){ var el=$(f.id); if(el) S[f.key]=String(el.value||'').trim(); }); }
+var NEW_BASES=['afc','brightlife','triad'];   /* the carriers a new agent sees: carrierOn() below */
 function clRender(){ var host=$('carrierLinksHost'); if(!host) return;
   var fld=function(f,lab){ return '<div class="fld"><label>'+esc(lab)+(f.sub?' <small>'+esc(f.sub)+'</small>':'')+'</label><input id="'+f.id+'" placeholder="'+esc(f.ph||'')+'">'+(f.hint?'<small class="fhint">'+esc(f.hint)+'</small>':'')+'</div>'; };
-  var card=function(C,inner){ return '<div class="cl-car"><h4>'+esc(C.name)+'</h4><div class="sg-grid">'+inner+'</div></div>'; };
+  var card=function(C,inner){ return '<div class="cl-car'+(NEW_BASES.indexOf(C.base)<0?' x-exp':'')+'"><h4>'+esc(C.name)+'</h4><div class="sg-grid">'+inner+'</div></div>'; };
   var ben=CARRIER_LINKS.map(function(C){ return card(C,fld(C.ben,'Benefits page')+(C.extra||[]).map(function(x){ return fld(x,x.lab); }).join('')); }).join('');
   var sign=CARRIER_LINKS.filter(function(C){ return C.sign; }).map(function(C){ return card(C,fld(C.sign,'Client sign-up link')); }).join('');
-  host.outerHTML='<div class="sgrp" data-sg="carriers"><div class="sg-h"><b>Client benefit pages, by carrier</b><span>The page a client gets about their plan. Every carrier has one.</span></div>'+ben+'</div>'
+  /* Jesse, 11 Dec: his Contracting Tracker template (the agent makes a private copy) and where the passwords go */
+  var T='https://docs.google.com/spreadsheets/d/15s1SKbUNd2H5m-PIh7nd2Vy2OlKRVVykNoRRJ_ECfb4/copy', B=function(u,l){ return '<a class="picbtn" href="'+u+'" target="_blank" rel="noopener">'+l+' ↗</a>'; };
+  var track='<div class="sgrp" data-sg="carriers"><div class="sg-h"><b>Keep track of your carriers</b><span>Two places to keep what each carrier gives you.</span></div><div class="ct-two">'
+    +'<div class="ct-b"><h4>📋 Your Contracting Tracker</h4><p>Your own private Google Sheet. One row a carrier: contracting status, portal link, username, agent ID, enrollment link and commission level. A second tab holds your licenses, NPN and E&amp;O.</p><div class="ct-a">'+B(T,'Make my tracker copy')+B('https://drive.google.com/drive/my-drive','Open my Google Drive')+'</div></div>'
+    +'<div class="ct-b"><h4>🔑 Your passwords: save them in Chrome</h4><p>The first time you log in to a carrier, click <b>Save</b> when Chrome offers. Sign in to Chrome with the same Google account on your other computers and your phone, and the passwords are there too.</p><p><b>Never type a password in the tracker or in MyPopPro.</b> The tracker has a column for the name you saved it under.</p><div class="ct-a">'+B('https://passwords.google.com/','See my saved passwords')+'</div></div></div></div>';
+  host.outerHTML=track+'<div class="sgrp" data-sg="carriers"><div class="sg-h"><b>Client benefit pages, by carrier</b><span>The page a client gets about their plan. Every carrier has one.</span></div>'+ben+'</div>'
     +'<div class="sgrp" data-sg="carriers"><div class="sg-h"><b>Your client sign-up links, by carrier</b><span>Links a carrier gave you personally, for your clients to join.</span></div>'+sign+'</div>'
     +'<div class="sgrp" data-sg="carriers"><div class="sg-h"><b>Your enroll links, by carrier</b><span>The page where you enroll the client yourself. For you only: never sent to a client.</span></div>'
     +CARRIER_LINKS.filter(function(C){ return C.agent; }).map(function(C){ return card(C,fld(C.agent,'Your enroll link')); }).join('')+'</div>'; }
@@ -2253,7 +2261,8 @@ function wnGuess(name){ name=String(name||''); return WN_BOTH.test(name)?'hl':WN
 function wnTypeFix(t,name){ return t==='l'||t==='hl'?t:wnGuess(name); }
 var WN_SHOW='h';
 function wnShowHit(t,f){ return f==='all'||String(t).indexOf(f)>=0; }
-function wnFilter(){ document.querySelectorAll('#wnHost tr[data-wt]').forEach(function(tr){ tr.hidden=!wnShowHit(tr.dataset.wt,WN_SHOW); }); }
+function wnFilter(){ document.querySelectorAll('#wnHost tr[data-wt]').forEach(function(tr){ tr.hidden=!wnShowHit(tr.dataset.wt,WN_SHOW)||(tr.dataset.wc&&!carrierOn(tr.dataset.wc)); }); }
+document.addEventListener('change',function(e){ var t=e.target; if(!t||t.name!=='alevel') return; S.agentLevel=$('in_alevel_exp').checked?'exp':'new'; lvlPaint(); autosave(); try{ autoPriceTiers(); compute(); renderBuilder(); }catch(x){} if(window.v2Redraw) v2Redraw(); });
 function licCount(){ var L=licOf(S.agentLic), l=0, hh=0; Object.keys(L).forEach(function(k){ if(L[k].l) l++; if(L[k].h) hh++; }); return {l:l,h:hh,any:Object.keys(L).length}; }
 function wnCount(){ var W=wnOf(S.agentWN); return Object.keys(W.c).filter(function(k){ return W.c[k].no; }).length+W.x.filter(function(r){ return String(r.no).trim(); }).length; }
 function licRow(st){ var L=licOf(S.agentLic), r=L[st[0]]||{}, on=r.l||r.h;
@@ -2267,7 +2276,7 @@ function licRender(){ var host=$('licHost'); if(!host) return; var n=licCount();
   host.innerHTML='<div class="sg-h"><b>Your state licenses</b><span>Tick Life, Health or both for every state you hold a license in. The number and expiry date are optional.</span></div>'
     +'<div class="lic-bar"><span class="lic-sum" id="licSum">'+licSumText(n)+'</span><input type="search" id="licFind" placeholder="Find a state" aria-label="Find a state">'
     +'<span class="lic-show" role="group" aria-label="Show">'+[['health','Health'],['life','Life'],['mine','My states'],['all','All states']].map(function(o){ return '<button type="button" data-licshow="'+o[0]+'" aria-pressed="'+(LIC_SHOW===o[0])+'">'+o[1]+'</button>'; }).join('')+'</span></div>'
-    +'<div class="lic-notify"><b>Notify your carriers of every new license.</b> Carriers require it: when you add a state, reach out to each carrier’s agent support or contracting team and tell them. Tick <b>Notified</b> once you have. <span class="lic-ml">ManhattanLife and Amerus are the exceptions: they check your license themselves, so you don’t need to tell them.</span></div>'
+    +'<div class="lic-notify"><b>Notify your carriers of every new license.</b> Carriers require it: when you add a state, reach out to each carrier’s agent support or contracting team and tell them. Tick <b>Notified</b> once you have. <span class="lic-ml"><span class="x-exp">ManhattanLife and Amerus are the exceptions: they check your license themselves, so you don’t need to tell them.</span><span class="x-new">ManhattanLife is the exception: it checks your license itself, so you don’t need to tell it.</span></span></div>'
     +(window.licGuideHTML?licGuideHTML():'')
     +'<div class="lic-wrap"><table class="lic-t"><thead><tr><th>State</th><th>Life</th><th>Health</th><th>License number</th><th>Expires</th><th>Carriers notified</th></tr></thead><tbody>'+US_STATES.map(licRow).join('')+'</tbody></table></div>'
     +'<p class="lic-none" id="licNone" hidden>No states match. Choose “All states” to see them all.</p>';
@@ -2646,7 +2655,7 @@ function amstBen(k){ k=amstPlan({amstPlan:k});
    COMPOSITE-RATED: the same monthly price at every age. Verified by posting ages 25, 45, 64 and 67 to the
    carrier's own Bronze cost form on 10 Dec 2026 - all four returned $544.00. Rates read that day from
    Ameristead's enrolment portal (1enrollment.com, account 1030830, product pages 52584/52585/52586/52587/
-   52598/52601/53107), and independently confirmed against the Rise Above carrier hub's published premiums
+   52598/52601/53107), and independently confirmed against an outside carrier reference's published premiums
    (7 of 7) and this project's own 2 December capture. Three sources, nothing moved.
    NOT guaranteed issue: 11 medical questions and 3 attestations, and the applicant must be self-employed
    with an EIN or a W-2 employee. Self-funded employer-group arrangement on the Cigna PPO network -
@@ -2860,6 +2869,14 @@ function cmpRender(T,Ms){ var old=$('cmpView'); if(old) old.remove();
   d.querySelectorAll('[data-cmpx]').forEach(function(x){ x.onchange=function(){ S.cmpOff=S.cmpOff||{}; S.cmpOff[x.dataset.cmpx]=true; autosave(); if(cmpTiers().length<2){ d.remove(); renderBuilder(); } else { renderBuilder(); cmpOpen(); } }; }); }
 function triadDedLabel(tp){ tp=String(tp||'7350'); return (parseInt(tp,10)||0).toLocaleString('en-US')+(/HSA/i.test(tp)?' HSA':''); }   /* '3500 HSA' read as a number was $NaN */
 function agentExp(){ return S.agentLevel==='exp'; }
+/* Jesse, 11 Dec: a NEW agent sees three carriers and nothing else - ManhattanLife, Bright Life, Triad-Cigna, in that order -
+   in quoting, the Decision tree, Setup, My info and the whole Carrier Hub. Experienced shows every carrier. A saved client
+   whose plan is with another carrier still opens and shows it: that record is never changed. Markup that is for one level
+   only carries class x-exp or x-new; lvlPaint() sets body.lvl-new. */
+function carrierOn(base){ return agentExp()||NEW_BASES.indexOf(base)>=0; }
+function lvlPaint(){ if(document.body) document.body.classList.toggle('lvl-new',!agentExp()); if(typeof wnFilter==='function') wnFilter(); }
+/* not presented, chosen or enrolled yet: the only time the level may add or take off the automatic Amaze */
+function amzOpen(){ return !(S.chosen&&S.chosen.tier)&&!S.rec&&!S.elected&&!S.actual; }
 /* Jesse, 10 Dec: the ✕ on a back-door bubble takes it out of the lineup only. A plan already chosen or saved keeps its record. */
 function lineupOff(id){ if(!confirm('Take '+(id==='amst'?'Ameristead':'Amerus')+' out of the lineup? The Decision tree link brings it back.')) return;
   if(id==='amst') S.amstOn=false; else S.amerusOn=false; if(S.lineup===id) pbApplyLineup('mh'); else { autosave(); if(typeof renderBuilder==='function') renderBuilder(); } }   /* Jesse, 10 Dec: New (default) or Experienced - Setup */
@@ -2885,7 +2902,7 @@ function amstQuote(on){ S.amstOn=!!on;
 }
 function pTRIAD(age,hh,plan){
   if(!TRI) return {price:null,note:'Triad-Cigna rates loading'};
-  var bk=triadBook(), pl=bk.plans['Triad Cigna '+plan]; if(!pl) return {price:null,note:'Triad-Cigna plan '+plan+' not found'};
+  var bk=triadBook(), pl=bk.plans['Triad-Cigna '+plan]; if(!pl) return {price:null,note:'Triad-Cigna plan '+plan+' not found'};
   var b=bandOf(TRI.bands,age); if(!b) return {price:null,note:'Triad-Cigna is ages 18–64'};
   var adj=({EE:100,ES:200,EC:200,FAM:300})[BASE_TIER[hh]]||100;   /* 2027 guide, pp. 3-4: underwriting adjustments, higher or lower */
   return {price:pl.rates[b][BASE_TIER[hh]],note:'Pre-underwritten estimate — after underwriting the approved rate can move up or down, typically by about $'+adj+'/mo.'};
@@ -3056,7 +3073,7 @@ var MEC={plans:['1','2','3','6'],
   adds:{'1':'ACA preventive care + ACA-mandated Rx at 100%','2':'Plan 1 + $0 Quest labs','3':'Plan 2 + $0 telemedicine, $35 primary care, $75 urgent care','6':'Plan 2 + $0 telemedicine, $0 counseling, office visits ($50 PCP / $75 specialist / $100 urgent care, up to 6 a year), 1 X-ray'},
   sum:{'1':'ACA preventive care and ACA prescriptions at 100% · no deductible','2':'ACA preventive care at 100% · $0 Quest labs · no deductible','3':'ACA preventive care at 100% · $0 Quest labs · $0 telemedicine · $35 primary care · $75 urgent care','6':'ACA preventive care at 100% · $0 Quest labs · $0 telemedicine · $0 virtual counseling · up to 6 office visits a year ($50 PCP · $75 specialist · $100 urgent care) · 1 X-ray a year ($150)'},
   doc:'docs/sba-mec-brochure.pdf', form:'SB/A MEC Plans 2027 brochure',
-  drive:'https://drive.google.com/file/d/1mXWXiJONquRMqHTu-9_1zkhFFjaesIHD/view'};   /* the same PDF filed in the carrier library (Triad Cigna/_all-states/SBA-MEC-Plans-2027.pdf, anyone-with-link, 11 Dec) - emails need a link that works outside the tool */
+  drive:'https://drive.google.com/file/d/1mXWXiJONquRMqHTu-9_1zkhFFjaesIHD/view'};   /* the same PDF filed in the carrier library (Triad-Cigna _all-states/SBA-MEC-Plans-2027.pdf, anyone-with-link, 11 Dec) - emails need a link that works outside the tool */
 function mecName(k){ k=String(k||'1'); return k==='6'?'MEC Choice 6':'Plan '+k; }
 function mecFits(c,st){ return true; }   /* Jesse, 13 Nov: every state, every package (Manhattan, Cigna, Bright Life, ACA...) */
 function pMEC(hh,plan){ var r=MEC.rates[String(plan||'1')]; var v=r&&r[hh||'i']; return v==null?{price:null,note:'SB/A MEC: no rate for this plan and household'}:{price:v,note:''}; }
@@ -4268,6 +4285,9 @@ function accGapCA(t,c){ var pk=(S.packages||{})[t]; if(!c||!pk) return;
    (dropped list). Only Triad-Cigna: a ManhattanLife client already has Rx Valet through EasyCare2go, and Bright Life has its own
    telemedicine. Switching the column off Triad-Cigna takes back only the Amaze that was added automatically. */
 function amzAutoCigna(c){ if(!c) return; var cg=c.base==='triad';
+  /* Jesse, 11 Dec: new agents don't see Amaze, so their Triad-Cigna package goes without it (amzNew marks the level's doing) */
+  if(c.amzNew&&(!cg||(agentExp()&&amzOpen()))){ delete c.amz; delete c.amzNew; }
+  if(!agentExp()&&cg&&(c.amz==null||(c.amzAuto&&amzOpen()))){ c.amz=0; c.amzNew=1; delete c.amzAuto; }
   if(cg&&c.amz==null){ c.amz=1; c.amzAuto=1; }
   else if(c.amzAuto&&!cg){ delete c.amz; delete c.amzAuto; } }
 /* California: the SB/A MEC Plan comes pre-added to every Manhattan column (Jesse, 16 Nov) - Plan 2 since 11 Dec, the same default as + Add.
@@ -4342,6 +4362,7 @@ function lineupHeal(){ var lu=S.lineup; if(['lx-mh-cg','aca','vb'].indexOf(lu)<0
 function autoPriceTiers(){
   if(typeof HF_RATES==='undefined'||typeof TIERCFG==='undefined') return;
   try{ lineupHeal(); }catch(e){}
+  ['chosen','rec','elected','actual'].forEach(function(k){ var r=S[k]; if(r&&r.name) r.name=String(r.name).replace(/Triad\sCigna/,'Triad-Cigna'); });   /* Jesse, 11 Dec: files saved before the name was made the same everywhere */
   if(PR_STATE==='loading') return;   /* loadPortalRates builds the packages the moment the rates arrive */
   if(!(S.client.state||'').trim()||!ratingAge()) return;
   // SDR escalation is intentionally NOT auto-applied — it is offered as a priced suggestion.
@@ -4440,7 +4461,7 @@ function popInputsFor(c,prods){ c=c||{}; prods=prods||[];
   var has=function(k){ return prods.some(function(p){ return p.k===k&&(+p.monthly||0)>0; }); };
   var st=(S.client.state||'').toUpperCase(), fam=acaPeople().length>1, x={visits:+((S.intake||{}).visits)||0};
   if(has('afc')){ x.afcLevel=c.afc; var m=BEN_DATA.afc?benModel(BEN_DATA.afc,st,c.afc,c):null; x.afc=m?afcEventNums(evFlatRows(m)):POP_AFC_FALLBACK[c.afc]; }
-  if(has('base')&&c.base==='triad'){ var tm=BEN_DATA.triad?benModel(BEN_DATA.triad,st,'Triad Cigna '+(c.triadPlan||'7350'),c):null, rows=evFlatRows(tm);
+  if(has('base')&&c.base==='triad'){ var tm=BEN_DATA.triad?benModel(BEN_DATA.triad,st,'Triad-Cigna '+(c.triadPlan||'7350'),c):null, rows=evFlatRows(tm);
     var get=function(re){ var r=rows.filter(function(q){ return re.test(q.label); })[0]; return r?r.value:''; }, oo=evMoneyAll(get(/^Out-of-pocket maximum/i));
     x.major={oop:oo[0]||7350,ded:evMoney(get(/^Calendar-year deductible/i))||+(parseInt(c.triadPlan,10)||3500),coins:(String(get(/^Hospital facility/i)).match(/(\d+)%/)||[,20])[1]*1,visit:evMoney(get(/^Primary care visit/i)),urgent:evMoney(get(/^Urgent care/i))}; x.base='triad'; }   // one person's event: individual OOP
   if(has('base')&&c.base==='lifex'){ var lxd=LIFEX_PPO.ded[c.lifexPlan||'$500 PPO']||500;
@@ -4515,7 +4536,7 @@ function trueOf(c,products,pm,med){ var r={mo:pm+med,note:'',extra:med}, fam=aca
     r.extra=med+ly/12; r.mo=pm+r.extra;
     r.note='True cost includes its $'+ld.toLocaleString('en-US')+' deductible'+(lv?' and $50 visit copays':'')+'. Preventive care and generic drugs are $0.';
     return r; }
-  var plan=c.base==='brightlife'?((typeof BLR!=='undefined'&&BLR&&BLR.plans[c.blPlan||BL_DEFAULT])||{}):(triadBook().plans['Triad Cigna '+(c.triadPlan||'7350')]||{}), ded=(parseFloat(plan.deductible)||0)*(fam?2:1);
+  var plan=c.base==='brightlife'?((typeof BLR!=='undefined'&&BLR&&BLR.plans[c.blPlan||BL_DEFAULT])||{}):(triadBook().plans['Triad-Cigna '+(c.triadPlan||'7350')]||{}), ded=(parseFloat(plan.deductible)||0)*(fam?2:1);
   var x=popInputsFor(c,products), cop=(x.major&&x.major.visit)||0, vis=(+((S.intake||{}).visits)||0)*cop;
   var yr=(acaIn().fullded!==false?ded:0)+vis; if(x.major&&x.major.oop) yr=Math.min(yr,x.major.oop);
   r.extra=med+yr/12; r.mo=pm+r.extra; r.note='True cost includes its $'+ded.toLocaleString('en-US')+' deductible'+(vis?' and visit copays':'')+'.'; return r; }
@@ -6327,7 +6348,7 @@ function agentGlow(){ var empty=[]; AGENT_BOXES.forEach(function(b){ var el=$(b[
 function agentSetupFold(){ var miss=agentSetupMissing(), b=$('setupBtn'), n=$('setupNeed'); if(b){ b.classList.toggle('need',!!miss.length); b.title=miss.length?'Still to fill in: '+miss.join(', '):'Your agency, name, phone, email, NPN and links'; } if(n) n.textContent=miss.length?String(miss.length):''; if(typeof setupTabsPaint==='function') setupTabsPaint(); var rs=$('railSetup'), rn=$('railSetupNeed'); if(rs){ rs.classList.toggle('need',!!miss.length); rs.title=b?b.title:''; } if(rn) rn.textContent=miss.length?String(miss.length):'';
   var ws=$('wlSetupState'); if(ws){ ws.textContent=miss.length?miss.length+' to fill in':'✓ Done'; ws.className=miss.length?'todo':''; }
   var d=$('agentSetup'); if(d) d.classList.toggle('goat-skipped',goatSkipped()); var sf=$('setupFile'); if(sf) sf.classList.toggle('empty',setupEmpty()); agentGlow(); }
-function fillAgent(){ clFill(); myInfoFill(); $('in_agency').value=S.agency||'HealthFirst'; $('in_agent').value=(S.client||{}).agent||''; $('in_aphone').value=S.agentPhone||''; $('in_aemail').value=S.agentEmail||''; $('in_anpn').value=S.agentNPN||''; $('in_aweb').value=S.agentWebsite||''; $('in_acard').value=S.agentCard||''; $('in_abook').value=S.agentBooking||''; $('in_abenefits').value=S.agentBenefits||''; $('in_adrxlink').value=S.agentDrxLink||''; $('in_adrxcode').value=S.agentDrxCode||''; if($('in_ahslink')) $('in_ahslink').value=S.agentHsLink||''; if($('in_aamazelink')) $('in_aamazelink').value=S.agentAmazeLink||''; if($('in_atriadben')) $('in_atriadben').value=S.agentTriadBen||''; if($('in_ablben')) $('in_ablben').value=S.agentBlBen||''; if($('in_aamerusben')) $('in_aamerusben').value=S.agentAmerusBen||''; if($('in_alevel_exp')){ $('in_alevel_exp').checked=S.agentLevel==='exp'; $('in_alevel_new').checked=S.agentLevel!=='exp'; } $('in_abio').value=S.agentBio||''; if($('in_ameet')) $('in_ameet').value=S.agentMeet||''; if($('in_ameettext')) $('in_ameettext').value=S.agentMeetText||''; agentSetupFold();  agImgPaint(); }
+function fillAgent(){ clFill(); myInfoFill(); $('in_agency').value=S.agency||'HealthFirst'; $('in_agent').value=(S.client||{}).agent||''; $('in_aphone').value=S.agentPhone||''; $('in_aemail').value=S.agentEmail||''; $('in_anpn').value=S.agentNPN||''; $('in_aweb').value=S.agentWebsite||''; $('in_acard').value=S.agentCard||''; $('in_abook').value=S.agentBooking||''; $('in_abenefits').value=S.agentBenefits||''; $('in_adrxlink').value=S.agentDrxLink||''; $('in_adrxcode').value=S.agentDrxCode||''; if($('in_ahslink')) $('in_ahslink').value=S.agentHsLink||''; if($('in_aamazelink')) $('in_aamazelink').value=S.agentAmazeLink||''; if($('in_atriadben')) $('in_atriadben').value=S.agentTriadBen||''; if($('in_ablben')) $('in_ablben').value=S.agentBlBen||''; if($('in_aamerusben')) $('in_aamerusben').value=S.agentAmerusBen||''; if($('in_alevel_exp')){ $('in_alevel_exp').checked=S.agentLevel==='exp'; $('in_alevel_new').checked=S.agentLevel!=='exp'; } lvlPaint(); $('in_abio').value=S.agentBio||''; if($('in_ameet')) $('in_ameet').value=S.agentMeet||''; if($('in_ameettext')) $('in_ameettext').value=S.agentMeetText||''; agentSetupFold();  agImgPaint(); }
 /* Only the agent fields - captureIntake() would also read the client boxes, which are stale off the Intake step. */
 function readAgent(){ clRead(); licRead(); wnRead(); S.agency=($('in_agency').value||'').trim()||'HealthFirst'; S.client=S.client||{}; S.client.agent=$('in_agent').value; S.agentPhone=$('in_aphone').value; S.agentEmail=$('in_aemail').value; S.agentNPN=($('in_anpn').value||'').trim(); S.agentWebsite=($('in_aweb').value||'').trim(); S.agentCard=($('in_acard').value||'').trim(); S.agentBooking=($('in_abook').value||'').trim(); S.agentBenefits=($('in_abenefits').value||'').trim(); S.agentDrxLink=($('in_adrxlink').value||'').trim(); S.agentDrxCode=($('in_adrxcode').value||'').trim(); S.agentHsLink=(($('in_ahslink')||{}).value||'').trim(); S.agentAmazeLink=(($('in_aamazelink')||{}).value||'').trim(); S.agentTriadBen=(($('in_atriadben')||{}).value||'').trim(); S.agentBlBen=(($('in_ablben')||{}).value||'').trim(); S.agentAmerusBen=(($('in_aamerusben')||{}).value||'').trim(); if($('in_alevel_exp')) S.agentLevel=$('in_alevel_exp').checked?'exp':'new'; S.agentBio=($('in_abio').value||'').trim(); S.agentMeet=(($('in_ameet')||{}).value||'').trim(); S.agentMeetText=(($('in_ameettext')||{}).value||'').trim(); agentSetupFold(); autosave(); }
 /* a saved navigator profile's life-insurance answers as one note line - the same as the navigator's lifeNowLine() */
@@ -6582,7 +6603,7 @@ function enEditCancel(){ var z=EN_EDIT; EN_EDIT=null; if(z) enSnapRestore(z); au
 /* every plan the edit panel can switch to: the base plan, then the level (Jesse, 9 Nov) */
 function enBaseOpts(){ var G=[['ManhattanLife',[['mh','good','Essential'],['mh','better','Complete'],['mh','best','Comprehensive']]],
     [blOn()?'Bright Life':'LifeX',[['lx-mh-cg','good',blOn()?'Bright Life':'LifeX']]],['Triad-Cigna',[['lx-mh-cg','best','Triad-Cigna PPO']]]];
-  if(DT_ON){ var AN=LINEUP_NAMES.aca, VN=LINEUP_NAMES.vb; G.push(['Amaze (Virtual Basic)',[['vb','better',VN.better[0]],['vb','best',VN.best[0]]]]);
+  if(DT_ON){ var AN=LINEUP_NAMES.aca, VN=LINEUP_NAMES.vb; if(agentExp()||S.lineup==='vb') G.push(['Amaze (Virtual Basic)',[['vb','better',VN.better[0]],['vb','best',VN.best[0]]]]);
     G.push(['ACA + protection',[['aca','good',AN.good[0]],['aca','better',AN.better[0]],['aca','best',AN.best[0]]]]); }
   if(amstOn()||agentExp()){ var TN=LINEUP_NAMES.amst; G.push(['Ameristead (Cigna PPO)',[['amst','good',TN.good[0]],['amst','better',TN.better[0]],['amst','best',TN.best[0]]]]); }
   if(amerusOn()||agentExp()){ var MN=LINEUP_NAMES.amerus; G.push(['Amerus (guaranteed issue)',[['amerus','good',MN.good[0]],['amerus','better',MN.better[0]],['amerus','best',MN.best[0]]]]); }
@@ -7122,6 +7143,7 @@ function reviewEmail(){ var t=reviewT()||chosenTier(), R=reviewState(), C=S.clie
   sec('STILL TO DO — a few minutes each',ks.filter(function(k){ return !R.ticks[k]; }).map(function(k){ return LINE[k]; }));
   /* Dawn's training, Jesse's rulings (23 Oct): the ManhattanLife cards are not the care card; labs and imaging are Affordable Choice perks */
   sec('GOOD TO KNOW',['Your temporary ID card is in the member portal from day one — use that. Your physical ManhattanLife ID cards come in the mail about 10 days after your start date.',
+    'To change your payment date or bank account: log in at https://clients.manhattanlife.com, open the Bank Authorization Form on the right, select all of your policies, enter your bank details again, choose EFT, pick the withdrawal day and sign. Do it at least 48 hours before your draft day.',
     labsLine(t),
     /* every link from the call is in the recap (Jesse, 24 Oct): finding a doctor and a dentist, by the services chart */
     (function(){ var P=reviewProducts(t); return (P.afc||P.his)?'Find a doctor in your network (First Health): '+NET_SEARCH.fh.url+' — at the front desk, say you’re on the First Health network. How to search, in a short video: '+NET_SEARCH.fh.video:''; })(),
@@ -7273,7 +7295,7 @@ function triadFlowOn(t){ return TRIAD_FLOW_ON&&!!t&&effCfg(t).base==='triad'&&po
 var TRIAD_SBC={'1000':'1IsUaoaOEElitukIQUYrAHFaFtgM-avdO','1500':'186pV59okJdncrf7zUrP54Wh9roXH8FiW','2500':'1HT8SuqRo1UFiaMYcZRMpD-PI36cCCnWA','3500':'1hHuKCkPIS1mBys4rS9DiEYmkFbaTFvCh',
   '5000':'156zWvClgAKPSAZnv9sBCyOR2mbCH4RFS','7350':'1CIuu6xraUavC04XPNPrCVpE4aFcBiuK0','3500 HSA':'1z9D03OgdLOvFUtUB0X7QPCuyE9XNnUmC','5000 HSA':'1ZseyFYd7EPOxzEyJrKTgamlIpwPf2RjA'};
 var TRIAD_FORMULARY='1DmTwOw1re4DOU43LhSb-UmvRZPcKYrjC', TRIAD_FORMULARY_SUM='1z7kAij9QS6LE21_wd4hJ_d75zUkccho5';
-var TRIAD_AGENT={uw:'1YNYvHZ4Mb9X_JnjWg5yKN9zcsBcOp1Op',hq:'16hY4PhI1Z0uiERFlZdp9SdGQVwiFRMvN',rates:'1lKxUiOur10YonLnaZhOgKvuNbTPdgR6S',rates27:'1TFVtZaD59iHWnOQ8VnYHhezFUv2iX4Jc'};   /* rates27: Classic_Triad_2027_Rate_Guide.pdf (Carrier Library, Triad Cigna/_agent-guides) */   /* private - agent only */
+var TRIAD_AGENT={uw:'1YNYvHZ4Mb9X_JnjWg5yKN9zcsBcOp1Op',hq:'16hY4PhI1Z0uiERFlZdp9SdGQVwiFRMvN',rates:'1lKxUiOur10YonLnaZhOgKvuNbTPdgR6S',rates27:'1TFVtZaD59iHWnOQ8VnYHhezFUv2iX4Jc'};   /* rates27: Classic_Triad_2027_Rate_Guide.pdf (Carrier Library, Triad-Cigna _agent-guides) */   /* private - agent only */
 var TRIAD_EIN_URL='https://www.irs.gov/businesses/small-businesses-self-employed/get-an-employer-identification-number';
 var TRIAD_PROVIDER_URL='https://hcpdirectory.cigna.com/web/public/consumer/directory';
 /* Provider search per network, each with Jesse's how-to video (Jesse, 20 Nov 2026; every link checked 200 that day).
@@ -7302,7 +7324,7 @@ function triadPlanOf(t){ return String(effCfg(t).triadPlan||'7350'); }
 function triadIsHsa(t){ return /HSA/.test(triadPlanOf(t)); }
 /* One SBC line for the chosen plan, in-network part only ("$3,500/individual or $7,000/family in network; ..." -> before ';') */
 function triadVal(t,re,full){ var d=BEN_DATA.triad; if(!d){ benLoadSafe('triad').then(function(x){ if(x) triadRerender(); }); return '…'; }
-  var key='Triad Cigna '+triadPlanOf(t), v='';
+  var key='Triad-Cigna '+triadPlanOf(t), v='';
   (d.brochures||[]).forEach(function(b){ (b.sections||[]).forEach(function(s){ (s.rows||[]).forEach(function(r){ if(!v&&re.test(r.label)) v=(r.values||{})[key]||''; }); }); });
   return full?v:String(v).split(';')[0].replace(/\s*in network$/,'').trim(); }
 function triadRerender(){ if(S.step==='present') renderPresent(); else if(S.step==='enroll') renderEnroll(); else if(S.step==='review') renderReview(); }
@@ -7483,7 +7505,7 @@ function triadPresentHTML(t){ var first=triadFirst(), plan=triadPlanOf(t), ded=t
   var pages=[
    {t:'Why this plan',h:triadSay('“'+esc(first)+', this is real major medical. It’s a PPO on the <b>Cigna network</b> — doctors, specialists and hospitals across the country — with an <b>unlimited lifetime benefit</b> and a hard ceiling on what you can spend in a year: <b>'+esc(oop)+'</b>. Once you hit that, covered in-network care is paid in full for the rest of the year.”')
       +triadDo('It’s <b>Minimum Essential Coverage</b> and meets <b>Minimum Value</b> — both say “Yes” on the plan summary. That answers an HRA, a visa or a divorce decree that requires real coverage, and no fixed-benefit plan can say it.')
-      +triadDo('<b>Say it right:</b> Cigna is the <i>network</i>. The plan is a self-insured group plan run by Triad through USA Health Plans — never call Cigna the insurance company.')},
+      +triadDo('<b>Say it right:</b> Cigna is the <i>network</i>. The plan is a self-insured group plan set up through USA Health Plans and called Triad-Cigna — never call Cigna the insurance company.')},
    {t:'How it works',h:triadSay('“From day one you have: a <b>'+esc(cp(pc))+'</b> copay for your regular doctor, <b>'+esc(cp(sp))+'</b> for a specialist, and <b>'+esc(cp(uc))+'</b> at urgent care. Preventive care in network is totally free.”')
       +triadSay('“For the big things — a hospital stay, surgery, an MRI, the ER — you pay the <b>'+esc(ded)+'</b> deductible first, then '+restTxt+', up to the '+esc(oop)+' cap.”')
       +triadDo('<b>The calendar trap — say it now, not after:</b> the deductible and the cap run January 1 to December 31, whatever the start date — the plan summary’s own header reads <b>“Coverage Period: 01/01/2026 – 12/31/2026”</b>; show them. Starting mid-year means a full deductible for part of a year, then another in January. A November start can mean two full deductibles inside two months.')},
@@ -7509,7 +7531,7 @@ function triadPresentHTML(t){ var first=triadFirst(), plan=triadPlanOf(t), ded=t
       return qa('Is the deductible per person, or for all of us?','There’s an individual amount and a family amount: <b>'+esc(dIn)+'</b> in network.'+(householdKey()==='i'?'':' How the two work together is on page 1 of the plan summary — show it rather than guess.'))
        +qa('Do I need a referral to see a specialist?',/^no/i.test(ref)?'No. Go straight to any Cigna PPO specialist.':esc(ref))
        +qa('Can I see a doctor out of network?','Yes, but it costs more: the out-of-network deductible is <b>'+esc(dOut)+'</b>, then '+esc(String(oon).replace(/^Deductible, then /i,'').replace(/\s*subject to Plan.s allowable fee/i,''))+' — but out of network the plan works from its own allowed fee, so ask the office what they’ll charge first. Preventive care is only covered in network.')
-       +qa('So is Cigna my insurance company?','Cigna is the <b>network</b> — the doctors and hospitals. The plan itself is a self-insured group plan run by Triad through USA Health Plans.')
+       +qa('So is Cigna my insurance company?','Cigna is the <b>network</b> — the doctors and hospitals. The plan itself is a self-insured group plan set up through USA Health Plans and called Triad-Cigna.')
        +qa('Will the price change after I apply?','The final rate is set when you’re approved. We quoted '+fmt2(prem)+'/mo; it can land between '+fmt2(Math.max(0,prem-r))+' and '+fmt2(prem+r)+(triadWideRange(t)?', and the '+esc(plan)+' plan can move further':'')+'. You see it before you sign.')
        +qa('Can I add my spouse or kids later?','Only with a qualifying life event — marriage, a birth, losing other coverage. Otherwise add them now.')
        +qa('Can I use my own pharmacy?','If it’s in network, yes. Out-of-network pharmacies aren’t covered.')
@@ -7569,7 +7591,7 @@ function blPresentHTML(t){ var first=triadFirst(), c=effCfg(t), prem=triadPremiu
       todo('<a href="https://www.cigna.com/" target="_blank" rel="noopener">cigna.com ↗</a> → Provider Directory → <b>Employer or School</b> → enter the ZIP → search → <b>Continue as Guest</b> → Continue → <b>PPO, Choice Fund PPO</b>. These are the brochure’s own steps.')
       +todo('Out of network: the same copay <b>plus 40%</b>, with its own $2,500 deductible. Our Live Doc telemedicine is in network only.')
       +todo('Their card will say <b>“AmeriBenefit Plan”</b>, not Cigna or Bright Life (from 1 November). Claims still go through Cigna. Tell them now so the card isn’t a surprise.')),
-   {t:'Prescriptions',h:say('“Generic drugs are <b>$0</b> through their pharmacy partner, Verus, and the deductible doesn’t apply: your first 30-day fill is at a pharmacy, then they come by mail, 90 days at a time.”')+todo('Confirmed by Jesse, 24 Nov, from the AmeriBenefit SBCs for PPO Copay 1250/2200/3500 (p.2) and the VL Plan Document (p.5): generics $0 on every Bright Life plan, brand drugs not covered.')
+   {t:'Prescriptions',h:say('“Generic drugs are <b>$0</b> through their pharmacy partner, Verus, and the deductible doesn’t apply: your first 30-day fill is at a pharmacy, then they come by mail, 90 days at a time.”')+todo('Confirmed 24 Nov from the AmeriBenefit SBCs for PPO Copay 1250/2200/3500 (p.2) and the VL Plan Document (p.5): generics $0 on every Bright Life plan, brand drugs not covered.')
       +say('“Brand-name and specialty drugs aren’t covered by this plan. If you’re ever prescribed one, they have a <b>patient assistance program</b> that helps you get it directly from the drug maker, which can save you a lot out of pocket.”')
       +todo('If a client pushes back: even paying something like $50 a month out of pocket for a brand drug, the deductible they’re no longer carrying usually saves them far more over the year.')
       +(meds.length?todo('Check each one now: '+meds.map(esc).join(', ')+'. Any brand-only or specialty drug goes through the patient assistance program, not the plan — say so before they sign. <b>GLP-1s aren’t covered.</b>'):todo('No medications on the Intake. Ask once more: brand-name and specialty drugs aren’t covered, and GLP-1s aren’t covered.'))
@@ -7893,8 +7915,8 @@ function renderCarrierStrip(){ var hosts=['carrierStrip','carrierStripQ'].map($)
   var v; try{ v=csVerdicts(); }catch(e){ console.error('carrier strip',e); return; }
   var pill=function(k,name,c){ return '<button type="button" class="cs-pill '+c.lvl+(CS_OPEN===k?' open':'')+'" data-cs="'+k+'"><i></i><b>'+name+'</b><small>'+csWord(c)+'</small></button>'; };
   var route=csRoute(v), rt=route?'<div class="cs-route">→ '+esc(route)+(S.csRouted?' <b>The packages start on the Triad-Cigna PPO</b> — Lineup “Manhattan only” puts them back.':'')+'</div>':'';
-  var html='<div class="cs-row"><span class="cs-lbl">Would they take them?</span>'+pill('ml','ManhattanLife',v.ml)+pill('cg','Triad-Cigna PPO',v.cg)+pill('bl','Bright Life',v.bl)
-    +((v.ml.lvl==='red'&&v.cg.lvl==='red'&&v.bl.lvl==='red')||amerusOn()?'<button type="button" class="cs-pill am'+(CS_OPEN==='am'?' open':'')+(amerusOn()?' on':'')+'" data-cs="am"><i></i><b>Amerus available</b><small>'+(amerusOn()?'✓ on the Quote':'guaranteed issue')+'</small></button>':'')   /* Jesse, 6 Dec: all three red -> a fourth bubble */
+  var html='<div class="cs-row"><span class="cs-lbl">Would they take them?</span>'+pill('ml','ManhattanLife',v.ml)+pill('bl','Bright Life',v.bl)+pill('cg','Triad-Cigna PPO',v.cg)
+    +((agentExp()&&v.ml.lvl==='red'&&v.cg.lvl==='red'&&v.bl.lvl==='red')||amerusOn()?'<button type="button" class="cs-pill am'+(CS_OPEN==='am'?' open':'')+(amerusOn()?' on':'')+'" data-cs="am"><i></i><b>Amerus available</b><small>'+(amerusOn()?'✓ on the Quote':'guaranteed issue')+'</small></button>':'')   /* Jesse, 6 Dec: all three red -> a fourth bubble */
     +'{GAP}</div>'+rt
     +(CS_OPEN?'<div class="cs-panel">'+csPanel(CS_OPEN,v)+'</div>':'');
   var gap=v.gaps.length?'<span class="cs-gap">'+esc(v.st)+': ManhattanLife doesn’t sell '+esc(v.gaps.join(', '))+'</span>':'';   /* Jesse, 27 Oct: state gaps belong on the Quote, not the Intake */
@@ -8044,7 +8066,7 @@ function triadReviewHTML(t){ var first=triadFirst(), plan=triadPlanOf(t), st=tri
       +triadDo('Nothing on the card until it arrives? The plan is the plan from the effective date — the office can still verify them. Call or text if an office needs help.')},
    {t:'Open',h:triadSay('“'+esc(first)+', you’re approved — your plan starts <b>'+esc(st.eff?revLong(st.eff):'on your effective date')+'</b>. I’m your agent, and I’ve got your back for as long as you have it. Fifteen minutes, and you’ll know how to use it before you need it.”')
       +triadSay('“You’ll hear from the plan directly. <b>'+T.n+'</b> runs it — claims, eligibility and member services — and your ID card and plan documents live with them.”')
-      +triadDo('Cigna is the <b>network</b>, not the insurer: Classic Triad is a self-insured group plan set up through their own business. Say it now — it’s the thing people get wrong at the front desk.')},
+      +triadDo('Cigna is the <b>network</b>, not the insurer: Triad-Cigna is a self-insured group plan set up through their own business. Say it now — it’s the thing people get wrong at the front desk.')},
    {t:'Your card & portal',h:(T.portal?triadSay('“Let’s get you into the '+T.n+' member portal. There’s no password: you type the email you enrolled with, they email you a code, you type the code in.”')+triadDo('Use the <b>same email they enrolled with</b>'+((S.intake||{}).email?' (<b>'+esc(S.intake.email)+'</b> on the Intake)':'')+' — a different one won’t find the record. Inside: save the digital ID card to their phone, download their benefit summary, check every dependent is listed.')
         :triadSay('“Your member card should be with you'+(st.member?' — member ID <b>'+esc(st.member)+'</b>':'')+'. The plan’s contact is '+T.n+', '+T.ph+'.”'))
       +triadSay('“Photograph the card, front and back, and keep it on your phone. Every number that matters is on it — and the card is always the authority, over anything I tell you.”')
@@ -8062,12 +8084,12 @@ function triadReviewHTML(t){ var first=triadFirst(), plan=triadPlanOf(t), st=tri
    {t:'How it works',long:'How the plan works',h:triadSay('“Your deductible is <b>'+esc(ded)+'</b> and your cap is <b>'+esc(oop)+'</b>. Both reset on <b>January 1</b>, whatever month you started.'+(fam?' And the deductible is <b>embedded</b>: no one person in the house pays more than the individual deductible — the family number is a total across everyone, not a wall each of you climbs.':'')+'”')
       +triadSay('“Preventive care — your physical, screenings — is <b>100% in network</b>. And anything you already had is covered from day one; there’s no waiting period.”')
       +(fam?triadDo('Maternity is covered for a spouse on the plan, but <b>not for a child dependent</b>. Raise it if it matters to this household.'):'')+triadTick('ded','Explained the deductible, the reset and preventive care')},
-   {t:'Dental & extras',h:(dn==='dvh'?triadDo('<b>ManhattanLife DVH Select</b> — its own policy, separate from Triad. Preventive from day one; Careington network (800-290-0523): “do you take Careington?” Ortho pays from year two, hearing after 12 months, frames after 6.'):'')
+   {t:'Dental & extras',h:(dn==='dvh'?triadDo('<b>ManhattanLife DVH Select</b> — its own policy, separate from Triad-Cigna. Preventive from day one; Careington network (800-290-0523): “do you take Careington?” Ortho pays from year two, hearing after 12 months, frames after 6.'):'')
       +(dn==='sparkle'?triadDo('<b>Sparkle Care</b> dental — Cigna dental network with DenteMax behind it, no waiting periods. Coverage grows over the first three years; prior dental doesn’t carry over. Before major work: a pre-treatment estimate first.'):'')
       +(az?triadDo('<b>Amaze</b> — everyday care: a clinician by call, video or message, no fee per visit, one price for the household. Not insurance. Member support (720) 575-6614 can check a medication against the RxValet list.'):'')
       +(bus.length?triadSay('“And here’s what pays <i>you</i> when the deductible hits:”')+'<ul class="trd-bus">'+bus.map(function(x){ return '<li><b>'+esc(x.name)+'</b><br>'+x.b+'</li>'; }).join('')+'</ul>'
-        +triadDo('<b>How they claim:</b> the Triad plan pays the doctor and hospital; the ManhattanLife plans pay <i>them</i>, only when they file — itemised bill and discharge papers, at clients.manhattanlife.com or the Easy Upload app.'):'')
-      +(!dn&&!az&&!bus.length?triadDo('Nothing else in this package. Dental isn’t part of Triad — it’s always a separate choice.'):'')+triadTick('bus','Walked through the extras and how to claim')},
+        +triadDo('<b>How they claim:</b> the Triad-Cigna plan pays the doctor and hospital; the ManhattanLife plans pay <i>them</i>, only when they file — itemised bill and discharge papers, at clients.manhattanlife.com or the Easy Upload app.'):'')
+      +(!dn&&!az&&!bus.length?triadDo('Nothing else in this package. Dental isn’t part of Triad-Cigna — it’s always a separate choice.'):'')+triadTick('bus','Walked through the extras and how to claim')},
    {t:'Close',h:triadSay('“If anything changes — a new address, a marriage, a baby, a child aging off, a change in your business, a move to another state — tell me first. Some of those have deadlines.”')
       +triadSay('“A bill that looks wrong, a claim that stalled, a denial, an office that says they don’t take it — call or text me. That’s what I’m for, and it costs you nothing. I’ll check in through the year, and we’ll review everything together once a year.”')},
    {t:'Send it in writing',h:revSendHTML('triad')}];
@@ -8093,7 +8115,7 @@ function triadEmail(t){ var first=triadFirst(), plan=triadPlanOf(t), st=triadSta
    +'FINDING A DOCTOR\n'+TRIAD_PROVIDER_URL+'\n'+NET_SEARCH.cigna.how+' Then pick "PPO, Choice Fund PPO". Search by the practice name, not the address, and ask the office to verify your eligibility before your first visit.\nHow to search, in a short video: '+NET_SEARCH.cigna.video+'\n\n'
    +'YOUR DOCUMENTS\nPlan summary: '+triadDrive(TRIAD_SBC[plan]||TRIAD_SBC['3500'])+'\nFormulary (summary): '+triadDrive(TRIAD_FORMULARY_SUM)+'\nFormulary (full): '+triadDrive(TRIAD_FORMULARY)+'\n\n'
    +'YOUR CARE CARD\nYour doctors and the plan’s numbers on one card — open it on your phone or print it: '+careCardLink()+'\n'
-   +(dn==='dvh'?'\nDENTAL — ManhattanLife DVH Select\nIts own policy, separate from Triad. Preventive care starts now. Dentists are on the Careington network — ask “do you take Careington?” (Careington 800-290-0523). ID cards and claims: clients.manhattanlife.com, 1-800-669-9030. Find a dentist: https://manhattanlife.solutionssimplified.com/\n':'')
+   +(dn==='dvh'?'\nDENTAL — ManhattanLife DVH Select\nIts own policy, separate from Triad-Cigna. Preventive care starts now. Dentists are on the Careington network — ask “do you take Careington?” (Careington 800-290-0523). ID cards and claims: clients.manhattanlife.com, 1-800-669-9030. Find a dentist: https://manhattanlife.solutionssimplified.com/\n':'')
    +(dn==='sparkle'?'\nDENTAL — Sparkle Care\nNo waiting periods, on the Cigna dental network with DenteMax behind it. Coverage grows over your first three years. Before a crown or an implant, have the office send a pre-treatment estimate — and send it to me.\n':'')
    +(az?'\nAMAZE — YOUR EVERYDAY CARE\nA clinician by call, video or message, any hour, no fee per visit, one price for the household. It isn’t insurance — it sits next to your plan for the everyday things. Member support: (720) 575-6614.\n':'')
    +(bus.length?'\nYOUR DEDUCTIBLE BUSTERS (ManhattanLife — these pay you directly)\n'+bus.map(function(x){ return '• '+x.name+': '+revYou(x.b); }).join('\n')+'\nThey pay only when you file: keep the itemised bill and the discharge papers, then file at clients.manhattanlife.com or send them to me and I’ll help.\n':'')
@@ -8114,6 +8136,7 @@ function blIsPhcs(t){ return /^VL/.test(blPlanOf(t)); }
 function blWait90(t){ return /^(PPO 1250|HSA 5500|HSA 8500)$/.test(blPlanOf(t)); }
 /* Bright Life can still decline up to 3 days before the start date (Enroll): until then the email says so */
 function blNotFinal(){ var d=revUsDate(triadState().bl_eff); if(!d) return true; var cut=new Date(d); cut.setDate(cut.getDate()-3); return new Date()<cut; }
+var BL_PRECERT=['Any hospital stay','CT, PET, MRI and MRA scans','Outpatient surgery','Home health, skilled nursing and hospice','Medical equipment over $500','Chemotherapy and radiation','Sleep studies','Prosthetics and orthotics','Therapy: chiropractic, cardiac, physical, occupational and speech'];   /* Bright Life plan documents (PPO, VL, MM: same wording), 11 Dec */
 function blReviewHTML(t){ var first=triadFirst(), plan=blPlanOf(t), st=triadState(), c=effCfg(t), x=blExtras(c), dn=revDental(t), bus=blBusters(t), em=(S.intake||{}).email||'', phcs=blIsPhcs(t), n=netOf(t)||NET_SEARCH.cigna;
   var pages=[
    {t:'Before you dial',h:triadDo('The acceptance, start date, premium and member ID go in the panel above — they lock into the client file and fill the email and the text.')
@@ -8121,6 +8144,10 @@ function blReviewHTML(t){ var first=triadFirst(), plan=blPlanOf(t), st=triadStat
       +(blNotFinal()?'<div class="trd-stop" style="background:#fff8ec;border-color:#e8c98a;color:#6b4a07">Bright Life can still decline up to <b>3 days before the start date</b>. Until then, don’t tell them they’re covered — the email says it isn’t final yet.</div>':'')},
    {t:'Open',h:triadSay('“'+esc(first)+', you’re in — your plan starts <b>'+esc(st.bl_eff?revLong(st.bl_eff):'on your start date')+'</b>. I’m your agent, and I’ve got your back for as long as you have it. Fifteen minutes, and you’ll know how to use it before you need it.”')
       +triadSay('“Here’s what you’ll hear from Bright Life: your <b>Employee Wellness Hub</b> login the day before you start — your ID cards and plan documents are in there — then your printed cards about 10 to 14 days later. Until they come, the digital card in the Hub is the same card, and you’re already loaded with Cigna, so an office can verify you.”')},
+   {t:'First 3 days',long:'The first days — what they have to finish',h:triadSay('“Two things have a deadline. Your <b>onboarding papers</b>, the I-9 and the W-4, have to be done <b>within 3 days of your start date</b>. And you have to <b>sign up for ADP</b>: that’s how you get paid for the activities, and it’s part of being on the plan. Both links are in your welcome email.”')
+      +triadDo('<b>Within 5 days of applying:</b> Bright Life gets in touch only if there’s a problem. <b>The day before the start:</b> the welcome email. <b>Within 3 days after:</b> I-9 and W-4. <b>10–14 days after:</b> the printed card.')
+      +triadDo('Stuck on the papers: <b>admin@lifexresearch.com</b>. Can’t log in: <b>help@lifexresearch.com</b>. Either one: <b>866-844-0562</b>.')
+      +triadTick('bl_onb','I-9 and W-4 done, or they know the 3-day deadline')+triadTick('bl_adp','Signed up for ADP')},
    {t:'The job keeps it',long:'The job is what keeps the coverage',h:triadSay('“This plan comes through a job. You’re now a part-time W-2 <b>Wellness Associate</b> with Bright Life Health &amp; Wellness, and that’s what makes you eligible.”')
       +triadSay('“Each month you’ll get an email or text inviting you to short activities in the Hub — surveys, videos, quizzes, logging vitals. Each is fifteen minutes or less, and they pay <b>$40 an hour</b>, pro-rata. Doing them keeps your status, and your coverage, active.”')
       +triadSay('“And the premium has to be paid on time — it’s drafted on the <b>15th</b> of each month. A late premium can mean the coverage lapses. If money’s tight one month, call me <i>before</i> the date, not after.”')
@@ -8132,6 +8159,7 @@ function blReviewHTML(t){ var first=triadFirst(), plan=blPlanOf(t), st=triadStat
       +triadDo('Hub not live yet (it opens the day before the start)? Have them do it that day and text you when it’s done. A card that’s wrong or missing: a ticket at the <a href="'+BL_SUPPORT+'" target="_blank" rel="noopener">Bright Life Support Hub ↗</a> — and tell you.')
       +triadTick('bl_hub','Hub activated + ID card saved')+triadTick('bl_hra','Health Risk Assessment done (or started)')},
    {t:'The one rule',h:triadSay('“Before any <b>surgery or advanced imaging</b> — an MRI, a CT, a PET — have the doctor’s office call the approval number on your ID card. Get the approval first, every time. Care that should have been approved and wasn’t is exactly where a bill becomes yours.”')
+      +triadDo('<b>Needs approval first</b> (plan document): '+esc(BL_PRECERT.join(' · '))+'. Without it the plan can cut the benefit by <b>50%</b> or deny the claim. Emergencies: go. If they’re admitted, the plan is told within 48 hours or the next business day.')
       +(blWait90(t)?triadSay('“One more: on your '+esc(plan)+' plan, <b>elective surgery has a 90-day waiting period</b> from your start date.”'):'')
       +triadDo('Not sure who to call: Bright Life, <b>844-500-8729</b> — then call you.')+triadTick('bl_rule','Explained the approval rule')},
    {t:'Doctors & Our Live Doc',h:triadSay('“Your 24/7 doctor is <b>Our Live Doc</b>: 940-548-3362 — 940-LIVEDOC. Unlimited, $0, the whole family, any hour, and they can send a prescription to your pharmacy. Behavioral health is 866-890-3741. Save it now as <i>Our Live Doc — 24/7 doctor</i>.”')
@@ -8161,6 +8189,7 @@ function blEmail(t){ var first=triadFirst(), plan=blPlanOf(t), st=triadState(), 
    +'• Your Employee Wellness Hub login, the day before you start. Your ID cards, plan documents and monthly activities are all in there.\n'
    +'• Your printed cards, about 10–14 days after that. Until then, the digital card in the Hub is the same card'+(phcs?'.':' — and you’re already loaded with Cigna, so a doctor’s office can verify you.')+'\n'
    +'• Each month, an email or text inviting you to that month’s activities.\n\n'
+   +'YOUR FIRST 3 DAYS — these have a deadline\n• Finish your onboarding papers (I-9 and W-4) within 3 days of your start date. The link is in your welcome email. Help: admin@lifexresearch.com or 866-844-0562.\n• Sign up for ADP from that same email. It’s how you’re paid for your activities, and it’s required.\n\n'
    +'HOW YOUR PLAN WORKS\nYou’re now a part-time W-2 Wellness Associate with Bright Life Health & Wellness, and that job is what makes you eligible for your Health Shield '+plan+' plan. Two things keep it active:\n'
    +'• Do the short monthly activities in the Hub — 15 minutes or less each, paid at $40 an hour, pro-rata. Only you can do them; a spouse can’t do them for you.\n'
    +'• Pay the premium on time — it’s drafted on the 15th of each month. A late premium can mean the coverage lapses. If money’s tight one month, call me before the date, not after.\n\n'
@@ -8169,7 +8198,7 @@ function blEmail(t){ var first=triadFirst(), plan=blPlanOf(t), st=triadState(), 
    +'2. Save Our Live Doc: 940-548-3362 (940-LIVEDOC) — your 24/7 doctor, $0, the whole family. Behavioral health: 866-890-3741.\n'
    +'3. Do the Health Risk Assessment in the Hub. It takes under 15 minutes and counts as your first monthly activity.\n'
    +'4. '+(phcs?'Save the claims number from your ID card as “my health plan claims”.':'Save Marpai, your claims administrator: 844-573-3322, as “my health plan claims”.')+'\n\n'
-   +'THE ONE RULE\nBefore any surgery or advanced imaging (MRI, CT, PET), have the doctor’s office call the approval number on your ID card. Get the approval first, every time. Not sure who to call? Bright Life: 844-500-8729 — then call me.\n'
+   +'THE ONE RULE\nBefore any surgery or advanced imaging (MRI, CT, PET), have the doctor’s office call the approval number on your ID card. Get the approval first, every time. Not sure who to call? Bright Life: 844-500-8729 — then call me.\nThese all need approval first:\n'+BL_PRECERT.map(function(z){ return '• '+z; }).join('\n')+'\nWithout it, the plan can cut what it pays by 50% or deny the claim. In an emergency, go: if you’re admitted, the plan has to be told within 48 hours or by the next business day.\n'
    +(blWait90(t)?'On your '+plan+' plan, elective surgery has a 90-day waiting period from your start date.\n':'')+'\n'
    +'FINDING A DOCTOR — '+n.name+'\n'+n.url+'\n'+(n.how?n.how+' ':'')+'Here’s a short video showing how: '+n.video+'\n'
    +(phcs?'Ask an office about the network on your card, not about Bright Life — most front desks have never heard of the plan.\n':'Ask an office “do you take Cigna PPO?” — not Bright Life; most front desks have never heard of the plan. Have them verify your eligibility at provider.brightlifehw.com or with Marpai before you book.\n')
@@ -8220,7 +8249,7 @@ function amReviewHTML(t){ var first=triadFirst(), R=reviewState(), eff=R.eff?rev
       +triadSay('“Your plan works on <b>copays</b>: you meet the $500 deductible, then pay a set amount for most things — and preventive care and generic prescriptions are <b>$0</b> from day one. Your ID card and plan paperwork come from the plan.”')
       +triadDo('Say it plainly: Amerus Summit is a <b>group health plan</b> set up through a business association and run by a third-party administrator — not state-filed major medical. <b>First Health</b> is the network, not the insurer.')},
    {t:'Your card',h:triadSay('“When your ID card comes, photograph both sides and keep it in your phone. Every number a doctor’s office needs is on it, and so is your deductible. Save member services while you’re there: <b>'+AM_TEL.ms+'</b>. If the number on the card is different, the card wins.”')
-      +triadTick('am_card','Explained the ID card and saved member services')},
+      +triadDo('<b>The W-9:</b> they sign and return it within 30 days of enrolling, to stay eligible. Check it’s done.')+triadTick('am_card','Explained the ID card and saved member services')+triadTick('am_w9','W-9 signed and returned')},
    {t:'The one rule',long:'Get it approved first — the one rule',h:triadSay('“This is the part of the plan that costs people money, and it’s entirely avoidable. These all have to be <b>approved before they happen</b>:”')+li(AM_PRECERT)
       +triadSay('“The doctor’s office makes the call — <b>'+AM_TEL.pc+'</b>. Ask them every time: <i>have you got the approval yet?</i> On this plan, going ahead without one isn’t a reduced benefit — <b>the claim can be denied outright</b>, and a <b>$500 penalty</b> can apply on top.”')
       +triadSay('“Emergencies never need approval first — go. If you’re admitted, the plan has to be told within <b>48 hours</b>. And a claim has to be filed within <b>180 days</b>; if an office is slow, send it to me and I’ll chase them.”')
@@ -8242,7 +8271,9 @@ function amReviewHTML(t){ var first=triadFirst(), R=reviewState(), eff=R.eff?rev
    {t:'Dental & extras',h:(dn==='dvh'?triadDo('<b>ManhattanLife DVH Select</b> — its own policy. Preventive from day one; Careington network (800-290-0523). Ortho from year two, hearing after 12 months, frames after 6.'):dn==='sparkle'?triadDo('<b>Sparkle Care Dental</b> — its own plan, through USA Health Plans.'):'')
       +(bus.length?triadSay('“And here’s what pays <i>you</i> when the copays hit:”')+'<ul class="trd-bus">'+bus.map(function(z){ return '<li><b>'+esc(z.name)+'</b><br>'+z.b+'</li>'; }).join('')+'</ul>'
         +triadDo('<b>How they claim:</b> the Amerus plan pays the doctor and hospital; the ManhattanLife plans pay <i>them</i>, only when they file — itemised bill and discharge papers, at clients.manhattanlife.com or the Easy Upload app.'):'')
-      +(!dn&&!bus.length?triadDo('Nothing else in this package.'):'')+triadTick('bus','Walked through the extras and how to claim')},
+      +(amazeIn(t)?triadDo('<b>Amaze is in this package.</b> Check they’ve signed up with your link and have the app: a doctor by call, video or message, no fee per visit. Not insurance.')+triadTick('am_amz','Amaze: signed up and the app is on their phone')
+        :triadDo('<b>Do they have Amaze as an add-on?</b> Ask. This plan counts visits, and Amaze visits don’t use one up. If they have it, make sure the app is on their phone. If not, it’s $'+AMAZE_MO+' a month for the household.')+triadTick('am_amz','Asked about Amaze'))
+      +(!dn&&!bus.length&&!amazeIn(t)?triadDo('Nothing else in this package.'):'')+triadTick('bus','Walked through the extras and how to claim')},
    {t:'Close',h:triadSay('“Claims, eligibility and benefit questions go to member services, <b>'+AM_TEL.ms+'</b> — or the number on your card. Approvals: <b>'+AM_TEL.pc+'</b>. Billing, an address change, adding or removing someone, or cancelling goes through enrollment — call me and I’ll handle it with you.”')
       +triadSay('“A new address, a marriage, a baby, a child aging off, moving state — tell me as soon as you know; some of those have deadlines. And anything that isn’t getting solved — call or text me. I’ll check in through the year, and we’ll review everything together once a year.”')},
    {t:'Send it in writing',h:revSendHTML('am')}];
@@ -8273,6 +8304,7 @@ function amEmail(t){ var first=triadFirst(), R=reviewState(), eff=R.eff?revLong(
    +'NOT COVERED\n'+AM_NOT.map(function(x){ return '• '+x; }).join('\n')+'\nIf dialysis, a transplant or fertility treatment is anywhere in your picture, tell me now.\n\n'
    +(sbc?'YOUR DOCUMENTS\nYour summary of benefits: '+sbc+'\n\n':'')
    +'YOUR CARE CARD\nYour doctors and the plan’s numbers on one card — open it on your phone or print it: '+careCardLink()+'\n'
+   +(amazeIn(t)?'\nAMAZE — your doctor any time\nBy call, video or message, with no fee per visit, and it doesn’t count against your plan’s limits. Get the app: https://onelink.to/amazehealth. It isn’t insurance. In an emergency, call 911.\n':'')
    +(dn==='dvh'?'\nDENTAL — ManhattanLife DVH Select\nIts own policy. Preventive care starts now. Dentists are on the Careington network — ask “do you take Careington?” (Careington 800-290-0523). ID cards and claims: clients.manhattanlife.com, 1-800-669-9030.\n':'')
    +(bus.length?'\nWHAT PAYS YOU (ManhattanLife — these pay you directly)\n'+bus.map(function(z){ return '• '+z.name+': '+revYou(z.b); }).join('\n')+'\nThey pay only when you file: keep the itemised bill and the discharge papers, then file at clients.manhattanlife.com or send them to me and I’ll help.\n':'')
    +(reviewLink()?'\nHOW TO USE YOUR PLAN — bookmark this page\n'+reviewLink()+'\n':'')
@@ -8479,7 +8511,7 @@ var NEWS=[
   ['Their reason','If the why box on the Intake is empty, the page shows one red box: <b>Their reason is missing — click here to add it</b>. It takes you to the box and straight back.'],
   ['Bonus benefits, continued','The Rx Valet tip box is gone, and the Direction Rx note sits at the bottom of the page.'],
   ['Your savings &amp; living benefits','The two living-benefits pages are now one. It opens with what they save against today’s plan and the marketplace plan you looked up. It shows only when living benefits are on the package, or when the saving is $100 a month or more (so there’s room to offer them). Otherwise Present goes straight to the close.'],
-  ['One close','<b>The close</b> is Kyle’s next-step line, ending: “If approved, we set your start date, send your welcome packet and do your benefits review. I’ll pull that up now and we’ll see if we can get you qualified. If we’re approved, when would you like your coverage to start?”']]},
+  ['One close','<b>The close</b> is the next-step line, ending: “If approved, we set your start date, send your welcome packet and do your benefits review. I’ll pull that up now and we’ll see if we can get you qualified. If we’re approved, when would you like your coverage to start?”']]},
  {d:'2026-12-04',t:'Screenshots in the client file, recent clients, and save reminders',h:[
   ['Screenshots','The Intake has 📎 boxes under Prescriptions, Preferred Doctors and ACA status, and in Budget &amp; Notes at the end of the Intake (Other). Quote. Take a screenshot, click the box and paste, or drag a file in. Up to 8 per client, kept with the client and in their file when you save it. The <b>?</b> shows how to take a screenshot on a Mac, a Windows PC, a Chromebook or a phone.'],
   ['Screenshots on the client screen','When you present, the client screen shows them as small pictures in the corner of the page: doctors, prescriptions and anything else on the Coverage page, the marketplace quote on the Today page. Nothing shows when there’s no screenshot. Tap one to see it full size on the window you’re sharing, or click its thumbnail in your Client screen bar to open it big on their screen. Prescription screenshots go on the Coverage page but start unticked: tick one under <b>What to show</b> to put it on their screen. Untick anything you don’t want shown. Never in an email or a printout.'],
@@ -8516,7 +8548,7 @@ var NEWS=[
   ['Setup','Setup is laid out in titled cards. New: your virtual meeting link and invite text (any tool: Zoom, Meet, CrankWheel), and the rail’s <b>Copy meeting invite</b> fills it in for the open client. Your photo and logo upload here for the client screen.'],
   ['EasyCare2go','The ManhattanLife Rx and telehealth link now goes to the EasyCare2go activation page.']]},
  {d:'2026-11-18',t:'Triad-Cigna now quotes the rate book the enrollment cart charges',h:[
-  ['The 1099 book','Triad-Cigna prices come from the 2027 “Classic Triad – 1099” rate guide, the one the USA Health Plans enrollment cart actually charges. A family of five aged 18–39 on the 7350 plan is $1,792.98, matching a live cart, against the $1,683.15 we showed before.'],
+  ['The 1099 book','Triad-Cigna prices come from the 2027 Triad-Cigna 1099 rate guide, the one the USA Health Plans enrollment cart actually charges. A family of five aged 18–39 on the 7350 plan is $1,792.98, matching a live cart, against the $1,683.15 we showed before.'],
   ['Higher on every plan','The book we used before was 2.5% to 35% low, most on the richest plans: the 1000 Copay family plan at 60–64 is $824.84 a month more. Benefits, deductibles and copays are unchanged; only the premium moved.'],
   ['Effective dates before 1 December','An Intake effective date before 1 December 2026 still prices from the 2026 rates, as before.'],
   ['Dental shows in the package it’s in','When dental is added to a package (“Add to all three packages”), it now appears as its own line in that column, with its coverage, price and ✕ to remove it. Before, its price was counted in Monthly with no line on screen, so the lines you could see came up short of the total.'],
@@ -8546,7 +8578,7 @@ var NEWS=[
   ['Everywhere it shows','Name, price, benefits (ⓘ), brochure link, the event calculator’s figures and the scripts all follow the client’s state.']]},
  {d:'2026-11-13',t:'Triad-Cigna pricing: always the oldest person on the plan',h:[
   ['Age bands','Triad-Cigna prices use the age of the oldest person covered. If an age box is empty, MyPopPro now works it out from that person’s date of birth, so a couple is never priced in the younger person’s band.'],
-  ['2027 guide','Rates re-checked against the 2027 Classic Triad guide (all match). The $1,000 plan’s mental-health visit is now $30, per the 2027 guide. The note next to the price says the approved rate can move up or down after underwriting, typically about $100 for one person, $200 for a couple or a parent with children, $300 for a family.']]},
+  ['2027 guide','Rates re-checked against the 2027 Triad-Cigna guide (all match). The $1,000 plan’s mental-health visit is now $30, per the 2027 guide. The note next to the price says the approved rate can move up or down after underwriting, typically about $100 for one person, $200 for a couple or a parent with children, $300 for a family.']]},
  {d:'2026-11-12',t:'The SB/A MEC Plan beside Manhattan',h:[
   ['Any package','The SB/A MEC Plan is now an add-on on every package (Manhattan, Triad-Cigna, Bright Life and the rest), in the Package builder and when you edit the plan at Enroll: minimum essential coverage with ACA preventive care at 100%, and $0 Quest labs on Plans 2 and 3. Pick it from + Add, then choose Plan 1, 2 or 3. The price joins the package total, the Package of Protection, the client recap and the enrollment card.'],
   ['Benefits','The ⓘ shows what each plan covers and its rates, with a link to the full brochure.']]},
@@ -8557,7 +8589,7 @@ var NEWS=[
   ['Discovery','Discovery is now health-only and loads faster.']
  ]},
  {d:'2026-11-11',t:'Living benefits for the whole household, presenting them, and Suggestions',h:[
-  ['Suggestions','See something? Say something. 💡 Suggestions at the bottom of the left side: pick Idea or Quick fix needed, say what’s off, and add up to 5 screenshots (crop out client names). Your details come from Setup, so there’s nothing to fill in. Quick fixes reach Jesse right away.'],
+  ['Suggestions','See something? Say something. 💡 Suggestions at the bottom of the left side: pick Idea or Quick fix needed, say what’s off, and add up to 5 screenshots (crop out client names). Your details come from Setup, so there’s nothing to fill in. Quick fixes reach us right away.'],
   ['Named carriers','Living benefits list Mutual of Omaha - TLE, Americo - Term, Mutual of Omaha - IULE (permanent IUL), NLG - Term/IUL and Other, so the emails and Enroll name the carrier.'],
   ['Additional policies','“+ Add another policy” for anyone in the household. TLE, Americo and IULE price themselves from the person picked; NLG and Other are typed in, with a plan of Term, IUL permanent, Whole life or Other.'],
   ['Presenting it','A red note on the living-benefits pages reminds you to structure the Quote first. Bright Life and Triad-Cigna section 5 is now Hospital indemnity / deductible busters / living benefits, and ACA and Virtual Basic get a Living benefits page when the Quote has them.'],
@@ -8609,7 +8641,7 @@ var NEWS=[
   ['Benefits Review','First Health only appears when they have Affordable Choice.'],
   ['Discovery and more','Discovery reworked from the 3–4 Nov calls, Quick notes on every step, Direction Rx GLP-1 savings in the math, and many smaller fixes.']]},
  {d:'2026-10-27',t:'Triad-Cigna 2027 rates are in',h:[
-  ['Every Triad-Cigna rate is $14 higher','The 2027 Classic Triad guide is a flat +$14.00 a month on every rate: all age bands, all tiers, all plans. It applies to plans starting 12/1/26 or later. A start date before that on the Intake still quotes the 2026 rate, and a blank start date quotes 2027.'],
+  ['Every Triad-Cigna rate is $14 higher','The 2027 Triad-Cigna guide is a flat +$14.00 a month on every rate: all age bands, all tiers, all plans. It applies to plans starting 12/1/26 or later. A start date before that on the Intake still quotes the 2026 rate, and a blank start date quotes 2027.'],
   ['HSA plans: higher out-of-pocket','Max out-of-pocket on the 3500 HSA and 5000 HSA went from $6,550 to $7,350 ($14,700 family). Deductibles are unchanged. Check any HSA recommendation again.'],
   ['HSA prescriptions corrected','On the HSA plans, prescriptions are $15 / $65 / $100 / 50% after the deductible, per the 2027 guide. Specialty drugs are 50% on every plan.'],
   ['Plan summaries are still 2026','The 2027 plan summaries (SBCs) have not arrived yet. For a coverage question, the SBC still governs.']]},
@@ -8731,14 +8763,16 @@ var NEWS=[
 function newsSeen(){ var v=''; try{ v=localStorage.getItem('pp_news_seen')||''; }catch(e){} return v||(NEWS[1]?NEWS[1].d:''); }
 function newsRecent(r){ return (Date.now()-new Date(r.d+'T12:00:00').getTime())/864e5 <= NEWS_DAYS; }
 function newsDate(d){ return new Date(d+'T12:00:00').toLocaleDateString([], {month:'long',day:'numeric',year:'numeric'}); }
-function newsBadge(){ var seen=newsSeen(), n=0; NEWS.forEach(function(r){ if(newsRecent(r)&&r.d>seen) n+=(r.h||r.i).length; });
+function newsBadge(){ var seen=newsSeen(), n=0; NEWS.forEach(function(r){ if(newsRecent(r)&&r.d>seen) n+=newsShown(r.h||r.i).length; });
   var e=$('newsCount'); if(e) e.textContent=n?String(n):''; var b=$('newsBtn'); if(b) b.classList.toggle('has',!!n); }
 /* the top shows a release's highlights (h) - one screen, no scrolling (Jesse, 18 Oct); All updates shows everything (i) */
-function newsRel(r,fresh,full){ return '<section class="nw-rel'+(fresh?' fresh':'')+'"><h4>'+esc(r.t)+(fresh?'<i class="nw-new">NEW</i>':'')+'<small>'+newsDate(r.d)+'</small></h4><ul>'+
-  ((full?(r.i||r.h):(r.h||r.i))||[]).map(function(x){ return '<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'; }).join('')+'</ul></section>'; }
+var NEWS_EXP=/amerus|ameristead|ameribenefit|aither|amaze|lifex|virtual basic|iron health|unitedhealthcare|choice health|\bVL ?500|5Star|TrioMed/i;
+function newsShown(L){ return (L||[]).filter(function(x){ return agentExp()||!NEWS_EXP.test(x.join(' ')); }); }   /* new agents: no news about carriers they don't see */
+function newsRel(r,fresh,full){ var L=newsShown(full?(r.i||r.h):(r.h||r.i)); if(!L.length) return ''; return '<section class="nw-rel'+(fresh?' fresh':'')+'"><h4>'+esc(!agentExp()&&NEWS_EXP.test(r.t)?'Updates':r.t)+(fresh?'<i class="nw-new">NEW</i>':'')+'<small>'+newsDate(r.d)+'</small></h4><ul>'+
+  L.map(function(x){ return '<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'; }).join('')+'</ul></section>'; }
 function openNews(){ var seen=newsSeen(), recent=NEWS.filter(function(r,k){ return newsRecent(r)&&(r.d>seen||k===0); }), h='';
   h+= recent.length? recent.map(function(r){ return newsRel(r, r.d>seen); }).join('') : '<p class="nw-none">Nothing new right now. Everything we have added is under All updates.</p>';
-  var all=NEWS.reduce(function(a,r){ return a+((r.i||r.h||[]).length); },0);   /* an entry may carry only highlights (h) - never crash on a missing full list */
+  var all=NEWS.reduce(function(a,r){ return a+newsShown(r.i||r.h).length; },0);   /* an entry may carry only highlights (h) - never crash on a missing full list */
   h+='<details class="nw-all"><summary>All updates <small>'+all+' upgrades and updates since '+newsDate(NEWS[NEWS.length-1].d)+'</small></summary>'+NEWS.map(function(r){ return newsRel(r,false,true); }).join('')+'</details>';
   $('newsBody').innerHTML=h; $('newsPanel').classList.add('open'); $('newsScrim').classList.add('open');
   try{ localStorage.setItem('pp_news_seen',NEWS[0].d); }catch(e){} newsBadge(); }
@@ -8979,7 +9013,7 @@ function fillIntake(){
   if(typeof renderKids==='function') setTimeout(renderKids,0); setTimeout(uwWatch,50); setTimeout(pendFill,0); setTimeout(r12Fill,0);
   var I=S.intake||{}; var w=I.who||{app:true};
   $('in_who_app').checked=w.app!==false; $('in_who_spouse').checked=!!w.spouse; $('in_who_kids').checked=!!w.kids;
-  clFill(); $('in_agency').value=S.agency||'HealthFirst'; $('in_aphone').value=S.agentPhone||''; $('in_aemail').value=S.agentEmail||''; $('in_anpn').value=S.agentNPN||''; $('in_aweb').value=S.agentWebsite||''; $('in_acard').value=S.agentCard||''; $('in_abook').value=S.agentBooking||''; $('in_abenefits').value=S.agentBenefits||''; $('in_adrxlink').value=S.agentDrxLink||''; $('in_adrxcode').value=S.agentDrxCode||''; if($('in_ahslink')) $('in_ahslink').value=S.agentHsLink||''; if($('in_aamazelink')) $('in_aamazelink').value=S.agentAmazeLink||''; if($('in_atriadben')) $('in_atriadben').value=S.agentTriadBen||''; if($('in_ablben')) $('in_ablben').value=S.agentBlBen||''; if($('in_aamerusben')) $('in_aamerusben').value=S.agentAmerusBen||''; if($('in_alevel_exp')){ $('in_alevel_exp').checked=S.agentLevel==='exp'; $('in_alevel_new').checked=S.agentLevel!=='exp'; } $('in_abio').value=S.agentBio||''; if($('in_ameet')) $('in_ameet').value=S.agentMeet||''; if($('in_ameettext')) $('in_ameettext').value=S.agentMeetText||''; agentSetupFold();
+  clFill(); $('in_agency').value=S.agency||'HealthFirst'; $('in_aphone').value=S.agentPhone||''; $('in_aemail').value=S.agentEmail||''; $('in_anpn').value=S.agentNPN||''; $('in_aweb').value=S.agentWebsite||''; $('in_acard').value=S.agentCard||''; $('in_abook').value=S.agentBooking||''; $('in_abenefits').value=S.agentBenefits||''; $('in_adrxlink').value=S.agentDrxLink||''; $('in_adrxcode').value=S.agentDrxCode||''; if($('in_ahslink')) $('in_ahslink').value=S.agentHsLink||''; if($('in_aamazelink')) $('in_aamazelink').value=S.agentAmazeLink||''; if($('in_atriadben')) $('in_atriadben').value=S.agentTriadBen||''; if($('in_ablben')) $('in_ablben').value=S.agentBlBen||''; if($('in_aamerusben')) $('in_aamerusben').value=S.agentAmerusBen||''; if($('in_alevel_exp')){ $('in_alevel_exp').checked=S.agentLevel==='exp'; $('in_alevel_new').checked=S.agentLevel!=='exp'; } lvlPaint(); $('in_abio').value=S.agentBio||''; if($('in_ameet')) $('in_ameet').value=S.agentMeet||''; if($('in_ameettext')) $('in_ameettext').value=S.agentMeetText||''; agentSetupFold();
   $('in_pname').value=S.client.pname||''; $('in_sname').value=S.client.sname||''; $('in_agent').value=S.client.agent||'';
   $('in_state').value=S.client.state||''; $('in_zip').value=S.client.zip||''; $('in_page').value=S.client.page||''; $('in_sage').value=S.client.sage||''; $('in_date').value=S.client.date||''; $('in_sdob').value=S.client.sdob||''; $('in_address').value=S.client.address||'';
   $('in_phone').value=I.phone||''; $('in_email').value=I.email||'';
@@ -9184,7 +9218,7 @@ var RIGHT_FIT_ON=true   /* live from the 4 Nov ship */;
 function renderRightFit(){ var el=$('rightFit'); if(!el) return; if(!RIGHT_FIT_ON){ el.style.display='none'; el.innerHTML=''; return; } S.rightFit=S.rightFit||{};
   if(DT_ON){ var tp=S.treePick; el.outerHTML='<div id="rightFit" class="rfit dt-link hidein-client"><span>Coverage Decision Tree</span> '+(tp?'picked <b>'+esc(tp.label)+'</b> · ':'')+'<a href="#" onclick="goStep(\'tree\');return false">'+(tp?'open it':'open it — who takes them, what each costs against now, and what to lead with')+' →</a></div>'; return; }
   var f=rightFitFacts(), path=rightFitPath(f), ul=function(a){ return a.length?'<ul>'+a.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>':''; };
-  var NAME={aca:'ACA + optional HI Select', triad:'USAHealth Triad — BEST', pop:'ManhattanLife POP — BETTER (core)', budget:'BrightLife — GOOD', gi:'Exception path — ACA, then GI options'};
+  var NAME={aca:'ACA + optional HI Select', triad:'Triad-Cigna — BEST', pop:'ManhattanLife POP — BETTER (core)', budget:'BrightLife — GOOD', gi:'Exception path — ACA, then GI options'};
   var step=function(cls,q,a,why){ return '<li class="'+cls+'"><div><span class="rfq">'+q+'</span><span class="rfa">'+a+'</span></div><div class="rfwhy">'+why+'</div></li>'; };
   var h='';
   h+=step('on','Discover in MyPopPro','Done','Household, health and money from the call and the Intake.');
@@ -9192,8 +9226,8 @@ function renderRightFit(){ var el=$('rightFit'); if(!el) return; if(!RIGHT_FIT_O
     f.aca.length?ul(f.aca)+'→ <b>ACA</b>, with <b>HI Select</b> as an optional add-on.':'No subsidy, Medicaid, maternity or ACA-only doctor reason on file. Re-check if the income or the doctor answer changes.');
   h+=step(f.uw.length?'warn':'', 'Can they pass ManhattanLife underwriting?', f.uwHard?'Probably not':(f.uw.length?'Check first':'No flags on file'),
     f.uw.length?ul(f.uw)+(f.uwHard?'→ <b>Exception path:</b> revisit ACA, then the verified GI options — <b>Amerus VL</b>, or <b>Aither Medical / TrioMed</b> through Enrollment First. GI acceptance ≠ full coverage.':'Read the rule before saying anything to the client — a flag is not a decline.'):'Nothing in the Intake trips the AFC guide. Still confirm medications against the list.');
-  h+=step(path==='triad'?'on':(path==='pop'?'on':''), 'Needs or wants major medical?', f.mm.length?'Yes → Triad':'No → POP',
-    (f.mm.length?ul(f.mm)+'→ <b>USAHealth Triad</b> (BEST) — add it as the health-plan base in the builder.':'→ <b>ManhattanLife POP</b> (BETTER) is the core recommendation. If they want major medical later, POP → Triad.')+
+  h+=step(path==='triad'?'on':(path==='pop'?'on':''), 'Needs or wants major medical?', f.mm.length?'Yes → Triad-Cigna':'No → POP',
+    (f.mm.length?ul(f.mm)+'→ <b>Triad-Cigna</b> (BEST) — add it as the health-plan base in the builder.':'→ <b>ManhattanLife POP</b> (BETTER) is the core recommendation. If they want major medical later, POP → Triad-Cigna.')+
     '<div class="rfmm"><label><input type="checkbox" id="rf_mm"'+(S.rightFit.mm?' checked':'')+'> Client says they want major medical</label></div>');
   h+=step(path==='budget'?'on':(f.overBudget?'warn':''), 'Within budget?', !f.budget?'No budget on file':(f.overBudget?'Over budget':'Yes'),
     !f.budget?'Add their max monthly in the Intake to test this.':(f.overBudget?'Essential is '+fmt(f.goodMo)+'/mo against a budget of '+fmt(f.budget)+'/mo.<br>→ <b>BrightLife</b> (GOOD — formerly LifeX, Cigna network).':'Essential is '+fmt(f.goodMo)+'/mo against a budget of '+fmt(f.budget)+'/mo.'));
@@ -9282,8 +9316,9 @@ function dtRoute(F){ var c=F.c||F.can, P=F.P, B=F.budget, G=glp1Saving().mo, fit
     return Object.assign({},pick,R); }
   /* nobody takes them → the exception path, whatever the budget (Jesse, 2 Nov: "if they really are unhealthy") */
   if(none){ R.why.push('ACA is ruled out, and Manhattan, Triad-Cigna and Bright Life all say no on what’s in the Intake → the exception path. Guaranteed acceptance is a conversation with your manager/mentor.');
-    R.alts.push(opt.vbs); return Object.assign({},opt.mgr,R); }
+    if(agentExp()) R.alts.push(opt.vbs); return Object.assign({},opt.mgr,R); }
   /* 04 · a major budget limit → the safety net: A if ManhattanLife takes them, B if not */
+  if(F.broke&&!agentExp()){ R.why.push('ACA is ruled out, and their budget won’t reach any package'+(B?' ('+fmt(B)+'/mo)':'')+' → talk to your manager/mentor before you quote anything lower.'); return Object.assign({},opt.mgr,R); }
   if(F.broke){ var lead0=c.ml?opt.vb:opt.vbs;
     R.why.push('ACA is ruled out, and their budget won’t reach any package'+(B?' ('+fmt(B)+'/mo)':'')+'.');
     R.why.push(c.ml?'They pass ManhattanLife’s questions, so the net has real protection: telehealth plus hospital, out-of-pocket and accident.':'ManhattanLife won’t take them, so it’s basic protection: telehealth plus accident — or guaranteed-acceptance cover through your manager.');
@@ -9316,8 +9351,8 @@ function dtRoute(F){ var c=F.c||F.can, P=F.P, B=F.budget, G=glp1Saving().mo, fit
     var down=[c.ml&&opt.mlE,c.bl&&opt.bl].filter(function(x){ return x&&fit(x.price)&&x.id!==was.id; })[0];
     if(down){ R.alts=[was].concat(F.save&&F.mmWhy.length?R.alts:[]); lead=down;   /* keep the major-medical comparison the explanation promises */ R.why.push('→ '+down.label+' fits the budget.'); }
     else { var cands=[was,c.ml&&opt.mlE,c.bl&&opt.bl].filter(Boolean).sort(function(a,b){ return a.price-b.price; }); if(cands[0].id!==was.id){ R.alts=[was]; lead=cands[0]; }
-      R.why.push('Nothing on the shelf fits '+fmt(B)+'/mo → '+lead.label+' is the cheapest that takes them, at '+fmt(lead.price)+'/mo. If Manhattan and Bright Life are both well beyond their budget and they won’t budge, answer YES at 05 for the safety net.'); } }
-  if(!lead){ lead=opt.mgr; R.why.push('Manhattan, Triad-Cigna and Bright Life all say no on what’s in the Intake → the exception path. Guaranteed acceptance is a conversation with your manager/mentor.'); R.alts.push(opt.vbs); }
+      R.why.push('Nothing on the shelf fits '+fmt(B)+'/mo → '+lead.label+' is the cheapest that takes them, at '+fmt(lead.price)+'/mo. If Manhattan and Bright Life are both well beyond their budget and they won’t budge, answer YES at 05'+(agentExp()?' for the safety net.':' and talk to your manager/mentor.')); } }
+  if(!lead){ lead=opt.mgr; R.why.push('Manhattan, Triad-Cigna and Bright Life all say no on what’s in the Intake → the exception path. Guaranteed acceptance is a conversation with your manager/mentor.'); if(agentExp()) R.alts.push(opt.vbs); }
   R.alts=R.alts.filter(function(x,i,a){ return x&&x.id!==lead.id&&a.indexOf(x)===i; }).slice(0,2);
   return Object.assign({},lead,R); }
 /* The tree measures against the same baseline as the Quote (Budget & Notes "Anchor against": ACA bronze or the current
@@ -9349,9 +9384,9 @@ function renderTree(){ var host=$('dtHost'); if(!host) return; var C=S.client||{
     +(F.f.e&&F.f.e.ok?'<div class="dt-aca">ACA checked first: about <b>'+fmt(F.acaNet)+'/mo</b> after subsidy'+(F.acaDed?' with a '+fmt(F.acaDed)+' deductible':'')+'. '+(F.f.aca.length?'<b>It’s the strongest fit.</b>':'Not the strongest fit on what we know.')+'</div>':'')
     +'<table class="dt-tab"><thead><tr><th>Option</th><th>Will they take them?</th><th class="r">Price</th><th class="r">Monthly vs '+(BB?esc(BB.short):'now')+'</th><th class="r">True cost vs '+(BB?esc(BB.short):'now')+'</th></tr></thead><tbody>'
     +row('Manhattan — '+TIER_NAME.good,'ml',P.ess)+row('Manhattan — '+TIER_NAME.better,'ml',P.core,'the core package')+row('Manhattan — '+TIER_NAME.best,'ml',P.comp)
-    +row('Triad-Cigna (USA Health)','cg',P.cg,'major medical · Triad '+(P.cg.c&&P.cg.c.triadPlan||'7350'))+row('Bright Life','bl',P.bl,'Cigna PPO · no brand or specialty drugs')
+    +row('Bright Life','bl',P.bl,'Cigna PPO · no brand or specialty drugs')+row('Triad-Cigna (USA Health)','cg',P.cg,'major medical · Triad-Cigna '+(P.cg.c&&P.cg.c.triadPlan||'7350'))
     +'</tbody></table>'
-    +'<div class="dt-why3">'+['ml','cg','bl'].map(function(k){ var L=v[k].L; if(!L.length) return ''; return '<div><b>'+{ml:'Manhattan',cg:'Triad-Cigna',bl:'Bright Life'}[k]+'</b><ul>'+dtWhy(L,3)+'</ul></div>'; }).join('')+'</div>'
+    +'<div class="dt-why3">'+['ml','bl','cg'].map(function(k){ var L=v[k].L; if(!L.length) return ''; return '<div><b>'+{ml:'Manhattan',cg:'Triad-Cigna',bl:'Bright Life'}[k]+'</b><ul>'+dtWhy(L,3)+'</ul></div>'; }).join('')+'</div>'
     +(F.budget?'<div class="dt-bud">Budget: <b>'+fmt(F.budget)+'/mo</b></div>':'<div class="dt-bud">No budget on the Intake — add their max monthly to test it.</div>')+'</div>';
   /* 2 · Kyle's tree, drawn like his PDF (Jesse, 1 Nov): every question answers YES or NO beside it, the ticks under it
      decide which, and the arrow out of it says where that answer goes. This client's path is gold; what they can't
@@ -9386,8 +9421,9 @@ function renderTree(){ var host=$('dtHost'); if(!host) return; var C=S.client||{
         +'<div class="dtf-yes'+lit(isACA)+'">◀ YES — ACA + optional support may be the right fit</div>'
         +node(isACA?' lit':'','ACA PATH','t-aca','ACA + optional support','Choose the ACA plan they qualify for'+(F.acaNet?' (about '+fmt(F.acaNet)+'/mo)':'')+'. Then the deductible buster: Hospital Indemnity Select + Out-of-Pocket sized to their deductible'+(P.buster.sum?' = <b>'+fmt(P.buster.sum)+'/mo</b>':'')+' + dental. <i>Always say you checked ACA first.</i>',null,isACA?R.price:0,'acab')
         +'<div class="dtf-node dtf-exc'+(id==='mgr'?' lit':'')+'"><div class="dtf-top"><span class="dtf-tag t-exc">EXCEPTION PATH</span>'+(id==='mgr'?'<span class="dtf-you">★ Right fit</span>':'')+'</div><div class="dtf-nm">Talk to your manager/mentor</div>'
-          +'<div class="dtf-bd">When Manhattan, Triad-Cigna and Bright Life all say no — or they’re too unhealthy for the safety net’s ManhattanLife cover and need real medical.<ol><li>Revisit ACA.</li><li>Guaranteed acceptance, worked out with your manager: <span class="dtf-pill">Aither Health</span> medical (individual, no health questions, Enrollment First) · <span class="dtf-pill">Amerus</span> VL 500, First Health <button type="button" data-amgo="on" class="dt-amgo" style="font:inherit;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;cursor:pointer;border:1.5px solid #10233e;background:#10233e;color:#fff">Quote Amerus →</button></li>'
+          +(agentExp()?'<div class="dtf-bd">When Manhattan, Triad-Cigna and Bright Life all say no — or they’re too unhealthy for the safety net’s ManhattanLife cover and need real medical.<ol><li>Revisit ACA.</li><li>Guaranteed acceptance, worked out with your manager: <span class="dtf-pill">Aither Health</span> medical (individual, no health questions, Enrollment First) · <span class="dtf-pill">Amerus</span> VL 500, First Health <button type="button" data-amgo="on" class="dt-amgo" style="font:inherit;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;cursor:pointer;border:1.5px solid #10233e;background:#10233e;color:#fff">Quote Amerus →</button></li>'
           +'<li>Guaranteed-acceptance add-ons on the same Enrollment First shelf, in place of ManhattanLife’s: <span class="dtf-pill">5Star hospital indemnity</span> from $76/mo · <span class="dtf-pill">5Star accident</span> from $24.61/mo · <span class="dtf-pill">TrioMed</span> accident + critical illness (GA, TX, AZ — not FL) · <span class="dtf-pill">Pre-Med Defender GAP</span> only with Aither’s Bronze 6500.</li></ol><span class="dt-no">Guaranteed acceptance ≠ full coverage.</span></div></div>'
+          :'<div class="dtf-bd">When Manhattan, Bright Life and Triad-Cigna all say no, or the budget won’t reach any package.<ol><li>Revisit ACA.</li><li>Bring the Intake to your manager/mentor. They work out guaranteed-acceptance coverage with you.</li></ol><span class="dt-no">Guaranteed acceptance ≠ full coverage.</span></div></div>')
       +'</div>'
       +'<div class="dtf-right">'
         /* 02 */
@@ -9405,7 +9441,7 @@ function renderTree(){ var host=$('dtHost'); if(!host) return; var C=S.client||{
           +'<div class="dtf-grp">Points to fixed benefits (Manhattan)</div>'
           +tick('save',!!D.save,'Wants to save significantly on their monthly cost, even if it means a little extra work on their part',D.save&&F.mmWhy.length?'outweighs the major-medical ticks above — explain the trade':'filing a claim when something happens')
           +(intakeMM.length?'<div class="dtf-auto">On the Intake: '+intakeMM.map(esc).join(' · ')+'</div>':'')+'</div></div>'
-        +'<div class="dtf-split"><div class="dtf-lab'+lit(!isACA&&!F.mm)+'">FIXED BENEFITS → MANHATTAN POP ▼</div><div class="dtf-lab r'+lit(!isACA&&F.mm)+'">MAJOR MEDICAL → CIGNA OR BRIGHT LIFE ▼</div></div>'
+        +'<div class="dtf-split"><div class="dtf-lab'+lit(!isACA&&!F.mm)+'">FIXED BENEFITS → MANHATTAN POP ▼</div><div class="dtf-lab r'+lit(!isACA&&F.mm)+'">MAJOR MEDICAL → BRIGHT LIFE OR TRIAD-CIGNA ▼</div></div>'
         +'<div class="dtf-pair">'
           +node(st('ml',['ml','mlE']),'BETTER · CORE','t-ml','ManhattanLife POP','The default private recommendation. The core seven: Affordable Choice, hospital, out-of-pocket, accident, dental, home health (pays for itself on 3+ meds), living benefits. Start in the middle; go up or down by what they pay now.','ml',/^ml/.test(id)?R.price:P.core.sum,/^ml/.test(id)?id:'ml')
           +'<div class="dtf-mid">WANTS MAJOR MEDICAL ▶</div>'
@@ -9416,17 +9452,18 @@ function renderTree(){ var host=$('dtHost'); if(!host) return; var C=S.client||{
         +'<div class="dtf-node dtf-q'+lit(!isACA&&budgetQ)+'"><div class="dtf-qh"><div class="dtf-nm"><span class="dtf-n">04</span> Is budget a major consideration?</div><span class="dtf-ans '+(budgetQ?'y':'n')+'">'+(budgetQ?'YES':'NO')+'</span></div>'
           +'<div class="dtf-ticks">'+tick('cgDear',F.cgDear,'Triad-Cigna is too expensive for their likely budget',F.budget?'Triad-Cigna '+fmt(P.cg.sum)+' against '+fmt(F.budget)+(D.cgDear==null?' · from the Intake':''):(D.cgDear==null?'no budget on the Intake':''))
           +'</div>'+(R.backUp&&/^ml/.test(id)?'<div class="dtf-back">▲ Budget wins → back up to <b>ManhattanLife POP</b> · '+fmt(R.price)+'/mo'+(c.bl?' — less than Bright Life':'')+'</div>':'')+'</div>'
-        +arrow(id==='bl'||(R.backUp&&R.alts.some(function(a){ return a.id==='bl'; })),R.backUp?'▼ OR BRIGHT LIFE, IF THEY’D RATHER HAVE THE NETWORK CARD':'WANTS MAJOR MEDICAL, BUT CIGNA IS TOO MUCH → BRIGHT LIFE')
+        +arrow(id==='bl'||(R.backUp&&R.alts.some(function(a){ return a.id==='bl'; })),R.backUp?'▼ OR BRIGHT LIFE, IF THEY’D RATHER HAVE THE NETWORK CARD':'WANTS MAJOR MEDICAL, BUT TRIAD-CIGNA IS TOO MUCH → BRIGHT LIFE')
         +node(st('bl',['bl']),'GOOD · BUDGET','t-bl','Bright Life','Limited-benefit PPO with co-pays on the Cigna network — the major-medical feel for less. Healthy people only: an annual check-up on an old condition counts as ongoing care. No specialty drugs.','bl',P.bl.sum,'bl')
         +arrow(!isACA,'')
         +'<div class="dtf-node dtf-q'+lit(!isACA&&F.broke)+'"><div class="dtf-qh"><div class="dtf-nm"><span class="dtf-n">05</span> Are Manhattan and Bright Life both well beyond their budget — and they won’t budge?</div>'+yn('broke',F.broke,false)+'</div>'
-          +'<div class="dtf-bd">Ask before you go lower. Manhattan '+fmt(P.ess.sum)+'/mo at its cheapest'+(c.bl?' · Bright Life '+fmt(P.bl.sum)+'/mo':'')+(F.budget?' · their budget '+fmt(F.budget)+'/mo':'')+'. Only a YES moves them to the safety net.</div></div>'
+          +'<div class="dtf-bd">Ask before you go lower. Manhattan '+fmt(P.ess.sum)+'/mo at its cheapest'+(c.bl?' · Bright Life '+fmt(P.bl.sum)+'/mo':'')+(F.budget?' · their budget '+fmt(F.budget)+'/mo':'')+'. Only a YES moves them '+(agentExp()?'to the safety net':'to the exception path: your manager/mentor')+'.</div></div>'
+        +(!agentExp()?arrow(id==='mgr','YES → ◀ EXCEPTION PATH: YOUR MANAGER/MENTOR'):''
         +arrow(id==='vb'||id==='vbs','YES → THE SAFETY NET')
         +'<div class="dtf-node dtf-vb'+lit(id==='vb'||id==='vbs')+'"><div class="dtf-top"><span class="dtf-tag t-vb">SAFETY NET</span>'+(id==='vb'||id==='vbs'?'<span class="dtf-you">★ Right fit</span>':'')+'</div><div class="dtf-nm">Virtual Basic <small>(your virtual medical safety net)</small></div>'
           +'<div class="dtf-bd">First recheck ACA savings, Medicaid and CHIP. Then Amaze telehealth — '+fmt2(AMAZE_MO)+'/mo, care access, not hospital insurance — plus:</div>'
           +'<div class="dtf-opts"><div class="dtf-opt'+(id==='vb'?' on':'')+(sick?' off':'')+'"><b>A · Real out-of-pocket protection</b><span>They pass ManhattanLife’s questions: + Hospital Indemnity, Out-of-Pocket and '+(accPaid()?accName():'24-hour accident')+'.</span><em>'+fmt(AMAZE_MO+P.vbAdd.sum)+'/mo</em>'+(sick?'<i>ManhattanLife won’t take them</i>':qb('vb'))+'</div>'
           +'<div class="dtf-opt'+(id==='vbs'?' on':'')+'"><b>B · Basic protection — too unhealthy for A</b><span>+ accident only. ManhattanLife’s '+(accPaid()?accName():'24-hour accident')+' shown; the guaranteed-acceptance 5Star or TrioMed accident is on the exception path.</span><em>'+fmt(AMAZE_MO+P.vbAcc.sum)+'/mo</em>'+qb('vbs')+'</div></div>'
-          +'<div class="dtf-bd" style="margin-top:6px">Really unhealthy and needs real medical, not just a net? <b>◀ Exception path.</b></div></div>'
+          +'<div class="dtf-bd" style="margin-top:6px">Really unhealthy and needs real medical, not just a net? <b>◀ Exception path.</b></div></div>')
       +'</div>'
     +'</div>'
     +'<div class="dtf-band"><b>DISCOVER → QUALIFY → BUILD → PRESENT</b><span>Lead with <b>one</b> recommendation; show up to <b>three</b>.</span><em>We sell health to sell life</em></div></div>';
@@ -9436,7 +9473,7 @@ function renderTree(){ var host=$('dtHost'); if(!host) return; var C=S.client||{
     +(R.alts.length?'<div class="dt-alts">Also show: '+R.alts.map(function(a){ return '<b>'+esc(a.label)+'</b>'+(a.price>0?' '+fmt(a.price)+'/mo':''); }).join(' · ')+'</div>':'')+'<div class="dt-acts">'+go+'</div></div>';
   host.innerHTML='<div class="sectitle"><span class="dot">●</span> Coverage Decision Tree <small style="font-family:inherit;font-weight:600;color:var(--muted);font-size:13px">— agent only · built from the Intake · a suggestion, not an underwriting decision</small></div>'
     +big+tree+rec+'<div class="rfcheck"><b>Agent check before quoting:</b> state availability, current plan documents, eligibility, effective dates and total cost. Prices are the builder’s defaults for '+esc(String(C.state).toUpperCase())+', age '+ratingAge()+'.</div>'
-    +'<div style="text-align:right;margin-top:10px"><a href="#" data-amstgo="1" style="font:inherit;font-size:12px;color:var(--muted);text-decoration:none">Ameristead</a></div>';
+    +(agentExp()?'<div style="text-align:right;margin-top:10px"><a href="#" data-amstgo="1" style="font:inherit;font-size:12px;color:var(--muted);text-decoration:none">Ameristead</a></div>':'');
   host.querySelectorAll('[data-dtyn]').forEach(function(b){ b.onclick=function(){ dtState()[b.dataset.dtyn]=b.dataset.v; autosave(); renderTree(); }; });
   host.querySelectorAll('[data-dtclr]').forEach(function(a){ a.onclick=function(e){ e.preventDefault(); delete dtState()[a.dataset.dtclr]; autosave(); renderTree(); }; });
   host.querySelectorAll('[data-dtc]').forEach(function(x){ x.onchange=function(){ var k=x.dataset.dtc; if(k==='mm'){ S.rightFit=S.rightFit||{}; S.rightFit.mm=x.checked; } else dtState()[k]=x.checked; autosave(); renderTree(); }; });
@@ -9462,7 +9499,7 @@ function renderFlags(){
    draft on the 15th, and they can still back out up to 3 days before the start date. The draft date is never filled in:
    it shows UNCONFIRMED until the carrier's confirmed date is entered on the Benefits Review setup. */
 /* ===== Carrier submission cutoffs (Jesse via Health ZONE, 5 Dec 2026): agent-only note on Present's close and on Enroll.
-   Source: _reference/RAS-HUB-LIBRARY/carrier-deadlines.json (Rise Above Solutions carrier hub, built 2026-11-18, hash-checked 5 Dec).
+   Source: an outside carrier reference (carrier deadlines, built 2026-11-18, hash-checked 5 Dec).
    Another agency's reference, not carrier authority - the carrier's own guide wins. Triad/Cigna is NOT in it: Key dates (USA Health material) covers it. */
 var CUTOFFS={
   ml:{car:'ManhattanLife',cut:'No fixed cutoff — approval sets the date',
@@ -9487,7 +9524,7 @@ function cutoffNoteHTML(pt){ var ks=cutoffKeys(pt); if(!ks.length) return ''; va
       +'<div style="color:#4b5563">'+x.how+(x.qn?' '+esc(x.qn):'')+(x.triad?(function(){ var d=triadDates(); return ' For a '+esc(d.start)+' start: '+esc(d.draft)+' — '+esc(d.draftNote)+'.'; })():'')+'</div>'+ye+'</div>'; }).join('');
   return '<div class="co-note" style="border:1px solid #d1d5db;border-left:4px solid #64748b;background:#f8fafc;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:13.5px;line-height:1.45;color:#111827">'
     +'<div style="font-weight:800;margin-bottom:4px">⏱ Submission cutoffs <span style="font-weight:600;font-size:12px;color:#6b7280">— agent only, not for the client</span></div>'+rows
-    +'<div style="border-top:1px solid #e5e7eb;padding-top:6px;font-size:12px;color:#6b7280">A cutoff is when the application has to be in. It is not a promised start date — every start is requested, and the carrier confirms it. '+(ks.some(function(k){ return k!=='triad'; })?'The '+ks.filter(function(k){ return k!=='triad'; }).map(function(k){ return CUTOFFS[k].car; }).join(' and ')+' line'+(ks.filter(function(k){ return k!=='triad'; }).length>1?'s come':' comes')+' from the Rise Above Solutions carrier hub (another agency’s reference, reviewed Oct–Nov 2026); the carrier’s own guide wins.':'')+(ks.indexOf('triad')>=0?' The Triad-Cigna dates are from your USA Health material.':'')+'</div></div>'; }
+    +'<div style="border-top:1px solid #e5e7eb;padding-top:6px;font-size:12px;color:#6b7280">A cutoff is when the application has to be in. It is not a promised start date — every start is requested, and the carrier confirms it. '+(ks.some(function(k){ return k!=='triad'; })?'The '+ks.filter(function(k){ return k!=='triad'; }).map(function(k){ return CUTOFFS[k].car; }).join(' and ')+' line'+(ks.filter(function(k){ return k!=='triad'; }).length>1?'s come':' comes')+' from another agency’s carrier reference, reviewed Oct–Nov 2026; the carrier’s own guide wins.':'')+(ks.indexOf('triad')>=0?' The Triad-Cigna dates are from your USA Health material.':'')+'</div></div>'; }
 function keyDatesHTML(t){ if(!t) return ''; var c=effCfg(t), b=c&&c.base; if(b!=='triad'&&b!=='brightlife') return '';
   var R=reviewState(), row=function(l,v,n){ return '<div class="kd-row"><span>'+l+'</span><div><b>'+v+'</b>'+(n?'<small>'+n+'</small>':'')+'</div></div>'; };
   var draft=R.draft?row('First draft','<span>'+esc(reviewDate(R.draft))+'</span><i class="kd-ok">CONFIRMED</i>','from the carrier'):null;
@@ -9551,11 +9588,11 @@ function renderEnroll(){
     show('lnkManhattan',!any||has(/^ManhattanLife/));
     show('lnkCigna',!any||has(/^(Triad-)?Cigna/));
     show('lnkBrightlife',!any||has(/^Bright Life/)); show('lnkBrightlifeAgent',!any||has(/^Bright Life/));
-    show('lnkAmaze',!any||has(/^Amaze/));
+    show('lnkAmaze',any?has(/^Amaze/):agentExp());
     show('lnkHealthSherpa',!any||has(/marketplace/i));
     show('lnkAmazeDoc',false); show('lnkAmazeSetup',false);
-    ['lnkManhattan','lnkCigna','lnkAmaze','lnkHealthSherpa'].forEach(function(id){ var a=$(id); if(a&&((id==='lnkManhattan'&&(!any||has(/^ManhattanLife/)))||(id==='lnkCigna'&&(!any||has(/^(Triad-)?Cigna/)))||(id==='lnkAmaze'&&(!any||has(/^Amaze/)))||(id==='lnkHealthSherpa'&&(!any||has(/marketplace/i))))) a.style.display=''; });
-    var hn=$('enLinkHint'); if(hn&&any&&!has(/^Amaze/)) hn.style.display='none'; })();
+    ['lnkManhattan','lnkCigna','lnkAmaze','lnkHealthSherpa'].forEach(function(id){ var a=$(id); if(a&&((id==='lnkManhattan'&&(!any||has(/^ManhattanLife/)))||(id==='lnkCigna'&&(!any||has(/^(Triad-)?Cigna/)))||(id==='lnkAmaze'&&(any?has(/^Amaze/):agentExp()))||(id==='lnkHealthSherpa'&&(!any||has(/marketplace/i))))) a.style.display=''; });
+    var hn=$('enLinkHint'); if(hn&&(any?!has(/^Amaze/):!agentExp())) hn.style.display='none'; })();
   enrollScript(); enrollPeople();
   /* Triad flow (sandbox): the Cigna enrollment steps up top; the ManhattanLife wrap-up script is not theirs */
   (function(){ var tt=chosenTier(), on=triadFlowOn(tt), bl=!on&&blFlowOn(tt), am=!on&&!bl&&amazeIn(tt), box=$('enTriad'), se=$('enScriptEnd');
@@ -10033,7 +10070,7 @@ function objList(p,t){ var ask=function(x){ return ' <span class="ask">'+x+'</sp
    ['“I can’t afford that right now.”','Budgeting is real, and I’m glad you’re acknowledging that. You’re exactly like a lot of people looking over their budget — until they price one ER visit: three to five thousand dollars just to say hello.'+ask('If I build something that fits your budget and still protects you — worth looking at together?')],
    ['“I want something with no deductible.”','Most people do. This plan has a deductible'+(bd?' of '+objUsd(bd)+' a person':'')+', so here’s how we handle it: we pair it with a plan that pays you cash if something big happens. Either way you pay something — a little each month so a big deductible never lands on you, or you keep that money and take the chance. That’s what insurance is: we pick whichever you and your family are most comfortable with.'+ask('Want to see both ways side by side?')],
    ['“Why not just stick with the ACA plan?”',aca],
-   [bl?'“I’ve never heard of Bright Life.”':'“I’ve never heard of USA Health Plans.”','Fair — there are thousands of insurance companies. What matters is the network you’re on and what your plan covers. '+(bl?'This one is on the Cigna network':'Your plan is run by Triad through USA Health Plans, on the Cigna network')+', and that’s what we’ve just been through together.'+ask('Anything in there you want me to go over again?')],
+   [bl?'“I’ve never heard of Bright Life.”':'“I’ve never heard of USA Health Plans.”','Fair — there are thousands of insurance companies. What matters is the network you’re on and what your plan covers. '+(bl?'This one is on the Cigna network':'Your plan is the Triad-Cigna plan, set up through USA Health Plans on the Cigna network')+', and that’s what we’ve just been through together.'+ask('Anything in there you want me to go over again?')],
    ['“I’m healthy, I don’t need insurance.”','That’s exactly why now is the time. People felt that way until an accident or a surprise bill. Being healthy is what gets you approved — approval is based on your health when you apply.'+ask('Makes sense to protect your good health while it’s working for you, right?')],
    ['“Can you just send me some information?”','Absolutely. What clients found is that reading it alone didn’t show them what they personally qualify for. I’ll send it and walk you through it in five minutes.'+ask('This evening or tomorrow morning?')]]; }
 /* Follow-ups for BL and Cigna: the same questions, answered from their own Present pages; the pharmacy one is Cigna
@@ -10343,7 +10380,7 @@ function showPluses(t){ var c=effCfg(t), o=evTierPack(t), k=showKind(t), out=[],
 /* the plan's own deductible for "a bad year" - the same book trueOf reads, so the client screen and the Quote agree */
 function showPlanDed(t){ var c=effCfg(t), k=showKind(t), fam=showFam(); if(k==='afc'||k==='vb') return 0;
   if(k==='aca') return +((S.aca||{}).ded)||0;
-  var plan=c.base==='brightlife'?((typeof BLR!=='undefined'&&BLR&&BLR.plans[c.blPlan||BL_DEFAULT])||{}):(triadBook().plans['Triad Cigna '+(c.triadPlan||'7350')]||{});
+  var plan=c.base==='brightlife'?((typeof BLR!=='undefined'&&BLR&&BLR.plans[c.blPlan||BL_DEFAULT])||{}):(triadBook().plans['Triad-Cigna '+(c.triadPlan||'7350')]||{});
   return (parseFloat(plan.deductible)||0)*(fam?2:1); }
 /* the sections this package gets, in order - synchronous, so the remote can list them */
 /* Jesse, 21 Nov: the extra layers - cancer, the specified disease rider, the MEC plan, home health care - get their own
@@ -11327,7 +11364,7 @@ function quoteEmailPlan(t){ var c=effCfg(t)||{}, b=c.base||'afc', pk=(S.packages
   var P=(pk.products||[]).filter(function(p){ return (+p.monthly||0)>0&&drop.indexOf(p.k)<0; });
   var sum=function(p){ try{ return String(pbSummary(p.k,c,p)||''); }catch(e){ return ''; } };
   var LN=(LINEUP_NAMES[S.lineup]||{})[t];
-  /* Jesse, 24 Nov: what it's called - ManhattanLife Complete, Bright Life, Triad Cigna; anything else by its own name */
+  /* Jesse, 24 Nov: what it's called - ManhattanLife Complete, Bright Life, Triad-Cigna; anything else by its own name */
   /* Jesse, 11 Dec: the subject and the letter name what was quoted - an Amerus package never says ManhattanLife.
      planName() names every base (Amerus, Ameristead, Aither, AmeriBenefit, Amaze...), the same name the Present button uses. */
   var title=planName(t);
@@ -11335,7 +11372,7 @@ function quoteEmailPlan(t){ var c=effCfg(t)||{}, b=c.base||'afc', pk=(S.packages
   P.forEach(function(p){ var k=p.k, s=sum(p), nm=((PB_SLOTS.filter(function(x){ return x.k===k; })[0])||{}).name||String(p.name||'').split(' — ')[0], line='';
     if(isLBk(k)) return;
     if(k==='base'){
-      if(b==='triad') line='Triad Cigna PPO '+triadPlanOf(t)+' — your major medical on the Cigna network: doctors, hospital and prescriptions';
+      if(b==='triad') line='Triad-Cigna PPO '+triadPlanOf(t)+' — your major medical on the Cigna network: doctors, hospital and prescriptions';
       else if(b==='brightlife') line=(s.split(' · ')[0]||'Bright Life health plan')+' — your major medical on the Cigna network';
       else if(b==='lifex') line='LifeX health plan — your major medical';
       else if(b==='aca') line='Your marketplace plan — your major medical; you apply for it yourself through healthcare.gov';
@@ -11648,7 +11685,7 @@ function pbControls(k,c){
       +'<div style="font-size:12.5px"><div style="display:flex;align-items:center"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-act="blx" data-x="blVision"'+(c.blVision?' checked':'')+'> Humana vision</label><button type="button" class="pbinfo" data-blinfo="vision" title="What Humana vision covers">i</button></div><i style="display:block;font-size:11px;margin-left:22px">(Bright Life clients only)</i></div>'
       +'<div style="font-size:11.5px;color:var(--maroon)">'+(/^VL/.test(c.blPlan||BL_DEFAULT)?'<b>Visit Limit plan:</b> 10 office visits a year combined (PCP, specialist, urgent care and mental health), labs/X-rays/imaging 3 each, PHCS network only — nothing out of network, and no out-of-pocket cap past the visit limits. No ManhattanLife product buys an 11th visit.':/^PPO/.test(c.blPlan||'')?'<b>Health Shield Copay PPO 1250:</b> Cigna PPO, in and out of network. Before the deductible: $50 PCP · $75 specialist · $90 urgent care · $0 Our Live Doc telemedicine · $0 generics. After the $1,250 deductible: $2,500 a hospital admission or outpatient surgery, $1,000 ER, $500 MRI/CT. Out-of-pocket max $9,200 / $18,400 family. Out of network adds 40% and has its own $2,500 deductible. Brand-name and specialty drugs aren’t covered (patient assistance program instead); elective surgery waits 90 days.':'<b>Major Medical:</b> Cigna network, unlimited visits, in and out of network.')+'</div>'
       +'<div style="font-size:11.5px;color:var(--muted)">The client is hired as a W-2 Wellness Associate of a research company and answers its health form first — nothing is guaranteed. Premium drafts on the 15th (no custom date). No GLP-1 for weight loss, no specialty drugs. Past $35,000 in bills a member can be moved to an ACA plan (CARES).</div>'; }
-  if(k==='base'&&c.base==='triad') return '<div class="f">Deductible<select data-f="triadPlan">'+pbOpts(Object.keys(triadBook().plans).filter(function(n){ return !/HSA/.test(n)||agentExp()||(S.intake&&S.intake.hasHSA)||n.replace('Triad Cigna ','')===String(c.triadPlan||''); }).map(function(n){ var d=n.replace('Triad Cigna ',''); return [d,'$'+d.replace(/(\d+)/,function(x){return Number(x).toLocaleString('en-US');})]; }),c.triadPlan||'7350')+'</select></div>'
+  if(k==='base'&&c.base==='triad') return '<div class="f">Deductible<select data-f="triadPlan">'+pbOpts(Object.keys(triadBook().plans).filter(function(n){ return !/HSA/.test(n)||agentExp()||(S.intake&&S.intake.hasHSA)||n.replace('Triad-Cigna ','')===String(c.triadPlan||''); }).map(function(n){ var d=n.replace('Triad-Cigna ',''); return [d,'$'+d.replace(/(\d+)/,function(x){return Number(x).toLocaleString('en-US');})]; }),c.triadPlan||'7350')+'</select></div>'
     +'<label style="display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600"><input type="checkbox" data-act="hsa"'+(S.intake&&S.intake.hasHSA?' checked':'')+'> Client already has an HSA (shows the HSA plans)</label>'
       +(S.intake&&S.intake.hasHSA?'<div style="font-size:12px;color:var(--muted);margin:2px 0 4px 22px">Still putting money into it? Only an HSA-qualifying plan allows new contributions — a non-HSA plan keeps the balance spendable but stops the yearly deduction. Say so before they choose.</div>':'')
     +'<div style="font-size:11.5px;color:var(--muted)">Pre-underwritten rate — the approved rate can come in higher. HI Select is sized to this deductible.</div>'
@@ -11745,7 +11782,7 @@ function benFileFor(k,c){ if((k==='lbp'||k==='lbs')&&c.lb&&c.lb[k.slice(2)]&&(lb
 function benCol(k,c){ switch(k){
   case 'mec': return String(c.mec||'2'); case 'afc': return c.afc; case 'acc': return String(c.acc||1); case 'hhc': return c.hhc; case 'dvh': return String((c.dvh&&c.dvh.max)||'');
   case 'lbp': return (c.lb&&c.lb.p&&c.lb.p.carrier)||'moo'; case 'lbs': return (c.lb&&c.lb.s&&c.lb.s.carrier)||'moo';
-  case 'base': return c.base==='amst'?amstPlan(c):c.base==='amerus'?'*':c.base==='amaze'?'*':c.base==='lifex'?(c.lifexPlan||'$500 PPO'):c.base==='brightlife'?(c.blPlan||BL_DEFAULT):('Triad Cigna '+(c.triadPlan||'7350'));
+  case 'base': return c.base==='amst'?amstPlan(c):c.base==='amerus'?'*':c.base==='amaze'?'*':c.base==='lifex'?(c.lifexPlan||'$500 PPO'):c.base==='brightlife'?(c.blPlan||BL_DEFAULT):('Triad-Cigna '+(c.triadPlan||'7350'));
   default: return '*'; } }
 /* The model reads a few derived option names the saved config doesn't carry: which Humana dental version the
    client's state gets (PPO, or TRP in AK GA LA SD TX WV). */
@@ -11889,7 +11926,7 @@ function evTierPack(t){ var c=effCfg(t), st=(S.client.state||'').toUpperCase(), 
   if(evHas(t,'acc')) o.accU=+c.acc||1;
   if(evHas(t,'chas')&&c.chas) o.chas={cancer:+c.chas.cancer||0,hs:+c.chas.hs||0};
   if(evHas(t,'sdr')&&c.sdr&&+c.sdr.ded>0) o.sdr={max:+c.sdr.max||250000,ded:+c.sdr.ded};
-  if(evHas(t,'base')&&c.base==='triad'&&BEN_DATA.triad){ var tm=benModel(BEN_DATA.triad,st,'Triad Cigna '+(c.triadPlan||'7350'),c), rows=evFlatRows(tm), fam=acaPeople().length>1;
+  if(evHas(t,'base')&&c.base==='triad'&&BEN_DATA.triad){ var tm=benModel(BEN_DATA.triad,st,'Triad-Cigna '+(c.triadPlan||'7350'),c), rows=evFlatRows(tm), fam=acaPeople().length>1;
     var get=function(re){ var r=rows.filter(function(x){ return re.test(x.label); })[0]; return r?r.value:''; };
     var oo=evMoneyAll(get(/^Out-of-pocket maximum/i)); o.major={oop:oo[0]||0,ded:evMoney(get(/^Calendar-year deductible/i))||null,coins:(String(get(/^Hospital facility/i)).match(/(\d+)%/)||[,null])[1],visit:evMoney(get(/^Primary care visit/i)),urgent:evMoney(get(/^Urgent care/i))}; if(o.major.coins!=null) o.major.coins=+o.major.coins; }   // one person's event: individual OOP
   if(evHas(t,'base')&&c.base==='lifex'){ var lfam=acaPeople().length>1, lxd=LIFEX_PPO.ded[c.lifexPlan||'$500 PPO']||500;
@@ -12052,7 +12089,7 @@ var LINEUP_NAMES={amst:{good:['Ameristead Essential','Ameristead + ManhattanLife
    ("ManhattanLife Complete"); every other plan is the company or the construct - Bright Life, Triad-Cigna, Virtual Basic A. */
 function planName(t){ var c={}; try{ c=effCfg(t)||{}; }catch(e){}   /* a column not set up yet reads as Manhattan, never crashes */
   var b=c.base||'afc', LN=(LINEUP_NAMES[S.lineup]||{})[t];
-  if(b==='brightlife') return 'Bright Life'; if(b==='triad') return 'Triad Cigna'; if(b==='lifex') return 'LifeX'; if(b==='amerus') return LN?LN[0]:'Amerus VL 500';
+  if(b==='brightlife') return 'Bright Life'; if(b==='triad') return 'Triad-Cigna'; if(b==='lifex') return 'LifeX'; if(b==='amerus') return LN?LN[0]:'Amerus VL 500';
   if(b==='amst') return LN?LN[0]:'Ameristead '+amstName(amstPlan(c));
   if(b==='afc') return 'ManhattanLife '+(TIER_NAME0[(c.pick&&c.pick.t)||t]||'');
   if(LN) return LN[0].replace(/^The /,'');
@@ -12137,14 +12174,14 @@ function pbColHTML(T,anc){ var t=T[0], act=(t==='actual'), st=(S.client.state||'
     var hdr=(S.lineup==='custom'&&c.pick&&c.pick.short)?['',c.pick.short]:LINEUP_NAMES[S.lineup]?(LINEUP_NAMES[S.lineup][t]||[T[1],T[2]]):(S.lineup==='lx-mh-cg'||S.lineup==='custom')&&c.base&&c.base!=='afc'?['',planName(t)]:(S.lineup==='lx-mh-cg'?['',planName(t)]:[T[1],T[2]]);   /* no Pivot down / Lead / Pivot up over the columns (Jesse, 5 Nov) */
     var incT=(S.include||{})[t]!==false;
     if(act) html+=pbActHead(); else html+='<div class="pbcol'+(S.recommended===t?' rec':'')+(rfBadge(t)?' dtpick':'')+(incT?'':' excl')+(chosenTier()===t?' chosen':'')+'" data-t="'+t+'"><div class="pbhd"><div class="pbbadge">'+rfBadge(t)+'</div>'+(hdr[0]||hdr[2]?'<div class="r1"><span class="tt">'+hdr[0]+(hdr[2]?' <span class="tfor">('+hdr[2]+')</span>':'')+'</span></div>':'')+'<div class="r2"><div class="nm">'+hdr[1]+'</div><button type="button" class="pbreset" data-act="reset1" title="Put this package back to the recommendation">↺ Reset</button></div><div class="r3"><span style="display:flex;gap:14px"><label class="pbshow"><input type="checkbox" data-act="inc"'+(incT?' checked':'')+'> Show on quote</label><label class="pbshow" title="Put this column in the side-by-side Compare"><input type="checkbox" data-act="cmp"'+(cmpOn(t)?' checked':'')+'> Compare</label></span></div></div>'
-      +((S.lineup==='custom')?'<div style="padding:0 12px 4px">'+colPickSelect(t)+'</div>':'')+'<!--'+'<div style="padding:0 12px 4px"><select data-act="base" aria-label="Base plan" style="width:100%;font:inherit;font-size:13px;padding:6px 8px;border:1px solid #d6cdb4;border-radius:7px">'+pbOpts([['afc','Base: Manhattan — Affordable Choice']].concat(blOn()?(c.base==='lifex'?[['lifex','Base: LifeX (replaced by Bright Life)']]:[]).concat([['brightlife','Base: Bright Life']]):[['lifex','Base: LifeX']].concat(c.base==='brightlife'?[['brightlife','Base: Bright Life']]:[])).concat([['triad','Base: Cigna — Triad PPO']]),c.base||'afc')+'</select></div>'+'-->';
+      +((S.lineup==='custom')?'<div style="padding:0 12px 4px">'+colPickSelect(t)+'</div>':'')+'<!--'+'<div style="padding:0 12px 4px"><select data-act="base" aria-label="Base plan" style="width:100%;font:inherit;font-size:13px;padding:6px 8px;border:1px solid #d6cdb4;border-radius:7px">'+pbOpts([['afc','Base: Manhattan — Affordable Choice']].concat(blOn()?(c.base==='lifex'?[['lifex','Base: LifeX (replaced by Bright Life)']]:[]).concat([['brightlife','Base: Bright Life']]):[['lifex','Base: LifeX']].concat(c.base==='brightlife'?[['brightlife','Base: Bright Life']]:[])).concat([['triad','Base: Triad-Cigna PPO']]),c.base||'afc')+'</select></div>'+'-->';
     var sum=0, addable=[], unavail=[];
     PB_SLOTS.forEach(function(sl){
       var k=sl.k; if(k==='lbs'&&!pbHasSpouse()) return;
       var lbk=(k==='lbp'||k==='lbs')?k.slice(2):null;
       var inCfg=k==='gap'?!!c.gap:k==='his'?!!c.his:k==='amz'?!!c.amz:k==='mec'?!!c.mec:k==='lbx'?lbxList(c).length>0:(k==='hhc'?!!c.hhc:k==='chas'?!!(c.chas&&(c.chas.cancer||c.chas.hs)):k==='sdr'?!!c.sdr:lbk?!!(c.lb&&c.lb[lbk]&&c.lb[lbk].face):true);
       var isMH=!c.base||c.base==='afc';
-      if(k==='amz'&&(isMH||c.base==='amaze'||c.base==='aca')) return;   /* Amaze rides with a major-medical plan, never a ManhattanLife one */
+      if(k==='amz'&&(isMH||c.base==='amaze'||c.base==='aca'||(!inCfg&&!agentExp()))) return;   /* Amaze rides with a major-medical plan, never a ManhattanLife one */
       if(k==='mec'){ if(!mecFits(c,st)) return; if(!c.mec||dropped.indexOf('mec')>=0){ addable.push(sl); return; } }
       if(k==='base'&&isMH) return; if((k==='afc'||k==='sdr')&&!isMH) return;
       if(k==='base') sl={k:'base',name:c.base==='amst'?'Ameristead '+amstName(amstPlan(c))+' health plan':c.base==='amerus'?'Amerus VL 500 health plan':c.base==='lifex'?'LifeX health plan':c.base==='brightlife'?'Bright Life health plan':c.base==='aca'?'Their ACA plan':c.base==='amaze'?'Amaze telehealth':'Triad-Cigna PPO'};
@@ -12281,7 +12318,7 @@ function renderBuilder(){
     +' <a href="#" class="jump" data-jumpto="in_anchor">change</a>'
     +(anc&&anc.fell?'<div class="ancfell">'+(anc.fell==='cur'?'Current plan is picked, but there’s no current premium on file — showing the ACA until you add it under Current Insurance.':'The ACA can’t be priced yet (add the state and ages on the Intake) — showing their current plan until then.')+'</div>':'')+'</div>';
   var LINEUPS=[['mh','Manhattan only'],['lx-mh-cg',blOn()?'Bright Life · Manhattan · Triad-Cigna':'LifeX · Manhattan · Triad-Cigna'],['custom',blOn()?'Create your custom plan':'Custom — you choose each']];
-  if(DT_ON) LINEUPS.splice(2,0,['aca','ACA + protection'],['vb','Virtual Basic']);
+  if(DT_ON){ LINEUPS.splice(2,0,['aca','ACA + protection']); if(agentExp()||S.lineup==='vb') LINEUPS.splice(3,0,['vb','Virtual Basic']); }
   if(S.lineup==='cg') LINEUPS.splice(2,0,['cg','Triad-Cigna base · Manhattan add-ons']);
   if(amerusOn()) LINEUPS.splice(LINEUPS.length-1,0,['amerus','Amerus VL 500 · guaranteed issue']);
   if(amstOn()) LINEUPS.splice(LINEUPS.length-1,0,['amst','Ameristead · Cigna PPO']);   /* Jesse, 10 Dec: its own bubble once the tree link turns it on */   /* Jesse, 6 Dec: only once the bubble or the tree turned Amerus on */   /* Jesse, 29 Oct: three lineups - Custom covers the Cigna start; kept only for saved files */
@@ -12973,7 +13010,7 @@ function sgBtn(p){ return 'font:inherit;font-weight:800;padding:9px 18px;border-
 function sgType(t){ SG.type=t; ['idea','fix'].forEach(function(k){ var b=document.getElementById('sgT_'+k); if(!b) return; var on=k===t;
     b.setAttribute('aria-pressed',on?'true':'false');
     b.style.background=on?(k==='fix'?'#9c3b2f':'#10233e'):'#fff'; b.style.color=on?'#fff':'#15263b'; b.style.borderColor=on?(k==='fix'?'#9c3b2f':'#10233e'):'#dfdfd8'; });
-  var h=document.getElementById('sgTypeHint'); if(h) h.textContent=t==='fix'?'Something isn’t working right. Jesse is told straight away.':'Wording, a feature, a plan you keep needing. Reviewed every week.'; }
+  var h=document.getElementById('sgTypeHint'); if(h) h.textContent=t==='fix'?'Something isn’t working right. We’re told straight away.':'Wording, a feature, a plan you keep needing. Reviewed every week.'; }
 function sgShrink(file){ return new Promise(function(res){ var fr=new FileReader(); fr.onload=function(){ var im=new Image(); im.onload=function(){
       var k=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
       var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.8)); };
@@ -12992,7 +13029,7 @@ function sgOpen(){ var m=document.getElementById('sgModal'); SG={type:'idea',sho
   m.setAttribute('style','position:fixed;inset:0;background:rgba(16,35,62,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px');
   var tb=function(k,ic,l){ return '<button type="button" id="sgT_'+k+'" onclick="sgType(\''+k+'\')" aria-pressed="false" style="flex:1;font:inherit;font-weight:800;font-size:14px;padding:10px 12px;border-radius:10px;border:1.5px solid #dfdfd8;background:#fff;color:#15263b;cursor:pointer">'+ic+' '+l+'</button>'; };
   m.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="sgH" style="background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.3);font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#15263b">'
-    +'<div style="background:#10233e;color:#fff;padding:16px 20px;display:flex;align-items:center;gap:10px"><span style="font-size:20px">💡</span><div><div id="sgH" style="font:700 18px Georgia,serif;color:#c3a14e">See something? Say something.</div><div style="font-size:12.5px;color:#c9d3e3">Suggestions go straight to Jesse.</div></div>'
+    +'<div style="background:#10233e;color:#fff;padding:16px 20px;display:flex;align-items:center;gap:10px"><span style="font-size:20px">💡</span><div><div id="sgH" style="font:700 18px Georgia,serif;color:#c3a14e">See something? Say something.</div><div style="font-size:12.5px;color:#c9d3e3">Suggestions go straight to us.</div></div>'
     +'<button type="button" onclick="sgClose()" aria-label="Close" style="margin-left:auto;background:none;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1">×</button></div>'
     +'<div style="padding:18px 20px" id="sgBody">'
     +'<div role="group" aria-label="What kind" style="display:flex;gap:10px">'+tb('idea','💡','Idea')+tb('fix','🔧','Quick fix needed')+'</div>'
@@ -13022,7 +13059,7 @@ function sgSend(){ var t=document.getElementById('sgText'), txt=(t&&t.value||'')
     phone:String(S.agentPhone||'').trim(), npn:String(S.agentNPN||'').trim(), page:m?m.dataset.page||'':'', text:sgScrub(txt),
     shots:SG.shots.map(function(u,i){ return {name:'shot'+(i+1)+'.jpg',data:u}; })};
   var done=function(ok){ var body=document.getElementById('sgBody'); if(!body) return;
-    body.innerHTML=ok?'<div style="font:700 17px Georgia,serif;color:#10233e;margin-bottom:6px">Got it. Thank you.</div><div style="color:#4a5566">'+(d.type==='fix'?'Jesse has been told about this one right away.':'We read every one and ship updates most weeks. Watch What’s new.')+'</div><div style="text-align:right;margin-top:14px"><button type="button" onclick="sgClose()" style="'+sgBtn(true)+'">Close</button></div>'
+    body.innerHTML=ok?'<div style="font:700 17px Georgia,serif;color:#10233e;margin-bottom:6px">Got it. Thank you.</div><div style="color:#4a5566">'+(d.type==='fix'?'We’ve been told about this one right away.':'We read every one and ship updates most weeks. Watch What’s new.')+'</div><div style="text-align:right;margin-top:14px"><button type="button" onclick="sgClose()" style="'+sgBtn(true)+'">Close</button></div>'
       :'<div style="font:700 16px Georgia,serif;color:#9c3b2f;margin-bottom:6px">That didn’t send.</div><div style="color:#4a5566">Check your internet connection and try again. Your words are below so you can copy them.</div><textarea readonly rows="5" style="width:100%;margin-top:10px;font:inherit;border:1px solid #dfdfd8;border-radius:10px;padding:8px;box-sizing:border-box">'+txt.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</textarea><div style="text-align:right;margin-top:10px"><button type="button" onclick="sgClose()" style="'+sgBtn(false)+'">Close</button></div>'; };
   if(SG_URL){ fetch(SG_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)})
       .then(function(r){ return r.json(); }).then(function(j){ done(!!(j&&j.ok)); },function(){ done(false); }); return; }
@@ -13032,6 +13069,8 @@ function sgSend(){ var t=document.getElementById('sgText'), txt=(t&&t.value||'')
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.getElementById('sgModal')) sgClose(); });
 </script>
 <script src="carrier-info.js"></script>
+<script src="carrier-how.js"></script>
+<script src="hub-walls.js"></script>
 <script src="license-howto.js"></script>
 <script src="pop-icons.js"></script>
 <script src="v2-shell.js"></script>

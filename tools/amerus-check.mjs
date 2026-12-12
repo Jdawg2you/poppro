@@ -17,7 +17,7 @@ let ws, id = 0; const pending = new Map(), errs = [];
 const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async e => { const r = await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 500)); return r.result.value; };
 
-const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); for(var k=0;k<40&&PR_STATE!=='ok';k++) await w(250); var fails=[], ok=function(c,m){ if(!c) fails.push(m); };
+const TEST = `(async function(){ var bs0=blankState; blankState=function(){ var z=bs0(); z.agentLevel='exp'; return z; }; S.agentLevel='exp'; lvlPaint(); var w=ms=>new Promise(r=>setTimeout(r,ms)); for(var k=0;k<40&&PR_STATE!=='ok';k++) await w(250); var fails=[], ok=function(c,m){ if(!c) fails.push(m); };
  S=blankState(); S.client.pname='Pat Test'; S.client.state='TX'; S.client.page='45'; fill(); pbApplyLineup('mh'); autoPriceTiers();
  ok(!amerusOn(),'Amerus starts off');
  goStep('quote'); await w(300); var bar=document.body.innerText;

@@ -17,11 +17,11 @@
   function has(v){ if(v==null||v==='') return false; if(Array.isArray(v)) return v.length>0; if(typeof v==='object') return Object.keys(v).some(function(k){ return has(v[k]); }); return true; }
 
   /* the agent's own links, from Setup & connections (each agent's own - never another agent's) */
-  var MINE={'manhattan-life':[['agentBenefits','Your ManhattanLife benefits page'],['agentDrxLink','Your Direction Rx link']],'bright-life':[['agentBlBen','Your Bright Life benefits page'],['agentBlSignup','Your Bright Life application link']],'amerus':[['agentAmerusBen','Your Amerus benefits page']],'cigna-triad':[['agentTriadEnroll','Your enroll page (USA Health / 1Enrollment)'],['agentTriadBen','Your Triad-Cigna benefits page']],'ameristead':[['agentAmstBen','Your Ameristead benefits page'],['agentAmstSignup','Your Ameristead 1Enrollment link']],'lifex':[['agentLifexBen','Your LifeX benefits page']]};   /* same boxes as Setup -> Carrier links (11 Dec) */
+  var MINE={'manhattan-life':[['agentBenefits','Your ManhattanLife benefits page']],'bright-life':[['agentBlBen','Your Bright Life benefits page'],['agentBlSignup','Your Bright Life application link']],'amerus':[['agentAmerusBen','Your Amerus benefits page']],'cigna-triad':[['agentTriadEnroll','Your enroll page (USA Health / 1Enrollment)'],['agentTriadBen','Your Triad-Cigna benefits page']],'ameristead':[['agentAmstBen','Your Ameristead benefits page'],['agentAmstSignup','Your Ameristead 1Enrollment link']],'lifex':[['agentLifexBen','Your LifeX benefits page']]};   /* same boxes as Setup -> Carrier links (11 Dec) */
   function mine(id){ var S=window.S||{}; return (MINE[id]||[]).map(function(m){ var u=String(S[m[0]]||'').trim(); if(!u) return ''; if(!/^https?:\/\//i.test(u)) u='https://'+u; return '<div class="v2-hr">'+link(u,m[1])+'</div>'; }).join(''); }
 
-  var SRC=function(id){ var H=window.HUB||{}; return '<div class="v2-src">Source: the supplied Carrier Hub, imported '+h(H.importedAt||'')+'. A third-party reference, not checked against the carrier: confirm before you rely on it. '
-    +link(window.HEALTH_HUB_URL||'https://rustic-vigil-927v.here.now/','Open the Health Hub')+'</div>'; };   /* Jesse, 11 Dec: the Health Hub is the link to use */
+  var SRC=function(id){ var H=window.HUB||{}; return '<div class="v2-src">Source: an outside carrier reference, imported '+h(H.importedAt||'')+'. A third-party reference, not checked against the carrier: confirm before you rely on it. '
+    +link(window.HEALTH_HUB_URL||'','Open the Health Hub')+'</div>'; };   /* Jesse, 11 Dec: the Health Hub is the link to use */
 
   function tabs(cur,list,pre){ return '<div class="v2-tabs">'+list.map(function(t){ return '<button type="button" class="'+(cur===t[0]?'on':'')+'" data-hub="'+pre+t[0]+'">'+h(t[1])+'</button>'; }).join('')+'</div>'; }
 
@@ -30,19 +30,17 @@
       +tabs(mode,[['carriers','Carriers'],['deadlines','Carrier Deadlines'],['commissions','Commissions'],['rx','Rx Help'],['training','Training']],'hub/');
     if(mode==='carriers'){
       out+='<input type="search" class="v2-search" id="v2hubq" placeholder="Search carriers or plans" aria-label="Search carriers or plans"><div class="v2-grid3">'
-        +allCarriers().map(function(c){ var pend=!!c.pending;
+        +mainFirst(allCarriers()).map(function(c){ var ours=how(c.id).length&&(c.pending||c.extra), pend=!!c.pending&&!ours;
           return '<button type="button" class="v2-card v2-dest v2-carrier" data-hub="carrier/'+h(c.id)+'" data-search="'+h((c.name+' '+(c.plans||[]).map(function(p){ return p.name; }).join(' ')).toLowerCase())+'">'
-            +'<span class="v2-logo">'+h(c.abbr||c.name[0])+'</span><span class="v2-badge '+(pend?'g':c.native?'gr':'')+'" style="margin:0 0 8px">'+(pend?'Source needed':c.native?'Amaze’s own documents':'Reference imported')+'</span>'
-            +'<h2>'+h(c.name)+'</h2><p>'+h(c.native?'Virtual care membership. Your sign-up link, the app, brochures and member services.':pend?c.pending:c.id==='manhattan-life'?'Quoted by state in MyPopPro. Portals, contacts, requirements and service help.':(function(n){ return !n&&isNew()?'Not quoted for new agents':n+(n===1?' plan':' plans')+(isNew()?' for new agents':' in the supplied reference'); })(visPlans(c).length)+'. Portals, contacts, requirements and service help.')+'</p><strong>Open carrier resources</strong></button>'; }).join('')+'</div>';
+            +'<span class="v2-logo'+((c.abbr||'').length>2?' v2-logo3':'')+'">'+h(c.abbr||c.name[0])+'</span><span class="v2-badge '+(pend?'g':c.native||ours?'gr':'')+'" style="margin:0 0 8px">'+(pend?'Source needed':c.native?'Amaze’s own documents':ours?'From our library':'Reference imported')+'</span>'
+            +'<h2>'+h(c.name)+'</h2><p>'+h(c.native?'Virtual care membership. Your sign-up link, the app, brochures and member services.':ours?(c.blurb||(window.CARRIER_BLURB||{})[c.id]||''):pend?c.pending:c.id==='manhattan-life'?'Quoted by state in MyPopPro. Portals, contacts, requirements and service help.':(function(n){ return !n&&isNew()?'Not quoted for new agents':n+(n===1?' plan':' plans')+(isNew()?' for new agents':' in the supplied reference'); })(visPlans(c).length)+'. Portals, contacts, requirements and service help.')+'</p><strong>Open carrier resources</strong></button>'; }).join('')+'</div>';
     } else if(mode==='deadlines'){
-      out+='<div class="v2-card"><h2>Enrollment timing & important dates</h2><p class="v2-lede" style="margin:8px 0 14px">Requested effective dates are subject to carrier confirmation. Reference dates may be out of date.</p>'+nested(H.deadlines)+'</div>';
+      return out+deadlineWall();
     } else if(mode==='commissions'){
       out+='<div class="v2-card"><h2>Commissions</h2><p class="v2-lede" style="margin:8px 0 14px">What each carrier pays you, at your level.</p>'+commissions()+'</div>'; return out;
     } else if(mode==='rx'){
-      out+='<div class="v2-card"><h2>Prescription support</h2>'+nested(H.rx)+'</div>';
-    } else {
-      out+='<div class="v2-card"><h2>Learn with the carriers</h2><p class="v2-lede" style="margin:8px 0 14px">Open a carrier to see its sessions. Times and links are imported entries; confirm upcoming sessions with the host.</p>'+trainingAll(H.liveTrainings)+'</div>';
-    }
+      out+=rxPage(H.rx||{});
+    } else return out+trainingPage();
     return out+SRC(''); }
 
 
@@ -105,10 +103,36 @@
       +((T.upcoming||[]).length?'<div class="v2-sub">Upcoming</div>'+T.upcoming.map(function(x){ return sessRow(x,1); }).join(''):'')
       +((T.sessions||[]).length?'<div class="v2-sub">Recordings</div>'+T.sessions.map(function(x){ return sessRow(x,0); }).join(''):''); }
   function trainCount(T){ var u=(T.upcoming||[]).length, r=(T.sessions||[]).length; return [u?u+' upcoming':'',r?r+(r===1?' recording':' recordings'):''].filter(Boolean).join(' · ')||'Resources'; }
-  function trainingAll(L){ L=L||{}; var C=L.carriers||{}, names={pal:'Philadelphia American',lifex:'LifeX','enroll-prime':'Enroll Prime','enrollment-first':'Enrollment First',medmutual:'MedMutual',xgb:'XGB',ehp:'EHP',ameribenefit:'AmeriBenefit'}; ((window.HUB||{}).carriers||[]).forEach(function(c){ names[c.id]=c.name; });
-    var rows=[['Team meetings',L.teamMeetings]].concat(Object.keys(C).map(function(k){ return [names[k]||label(k.replace(/-/g,' ')),C[k]]; }));
-    return rows.filter(function(r){ return has(r[1]); }).map(function(r){ return '<details class="v2-acc"><summary><span class="v2-acc-t">'+h(r[0])+'</span><span class="v2-acc-m">'+trainCount(r[1])+'</span></summary><div class="v2-acc-b">'+(r[1].intro?'<p>'+h(r[1].intro)+'</p>':'')+trainBody(r[1])+'</div></details>'; }).join('')
-      +((L.questionResources||[]).length||(L.calendars||[]).length?'<details class="v2-acc"><summary><span class="v2-acc-t">Ask questions &amp; calendars</span><span class="v2-acc-m">'+((L.questionResources||[]).length+(L.calendars||[]).length)+' links</span></summary><div class="v2-acc-b">'+nested({questionResources:L.questionResources,calendars:L.calendars})+'</div></details>':''); }
+  /* Training (Jesse, 11 Dec): the HealthFirst training first; then only the carrier videos he kept (hub-walls.js) */
+  function trainingPage(){ var F=window.HF_TRAINING, C=window.CARRIER_TRAINING||{}, K=window.CHC_CALENDAR;
+    return '<div class="v2-card hf-top"><div class="v2-eyebrow">Start here</div><h2>'+h(F.n)+'</h2><p>'+h(F.d)+'</p><p class="gi-n">'+h(F.m)+'</p><a class="v2-btn gold" href="'+h(F.u)+'" target="_blank" rel="noopener noreferrer">Open the HealthFirst training ↗</a></div>'
+      +'<div class="v2-card"><h2>Carrier videos</h2><p class="v2-lede" style="margin:6px 0 14px">After the HealthFirst training, when you want more on one carrier.</p>'
+        +mainFirst(Object.keys(C),function(x){ return x; }).map(function(id){ var c=hubCar(id); return '<details class="v2-acc"><summary><span class="v2-acc-t">'+h(c?c.name:id)+'</span><span class="v2-acc-m">'+trainCount(C[id])+'</span></summary><div class="v2-acc-b">'+trainBody(C[id])+'</div></details>'; }).join('')+'</div>'
+      +'<div class="v2-card"><h2>Live webinars</h2><p class="v2-lede" style="margin:6px 0 12px">'+(isNew()?'Look for the Bright Life sessions on the CHC calendar. It lists other carriers and CHC’s own meetings too; skip those.':'The CHC calendar has sessions from these carriers. It also lists CHC’s own meetings; skip those.')+'</p><div class="ch-br">'+K.brands.filter(function(b){ return !isNew()||b==='Bright Life'; }).map(function(b){ return '<span>'+h(b)+'</span>'; }).join('')+'</div><a class="v2-btn" href="'+h(K.u)+'" target="_blank" rel="noopener noreferrer">Open the CHC live webinar calendar ↗</a></div>'; }
+  /* Carrier Deadlines (Jesse, 11 Dec): one row a carrier, the date first, the detail behind the row */
+  function kvRows(R){ return R.map(function(r){ return '<div class="dw-kv"><span>'+h(r[0])+'</span><b>'+h(r[1])+'</b></div>'; }).join(''); }
+  function abbr(id){ var c=allCarriers().filter(function(x){ return x.id===id; })[0]; return c?c.abbr||c.name[0]:''; }
+  function deadlineWall(){ var W=mainFirst(window.DEADLINE_WALL||[]), O=isNew()?[]:window.DEADLINE_OTHER||[];
+    return '<div class="dw-top"><div><h2>Carrier deadlines</h2><p>For a start on the 1st of next month. Click a carrier for the rest.</p></div><label>Find a deadline<input type="search" class="v2-search" id="v2dwq" data-hubfilter=".dw-row" placeholder="Carrier or plan"></label></div>'
+      +'<div class="dw"><div class="dw-h"><span>Carrier</span><span>Submit by</span></div>'
+      +W.map(function(r){ var ab=abbr(r.id); return '<details class="dw-row" data-search="'+h((r.n+' '+(r.sub||'')+' '+(r.rows||[]).concat([].concat.apply([],(r.groups||[]).map(function(g){ return g[1]; }))).map(function(x){ return x[0]; }).join(' ')).toLowerCase())+'"><summary><span class="dw-c"><i class="v2-logo'+(ab.length>2?' v2-logo3':'')+'">'+h(ab)+'</i>'+h(r.n)+'</span><span class="dw-d"><b>'+h(r.by)+'</b>'+(r.sub?'<small>'+h(r.sub)+'</small>':'')+'</span></summary>'
+        +'<div class="dw-b">'+(r.groups||[]).map(function(g){ return '<h4>'+h(g[0])+'</h4>'+kvRows(g[1]); }).join('')+kvRows((r.rows||[]).concat(isNew()&&r.newRows||[]))+(r.note?'<p class="dw-n">'+h(r.note)+'</p>':'')+'<button type="button" class="v2-btn link" data-hub="carrier/'+h(r.id)+'">Open the '+h(r.n)+' page →</button></div></details>'; }).join('')+'</div>'
+      +'<p class="v2-empty dw-none" hidden>Nothing matches. Try another word.</p>'
+      +(!O.length?'':'<details class="v2-acc" style="margin-top:16px"><summary><span class="v2-acc-t">Other carriers, not in our Carrier Hub</span><span class="v2-acc-m">'+O.length+'</span></summary><div class="v2-acc-b">'+O.map(function(o){ return '<div class="dw-kv"><span>'+h(o[0])+'<small>'+h(o[2])+'</small></span><b>'+h(o[1])+'</b></div>'; }).join('')+'</div></details>')
+      +'<div class="v2-src">Dates from each carrier’s page in this Hub and the source deadline table, 11 Dec 2026. A requested start date is never a promise: the carrier confirms it.</div>'; }
+  /* Rx Help (Jesse, 11 Dec): grouped lists, one line each - name, what it's best for, open for the detail */
+  var RXG=[['USE FIRST','Start with these'],['COMPARE','More cash prices to compare'],['ASSISTANCE','Help paying for it'],['CAUTION','Paid or overseas services: be careful']];
+  function rxRow(n,best,D,L){ return '<details class="rx-row" data-search="'+h((n+' '+best+' '+D.map(function(x){ return x[1]||''; }).join(' ')).toLowerCase())+'"><summary><b>'+h(n)+'</b><span>'+h(best)+'</span></summary><div class="rx-b">'+(L?'<p><a class="v2-btn" href="'+h(L[0])+'" target="_blank" rel="noopener noreferrer">'+h(L[1])+' ↗</a></p>':'')+D.filter(function(x){ return x[1]; }).map(function(x){ return '<div class="dw-kv rx-kv"><span>'+h(x[0])+'</span><p>'+h(x[1])+'</p></div>'; }).join('')+'</div></details>'; }
+  function rxPage(R){ var P=R.programs||[], M=R.medications||[];
+    return '<div class="dw-top"><div><h2>Rx Help</h2><p>Where to find a lower price, or help paying, for a prescription.</p></div><label>Find help<input type="search" class="v2-search" id="v2rxq" data-hubfilter=".rx-row" placeholder="Program, medication or type of help"></label></div>'
+      +'<div class="rx-first"><b>Check the client’s plan first.</b> These programs are separate from their coverage. Look the drug up on their plan’s own list, then compare that copay with the cash price.</div>'
+      +RXG.map(function(g){ var L=P.filter(function(p){ return p.priority===g[0]; }); return L.length?'<section class="rx-sec"><h3>'+g[1]+'</h3><div class="rx-list">'+L.map(function(p){ return rxRow(p.name,p.bestFor||'',[['What it is',p.type],['Cost',p.cost],['How to use it',p.howToUse],['Who can use it',p.restrictions],['Medications',p.targetNotes],['Good to know',p.recommendation]],p.url?[p.url,'Open '+p.name]:null); }).join('')+'</div></section>':''; }).join('')
+      +'<section class="rx-sec"><h3>By medication</h3><p class="rx-m">The prescriber chooses the medication. This is only where to look for the price.</p><div class="rx-list">'+M.map(function(m){ return rxRow(m.name,m.firstRoute||'',[['What it is',m.drugClass],['Used for',m.primaryUse],['Also compare',m.alternatives],['Watch out',m.watchout]],m.url?[m.url,'TrumpRx price']:null); }).join('')+'</div></section>'
+      +'<p class="v2-empty dw-none" hidden>Nothing matches. Try another word.</p>'; }
+  if(!window.__v2hf){ window.__v2hf=1; document.addEventListener('input',function(e){ var i=e.target, sel=i.dataset&&i.dataset.hubfilter; if(!sel) return; var q=i.value.trim().toLowerCase(), n=0;
+    [].forEach.call(document.querySelectorAll('#v2home '+sel),function(r){ var on=!q||r.dataset.search.indexOf(q)>=0; r.style.display=on?'':'none'; if(on) n++; });
+    [].forEach.call(document.querySelectorAll('#v2home .rx-sec'),function(s){ s.style.display=[].some.call(s.querySelectorAll('.rx-row'),function(r){ return r.style.display!=='none'; })?'':'none'; });
+    var z=document.querySelector('#v2home .dw-none'); if(z) z.hidden=n>0; }); }
   if(!window.__v2jump){ window.__v2jump=1; document.addEventListener('click',function(e){ var cp=e.target.closest&&e.target.closest('[data-copy]'); if(cp){ var t=cp.dataset.copy, done=function(){ var o=cp.textContent; cp.textContent='Copied ✓'; setTimeout(function(){ cp.textContent=o; },1400); };
       if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,function(){ prompt('Copy this:',t); }); else prompt('Copy this:',t); return; }
     var b=e.target.closest&&e.target.closest('[data-jump]'); if(!b) return; var t=document.getElementById(b.dataset.jump); if(t){ e.preventDefault(); t.scrollIntoView({behavior:'smooth',block:'start'}); t.classList.add('v2-flash'); setTimeout(function(){ t.classList.remove('v2-flash'); },1400); } }); }
@@ -140,11 +164,18 @@
         +'<div class="v2-hr"><strong>Login help and questions</strong><p>'+link('tel:7205775251','720-577-5251')+' · from the member welcome kit</p></div>'
         +'<div class="v2-hr"><strong>Account questions</strong><p>'+link('mailto:Account.Admin@amazehealth.com','Account.Admin@amazehealth.com')+' · '+link('tel:8668262934','(866) 826-2934')+' · from the app setup sheet</p></div></div>'
       +'</div><div class="v2-src">Source: Amaze’s own member documents in MyPopPro (overview, setup sheet, welcome kit). The App Store listing was checked on 11 Dec 2026.</div>'
-      +'<div class="v2-note gi-flag">⚠️ Two numbers: the member welcome kit gives 720-577-5251 for login help; Jesse’s Health Hub says 720-577-5251 is the number hidden behind their welcome page’s link and to use 720-575-6614.</div>'
-      +infoCard('amaze'); }
-  function allCarriers(){ return ((window.HUB||{}).carriers||[]).concat([{id:'amaze',name:'Amaze',abbr:'AZ',native:1}]); }
+      +'<div class="v2-note gi-flag">⚠️ Two numbers: the member welcome kit gives 720-577-5251 for login help; our Health Hub says 720-577-5251 is the number hidden behind their welcome page’s link and to use 720-575-6614.</div>'
+      +'<div class="v2-card"><h2 style="margin-bottom:14px">How to</h2>'+howBody('amaze','How to')+'</div>'+infoCard('amaze'); }
+  /* Jesse, 11 Dec: a new agent sees only ManhattanLife, Bright Life and Triad-Cigna, in that order, everywhere in the Hub.
+     Those three lead for everyone. The SB/A MEC page has no card for a new agent; the ManhattanLife page links to it. */
+  var MAIN=['manhattan-life','bright-life','cigna-triad'];
+  function canSee(id){ return !isNew()||MAIN.indexOf(id)>=0; }
+  function mainFirst(L,id){ id=id||function(x){ return x.id; }; var rk=function(x){ var i=MAIN.indexOf(id(x)); return i<0?9:i; };
+    return L.filter(function(x){ return canSee(id(x)); }).map(function(x,i){ return [x,i]; }).sort(function(a,b){ return rk(a[0])-rk(b[0])||a[1]-b[1]; }).map(function(x){ return x[0]; }); }
+  window.v2CanSee=canSee;
+  function allCarriers(){ return ((window.HUB||{}).carriers||[]).concat((window.CARRIER_EXTRA||[]).map(function(x){ return {id:x.id,name:x.name,abbr:x.abbr,blurb:x.blurb,extra:1}; })).concat([{id:'amaze',name:'Amaze',abbr:'AZ',native:1}]); }
 
-  /* ===== Commissions (Jesse, 11 Dec): our own copy of the RAS commission schedule, the Hub's carriers only
+  /* ===== Commissions (Jesse, 11 Dec): our own copy of the commission schedule, the Hub's carriers only
      (tool/commission-data.js, built by tools/build-commissions.py). Agent-only. Tap a level's heading and it stays
      highlighted for that carrier on this computer; Amerus works out your pay from your percentage. ===== */
   var HH={EE:'Individual',ESP:'+ spouse',ECH:'+ children',FAM:'Family'};
@@ -173,19 +204,50 @@
       +D.plans.map(function(p){ return '<tr><td class="cm-p"><b>'+h(p.plan)+'</b></td>'+D.households.map(function(x){ var v=parseFloat(String(p.value[x]||'').replace(/[$,]/g,'')); return '<td class="cm-v on">'+(isNaN(v)?'—':'<b>'+money(v*pct)+'</b><small>of '+money(v)+'</small>')+'</td>'; }).join('')+'</tr>'; }).join('')
       +D.flat.map(function(p){ return '<tr><td class="cm-p"><b>'+h(p)+'</b></td><td colspan="4" class="cm-v">Flat amount per paid month: check your own in the agent portal</td></tr>'; }).join('')+'</tbody></table></div>'
       +D.notes.map(function(n){ return '<p class="v2-acc-src">'+h(n)+'</p>'; }).join(''); }
-  function commissions(){ var K=window.COMMISSIONS; if(!K) return '<p class="v2-empty">Loading the commission schedule…</p>';
+  function commissions(){ var K=window.COMMISSIONS; if(!K) return '<p class="v2-empty">Loading the commission schedule…</p>'; var CS=mainFirst(K.carriers), NN=K.none.filter(function(n){ return !isNew()||n==='Triad-Cigna'; });
     return '<div class="v2-note v2-bennote"><b>Your pay, by carrier.</b> First find your level (each carrier says where), then read across. Tap a level’s heading and it stays highlighted on this computer. For agents only: never share this screen with a client.</div>'
-      +'<div class="v2-fams"><div class="v2-fam"><span class="v2-fam-n">Carriers</span><span class="v2-fam-b">'+K.carriers.map(function(C){ return '<button type="button" class="v2-pill" data-jump="cm-'+C.id+'">'+h(C.name)+'</button>'; }).join('')+'</span></div></div>'
-      +K.carriers.map(function(C){ var body=C.kind==='ml'?commML(C):C.kind==='chc'?commCHC(C):C.kind==='amst'?commAmst(C):commAmerus(C);
+      +'<div class="v2-fams"><div class="v2-fam"><span class="v2-fam-n">Carriers</span><span class="v2-fam-b">'+CS.map(function(C){ return '<button type="button" class="v2-pill" data-jump="cm-'+C.id+'">'+h(C.name)+'</button>'; }).join('')+'</span></div></div>'
+      +CS.map(function(C){ var body=C.kind==='ml'?commML(C):C.kind==='chc'?commCHC(C):C.kind==='amst'?commAmst(C):commAmerus(C);
         return '<div class="v2-card cm-car" id="cm-'+C.id+'"><div class="v2-plan-h" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">'+h(C.name)+(C.via?' <span class="v2-badge">'+h(C.via)+'</span>':'')+'</h2><button type="button" class="v2-btn link" data-hub="carrier/'+h(C.id)+'">Carrier page</button></div>'
           +'<div class="cm-how"><b>Find your level</b><ol>'+C.how.map(function(x){ return '<li>'+h(x)+'</li>'; }).join('')+'</ol>'+(C.portal?chip(C.portal,'Amerus agent portal'):'')+'</div>'+body+'</div>'; }).join('')
-      +'<p class="v2-empty">No commission schedule yet for '+h(K.none.join(', ').replace(/, ([^,]*)$/,' or $1'))+'.</p>'
+      +'<p class="v2-empty">No commission schedule yet for '+h(NN.join(', ').replace(/, ([^,]*)$/,' or $1'))+'.</p>'
       +'<div class="v2-src">'+h(K.source)+'. Confirm against your own contract: the carrier’s schedule is what pays.</div>'; }
   if(!window.__v2lvl){ window.__v2lvl=1; document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-lvl]'); if(!b) return; e.preventDefault();
     var p=b.dataset.lvl.split(':'), L=lvlGet(), i=+p[1]; if(L[p[0]]===i&&p[0]!=='amerus') delete L[p[0]]; else L[p[0]]=i; try{ localStorage.setItem('pp_comm_lvl',JSON.stringify(L)); }catch(x){}
     var card=document.getElementById('cm-'+p[0]), y=window.scrollY; if(card){ var w=document.createElement('div'); w.innerHTML=commissions(); var n=w.querySelector('#cm-'+p[0]); if(n){ var op=[].map.call(card.querySelectorAll('details'),function(d){ return d.open; }); card.replaceWith(n); [].forEach.call(n.querySelectorAll('details'),function(d,k){ if(op[k]!=null) d.open=op[k]; }); n.querySelectorAll('[data-hub]').forEach(function(x){ x.onclick=function(ev){ ev.preventDefault(); v2Go('hub',x.dataset.hub); }; }); window.scrollTo(0,y); } } }); }
 
-  var CATS=['Overview','Plans','Requirements','Application questions','Providers & Rx','Claims & care','Contacts & portals','Updates','Training'];
+  var CATS=['Overview','How to','Plans','Requirements','Application questions','Providers & Rx','Claims & care','Contacts & portals','Updates','Training'];
+
+  /* ===== How to + reference sections (tool/carrier-how.js, Jesse, 11 Dec). Each tab shows its own, folded; Overview lists
+     them all as quick answers that open the right one. ===== */
+  var HOW_SRC={c:'From the carrier’s own documents.',j:'From our own carrier notes. Confirm with the carrier before you rely on it.',a:'From another agent’s client page, 11 Dec 2026. Not checked with the carrier: confirm before you rely on it.',calc:'Worked out from BMI 25. Same rule as the agent guide.'};
+  function how(id){ return (window.CARRIER_HOW||{})[id]||[]; }
+  function tbl(T){ return '<div class="cm-scroll"><table class="hw-t"><thead><tr>'+T.h.map(function(x){ return '<th>'+h(x)+'</th>'; }).join('')+'</tr></thead><tbody>'+T.r.map(function(r){ return '<tr>'+r.map(function(x,i){ return i?'<td>'+telOrText(x)+'</td>':'<th scope="row">'+h(x)+'</th>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div>'; }
+  function ftin(i){ return Math.floor(i/12)+'′'+(i%12)+'″'; }
+  function block(x){
+    if(x.p) return '<p>'+telOrText(x.p)+'</p>';
+    if(x.ul||x.ol){ var t=x.ol?'ol':'ul'; return '<'+t+' class="gi-l">'+(x.ol||x.ul).map(function(y){ return '<li>'+telOrText(y)+'</li>'; }).join('')+'</'+t+'>'; }
+    if(x.kv) return '<div class="hw-kv">'+x.kv.map(function(r){ return '<div class="v2-hr"><strong>'+h(r[0])+'</strong><p>'+telOrText(r[1]||'')+(r[2]?(r[1]?' · ':'')+link(r[2],r[2].replace(/^https?:\/\/(www\.)?/,'').split('?')[0].replace(/\/$/,'')):'')+'</p></div>'; }).join('')+'</div>';
+    if(x.tb) return tbl(x.tb);
+    if(x.go) return '<div class="hw-go">'+x.go.map(function(g){ return act(g[2],g[0],g[1]); }).join('')+'</div>';
+    if(x.warn) return '<div class="v2-note gi-flag">⚠️ '+telOrText(x.warn)+'</div>';
+    if(x.hub) return '<p><button type="button" class="v2-btn" data-hub="carrier/'+h(x.hub[0])+'">'+h(x.hub[1])+'</button></p>';
+    if(x.kids) return '<div class="hw-kids">'+x.kids.map(function(k){ return '<div><h4>'+h(k[0])+'</h4>'+tbl({h:['Height','Weight'],r:k[1]})+'</div>'; }).join('')+'</div>';
+    var B=window.BUILD_CHART, M=window.DIABETES_MAX;   /* the charts MyPopPro already checks a client against */
+    if(x.build&&B){ var hs=Object.keys(B.M).concat(Object.keys(B.F)).map(Number).filter(function(v,i,a){ return a.indexOf(v)===i; }).sort(function(a,b){ return a-b; });
+      return '<p>Outside the range is a decline. MyPopPro checks this for you on the Intake.</p>'+tbl({h:['Height','Men','Women'],r:hs.map(function(i){ var c=function(S){ return S[i]?S[i][0]+'–'+S[i][1]+' lb':'—'; }; return [ftin(i),c(B.M),c(B.F)]; })}); }
+    if(x.diab&&M) return '<p>With diabetes, over this weight is a decline.</p>'+tbl({h:['Height','Most they can weigh'],r:Object.keys(M).map(function(i){ return [ftin(+i),M[i]+' lb']; })});
+    if(x.bmi){ var r=[]; for(var i=56;i<=78;i++) r.push([ftin(i),Math.floor(25*i*i/703)+' lb']); return '<p>The asthma rule is BMI 25 or under. This is the heaviest they can be at each height.</p>'+tbl({h:['Height','BMI 25 is'],r:r}); }
+    return ''; }
+  var HOW_OPEN='';   /* the section a quick answer asked for */
+  function howBody(id,tab){ var L=how(id).filter(function(x){ return x.tab===tab; }); if(!L.length) return '';
+    return '<div class="hw">'+L.map(function(x,i){ var on=HOW_OPEN?HOW_OPEN===x.t:i===0; return '<details class="v2-acc hw-s"'+(on?' open':'')+(HOW_OPEN===x.t?' data-howhit="1"':'')+'><summary><span class="v2-acc-t">'+h(x.t)+'</span><span class="v2-acc-m hw-w '+(x.w==='agent'?'ag':'')+'">'+(x.w==='agent'?'Agents only':'For the client')+'</span></summary><div class="v2-acc-b">'+x.b.map(block).join('')+'<p class="v2-acc-src">'+h(HOW_SRC[x.s]||'')+'</p></div></details>'; }).join('')+'</div>'; }
+  function howIndex(id){ var L=how(id); if(!L.length) return ''; return '<div class="v2-card hw-card"><h2>Quick answers</h2><div class="hw-ix">'+L.map(function(x){ return '<button type="button" class="v2-pill" data-howopen="'+h(x.t)+'" data-hub="carrier/'+h(id)+'/'+h(x.tab)+'">'+h(x.t)+'</button>'; }).join('')+'</div></div>'; }
+  if(!window.__v2how){ window.__v2how=1; document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-hub]'); if(!b) return; HOW_OPEN=b.dataset.howopen||'';
+    if(HOW_OPEN) setTimeout(function(){ var s=document.querySelector('[data-howhit]'); HOW_OPEN=''; if(s) s.scrollIntoView({block:'center'}); },30); },true); }
+  function extra(id){ return (window.CARRIER_EXTRA||[]).filter(function(x){ return x.id===id; })[0]; }
+  function hubCar(id){ return ((window.HUB||{}).carriers||[]).filter(function(x){ return x.id===id; })[0]; }
+  function expNote(c){ return '<div class="v2-newnote"><p><b>MyPopPro doesn’t quote '+h(c.name)+' for new agents</b>, and you’re set up as a new agent. To see its plans and prices, switch to <b>Experienced agent</b> in Setup.</p><p class="v2-newnote-m">Ask your mentor why we focus on certain plans while you’re new.</p><button type="button" class="v2-btn" data-setup="1">Open Setup</button></div>'; }
   /* "Get in": back office, contracting, client login, adding a state, phones, then the carrier's own notes
      (Jesse, 11 Dec, tool/carrier-info.js). Shown at the top of every carrier page that has it. */
   function infoRows(L){ return (L||[]).map(function(x){ return '<div class="v2-hr"><strong>'+h(x[0])+'</strong>'+(x[1]?'<p>'+link(x[1],x[1].replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))+'</p>':'')+(x[2]?'<p class="gi-n">'+h(x[2])+'</p>':'')+'</div>'; }).join(''); }
@@ -205,15 +267,17 @@
       +'</div></div>'
       +(I.flags?I.flags.map(function(f){ return '<div class="v2-note gi-flag">⚠️ '+h(f)+'</div>'; }).join(''):'')
       +(I.notes?I.notes.map(function(n){ return '<details class="v2-acc"><summary><span class="v2-acc-t">'+h(n[0])+'</span></summary><div class="v2-acc-b"><ul class="gi-l">'+n[1].map(function(x){ return '<li>'+h(x)+'</li>'; }).join('')+'</ul></div></details>'; }).join(''):'')
-      +'<div class="v2-src">From Jesse’s Health Hub, 11 Dec 2026. '+link(window.HEALTH_HUB_URL||'','Open the Health Hub')+'</div></div>'; }
+      +'<div class="v2-src">From our Health Hub, 11 Dec 2026. '+link(window.HEALTH_HUB_URL||'','Open the Health Hub')+'</div></div>'; }
   function contactView(c){
     return '<h3>Agent access & member portals</h3><div class="v2-grid2 v2-g2eq">'+(c.portalLinks||[]).map(function(x){ return '<div class="v2-card v2-mini"><h3>'+h(x.label)+'</h3><p>Standard carrier destination</p>'+link(x.url,'Open portal')+'</div>'; }).join('')+'</div>'
       +'<h3>Who to contact</h3><div class="v2-grid2 v2-g2eq">'+(c.contacts||[]).map(function(x){ return '<div class="v2-card v2-mini"><h3>'+h(x.purpose||'Carrier contact')+'</h3>'+(x.legacy?'<span class="v2-badge g" style="margin:0">Historical contact · confirm the current route</span>':'')
         +(x.phone?'<p>'+link('tel:'+String(x.phone).replace(/[^+0-9]/g,''),x.phone)+'</p>':'')+(x.email?'<p>'+link('mailto:'+x.email,x.email)+'</p>':'')+(x.hours?'<p>'+h(x.hours)+'</p>':'')+(x.note?'<p>'+h(x.note)+'</p>':'')
         +(x.portal?link(x.portal,x.portalLabel||'Support portal'):'')+(x.srcLink?nested(x.srcLink):'')+'</div>'; }).join('')+'</div>'+(c.supportHub?nested(c.supportHub):''); }
 
-  function carrier(id,tab){ if(id==='amaze') return amazePage(); var H=window.HUB, c=H.carriers.filter(function(x){ return x.id===id; })[0]; if(!c) return list('carriers');
-    tab=CATS.indexOf(tab)>=0?tab:'Overview'; var v=null;
+  function carrier(id,tab){ if(!canSee(id)&&id!=='sba-mec') return list('carriers'); if(id==='amaze') return amazePage(); var H=window.HUB, ex=extra(id), c=hubCar(id)||(ex?{id:ex.id,name:ex.name,abbr:ex.abbr,extra:1}:null); if(!c) return list('carriers');
+    var own1=c.extra||(c.pending&&how(id).length), hid=(window.CARRIER_EXP||{})[id]&&isNew();   /* own1: the whole page is ours, nothing imported */
+    var T=own1?CATS.filter(function(t){ return how(id).some(function(x){ return x.tab===t; })||(t==='Training'&&has((window.CARRIER_TRAINING||{})[id])); }):CATS;
+    tab=T.indexOf(tab)>=0?tab:T[0]; var v=null;
     if(tab==='Plans') v=c.plans;
     else if(tab==='Requirements') v={stateAvailability:(H.stateAvailability||{})[id],programRequirements:(H.programRequirements||{})[id],participation:c.participationRequirements,underwriting:c.uwLines,underwritingLinks:c.uwDocs,knockouts:c.knockouts};
     else if(tab==='Application questions') v={note:c.hqNote,questions:c.hq,library:c.healthLibrary};
@@ -221,24 +285,29 @@
     else if(tab==='Claims & care') v={claims:c.serviceCards,care:c.careCards,serviceNotes:c.servicingLines};
     else if(tab==='Contacts & portals') v=1;
     else if(tab==='Updates') v=(H.carrierUpdates||{})[id];
-    else if(tab==='Training') v=((H.liveTrainings||{}).carriers||{})[id];
+    else if(tab==='Training') v=(window.CARRIER_TRAINING||{})[id];
     var my=mine(id);
-    var body=c.pending?(window.CARRIER_INFO&&window.CARRIER_INFO[id]?'<p class="v2-empty">The plan reference for '+h(c.name)+' is still being sourced. Everything on file is in Get in above.</p>':'<div class="v2-note">'+h(c.pending)+'</div>')
+    var hw=hid&&tab==='Plans'?expNote(c):howBody(id,tab);
+    var body=own1?(tab==='Training'&&has(v)?trainBody(v):'')
+      :c.pending?(window.CARRIER_INFO&&window.CARRIER_INFO[id]?'<p class="v2-empty">The plan reference for '+h(c.name)+' is still being sourced. Everything on file is in Get in above.</p>':'<div class="v2-note">'+h(c.pending)+'</div>')
       :tab==='Overview'?'<p>Start a client in MyPopPro to compare plans. This page is the reference when you need the detail.</p><div class="v2-grid3">'+['Plans','Requirements','Contacts & portals'].map(function(t){ return '<div class="v2-card v2-mini"><h3>'+t+'</h3><button type="button" class="v2-btn" data-hub="carrier/'+h(id)+'/'+t+'">Explore</button></div>'; }).join('')+'</div>'
       :tab==='Contacts & portals'?contactView(c)
       :tab==='Plans'?plansView(c)
       :tab==='Updates'?updatesView(v)
-      :tab==='Training'?trainBody(v||{})
-      :has(v)?nested(v):'<p class="v2-empty">Nothing in the supplied reference for this yet.</p>';
+      :tab==='Training'?(has(v)?trainBody(v):hw?'':'<p>No videos for '+h(c.name)+' yet.</p><p><button type="button" class="v2-btn" data-hub="hub/training">Open the HealthFirst training</button></p>')
+      :tab==='How to'?(hw?'':'<p class="v2-empty">Nothing here yet.</p>')
+      :has(v)?nested(v):hw?'':'<p class="v2-empty">Nothing in the supplied reference for this yet.</p>';
     return '<button type="button" class="v2-btn link" data-hub="hub/carriers">← Carrier Hub</button>'
-      +'<div class="v2-row" style="justify-content:space-between;align-items:flex-start;margin-top:12px"><div><div class="v2-eyebrow">Carrier reference</div><h1>'+h(c.name)+'</h1><p class="v2-lede">The same reference information supports your client journey.</p></div>'
-      +'<span class="v2-row">'+((window.COMMISSIONS&&window.COMMISSIONS.carriers.some(function(k){ return k.id===id; }))?'<button type="button" class="v2-btn" data-hub="hub/commissions/'+h(id)+'">Commissions</button>':'')+'<button type="button" class="v2-btn navy" data-quote="1">Use with client</button></span></div>'
-      +'<div class="v2-grid2 v2-g2eq"><div class="v2-card"><h3>Your carrier connection</h3>'+(my||'<p class="v2-empty" style="padding:8px 0">No personal link for '+h(c.name)+' in your Setup yet.</p>')+'<p style="margin:12px 0 0"><button type="button" class="v2-btn" data-setup="1">Manage in Setup</button></p></div>'
-      +'<div class="v2-card"><h3>Quick access</h3>'+((c.portalLinks&&c.portalLinks.length?c.portalLinks.map(function(x){ return [x.label,x.url]; }):(((window.CARRIER_INFO||{})[id]||{}).login||[])).slice(0,3).map(function(x){ return x[1]?'<div class="v2-hr">'+link(x[1],x[0])+'</div>':''; }).join('')||'<p class="v2-empty" style="padding:8px 0">Portal links pending a verified source.</p>')+'</div></div>'
+      +'<div class="v2-row" style="justify-content:space-between;align-items:flex-start;margin-top:12px"><div><div class="v2-eyebrow">Carrier reference</div><h1>'+h(c.name)+'</h1><p class="v2-lede">'+h(ex?ex.lede:'The same reference information supports your client journey.')+'</p></div>'
+      +'<span class="v2-row">'+((window.COMMISSIONS&&window.COMMISSIONS.carriers.some(function(k){ return k.id===id; }))?'<button type="button" class="v2-btn" data-hub="hub/commissions/'+h(id)+'">Commissions</button>':'')+((window.CARRIER_EXP||{})[id]?'<span class="v2-badge">Not quoted in MyPopPro</span>':'<button type="button" class="v2-btn navy" data-quote="1">Use with client</button>')+'</span></div>'
+      +'<div class="'+(ex?'hw-one':'v2-grid2 v2-g2eq')+'">'+(ex?'':'<div class="v2-card"><h3>Your carrier connection</h3>'+(my||'<p class="v2-empty" style="padding:8px 0">No personal link for '+h(c.name)+' in your Setup yet.</p>')+'<p style="margin:12px 0 0"><button type="button" class="v2-btn" data-setup="1">Manage in Setup</button></p></div>')
+      +'<div class="v2-card"><h3>Quick access</h3>'+((ex?ex.q:c.portalLinks&&c.portalLinks.length?c.portalLinks.map(function(x){ return [x.label,x.url]; }):(((window.CARRIER_INFO||{})[id]||{}).login||[])).slice(0,3).map(function(x){ return x[1]?'<div class="v2-hr">'+link(x[1],x[0])+'</div>':''; }).join('')||'<p class="v2-empty" style="padding:8px 0">Portal links pending a verified source.</p>')+'</div></div>'
+      +(isNew()&&id==='manhattan-life'?'<div class="v2-note v2-bennote"><b>Adding the SB/A MEC Plan?</b> It goes beside ManhattanLife and has its own page. <button type="button" class="v2-btn link" data-hub="carrier/sba-mec">Open the SB/A MEC page →</button></div>':'')
+      +howIndex(id)
       +infoCard(id)
       +(window.licGuideFor?licGuideFor(id):'')   /* this carrier's own steps for a new state (Jesse, 11 Dec) */
-      +tabs(tab,CATS.map(function(t){ return [t,t]; }),'carrier/'+id+'/')
-      +'<div class="v2-card"><h2 style="margin-bottom:14px">'+h(tab)+'</h2>'+body+SRC(id)+'</div>'; }
+      +tabs(tab,T.map(function(t){ return [t,t]; }),'carrier/'+id+'/')
+      +'<div class="v2-card"><h2 style="margin-bottom:14px">'+h(tab)+'</h2>'+hw+(hw&&body&&tab!=='Overview'?'<h3 class="hw-sep">'+(own1||tab==='Training'?'Videos':'From the imported reference')+'</h3>':'')+body+(own1?'<div class="v2-src">From the carrier’s own documents, our own notes and another agent’s client page. Each section says which.</div>':SRC(id))+'</div>'; }
 
   window.v2Hub=function(route){ var p=String(route||'hub').split('/');
     if(p[0]==='carrier') return carrier(p[1],p.slice(2).join('/'));

@@ -16,7 +16,7 @@ let ws, id = 0; const pending = new Map(), errs = [];
 const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async e => { const r = await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 500)); return r.result.value; };
 
-const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); await w(1200); window.confirm=()=>true; var fails=[], n=0, ok=function(c,m){ n++; if(!c) fails.push(m); };
+const TEST = `(async function(){ var bs0=blankState; blankState=function(){ var z=bs0(); z.agentLevel='exp'; return z; }; S.agentLevel='exp'; lvlPaint(); var w=ms=>new Promise(r=>setTimeout(r,ms)); await w(1200); window.confirm=()=>true; var fails=[], n=0, ok=function(c,m){ n++; if(!c) fails.push(m); };
  var sm=document.getElementById('setupModal'); if(sm) sm.classList.remove('open');
  var mk=async function(lineup,tier){ S=blankState(); applySuiteClient({first:'Pat',last:'Test',state:'TX',age:'45',dob:'01/01/1981',kids:[],health:{}}); S.intake.email='pat@example.com'; S.client.agent='Jesse Stamm'; S.agency='Optimum Health';
    goStep('quote'); await w(400); var b=document.querySelector('[data-lineup="'+lineup+'"]'); if(b) b.click(); await w(600); presentThis(tier); await w(1500); return buildEmail(); };
@@ -30,7 +30,7 @@ const TEST = `(async function(){ var w=ms=>new Promise(r=>setTimeout(r,ms)); awa
  var lbOn=pkMonthly(S.packages.better)>0&&prLbMo('better')>0; ok(lbOn?/Living benefits — /.test(m.body):!/Living benefits/.test(m.body),'Manhattan: living benefits only when they are in it');
  /* Cigna, with a current plan anchor: the saving equals the script's price page */
  m=await mk('lx-mh-cg','best'); var C=curIn(); C.prem=1200; C.ded=6000; anchorSetTo('cur'); m=buildEmail();
- ok(/Triad Cigna package/.test(m.subject)&&!generic(m)&&/Triad Cigna PPO \\d+ — /.test(m.body)&&/Amaze —/.test(m.body),'Cigna: named, with its pieces: '+m.subject);
+ ok(/Triad-Cigna package/.test(m.subject)&&!generic(m)&&/Triad-Cigna PPO \\d+ — /.test(m.body)&&/Amaze —/.test(m.body),'Cigna: named, with its pieces: '+m.subject);
  ok(!/Rx Valet/.test(m.body),'Cigna: no Rx Valet');
  ok(!/Living benefits/.test(m.body),'Cigna: no living benefits when none were sold');
  var sc=txt(prVsAnchor('best',false,false)).match(/\\$([\\d,.]+) a month back/), em=m.body.match(/about \\$([\\d,]+) a month less/);

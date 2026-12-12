@@ -13,7 +13,7 @@
   "FAM"
  ],
  "plans": {
-  "Triad Cigna 1000": {
+  "Triad-Cigna 1000": {
    "deductible": "1000",
    "rates": {
     "18-39": {
@@ -42,7 +42,7 @@
     }
    }
   },
-  "Triad Cigna 1500": {
+  "Triad-Cigna 1500": {
    "deductible": "1500",
    "rates": {
     "18-39": {
@@ -71,7 +71,7 @@
     }
    }
   },
-  "Triad Cigna 2500": {
+  "Triad-Cigna 2500": {
    "deductible": "2500",
    "rates": {
     "18-39": {
@@ -100,7 +100,7 @@
     }
    }
   },
-  "Triad Cigna 3500": {
+  "Triad-Cigna 3500": {
    "deductible": "3500",
    "rates": {
     "18-39": {
@@ -129,7 +129,7 @@
     }
    }
   },
-  "Triad Cigna 5000": {
+  "Triad-Cigna 5000": {
    "deductible": "5000",
    "rates": {
     "18-39": {
@@ -158,7 +158,7 @@
     }
    }
   },
-  "Triad Cigna 3500 HSA": {
+  "Triad-Cigna 3500 HSA": {
    "deductible": "3500 HSA",
    "rates": {
     "18-39": {
@@ -187,7 +187,7 @@
     }
    }
   },
-  "Triad Cigna 5000 HSA": {
+  "Triad-Cigna 5000 HSA": {
    "deductible": "5000 HSA",
    "rates": {
     "18-39": {
@@ -216,7 +216,7 @@
     }
    }
   },
-  "Triad Cigna 7350": {
+  "Triad-Cigna 7350": {
    "deductible": "7350",
    "rates": {
     "18-39": {
@@ -247,7 +247,7 @@
   }
  },
  "plans_2027_w2": {
-  "Triad Cigna 1000": {
+  "Triad-Cigna 1000": {
    "deductible": "1000",
    "rates": {
     "18-39": {
@@ -276,7 +276,7 @@
     }
    }
   },
-  "Triad Cigna 1500": {
+  "Triad-Cigna 1500": {
    "deductible": "1500",
    "rates": {
     "18-39": {
@@ -305,7 +305,7 @@
     }
    }
   },
-  "Triad Cigna 2500": {
+  "Triad-Cigna 2500": {
    "deductible": "2500",
    "rates": {
     "18-39": {
@@ -334,7 +334,7 @@
     }
    }
   },
-  "Triad Cigna 3500": {
+  "Triad-Cigna 3500": {
    "deductible": "3500",
    "rates": {
     "18-39": {
@@ -363,7 +363,7 @@
     }
    }
   },
-  "Triad Cigna 5000": {
+  "Triad-Cigna 5000": {
    "deductible": "5000",
    "rates": {
     "18-39": {
@@ -392,7 +392,7 @@
     }
    }
   },
-  "Triad Cigna 3500 HSA": {
+  "Triad-Cigna 3500 HSA": {
    "deductible": "3500 HSA",
    "rates": {
     "18-39": {
@@ -421,7 +421,7 @@
     }
    }
   },
-  "Triad Cigna 5000 HSA": {
+  "Triad-Cigna 5000 HSA": {
    "deductible": "5000 HSA",
    "rates": {
     "18-39": {
@@ -450,7 +450,7 @@
     }
    }
   },
-  "Triad Cigna 7350": {
+  "Triad-Cigna 7350": {
    "deductible": "7350",
    "rates": {
     "18-39": {
@@ -481,7 +481,7 @@
   }
  },
  "plans_2026": {
-  "Triad Cigna 1000": {
+  "Triad-Cigna 1000": {
    "deductible": "1000",
    "rates": {
     "18-39": {
@@ -510,7 +510,7 @@
     }
    }
   },
-  "Triad Cigna 1500": {
+  "Triad-Cigna 1500": {
    "deductible": "1500",
    "rates": {
     "18-39": {
@@ -539,7 +539,7 @@
     }
    }
   },
-  "Triad Cigna 2500": {
+  "Triad-Cigna 2500": {
    "deductible": "2500",
    "rates": {
     "18-39": {
@@ -568,7 +568,7 @@
     }
    }
   },
-  "Triad Cigna 3500": {
+  "Triad-Cigna 3500": {
    "deductible": "3500",
    "rates": {
     "18-39": {
@@ -597,7 +597,7 @@
     }
    }
   },
-  "Triad Cigna 5000": {
+  "Triad-Cigna 5000": {
    "deductible": "5000",
    "rates": {
     "18-39": {
@@ -626,7 +626,7 @@
     }
    }
   },
-  "Triad Cigna 3500 HSA": {
+  "Triad-Cigna 3500 HSA": {
    "deductible": "3500 HSA",
    "rates": {
     "18-39": {
@@ -655,7 +655,7 @@
     }
    }
   },
-  "Triad Cigna 5000 HSA": {
+  "Triad-Cigna 5000 HSA": {
    "deductible": "5000 HSA",
    "rates": {
     "18-39": {
@@ -684,7 +684,7 @@
     }
    }
   },
-  "Triad Cigna 7350": {
+  "Triad-Cigna 7350": {
    "deductible": "7350",
    "rates": {
     "18-39": {

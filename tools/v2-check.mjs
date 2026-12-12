@@ -28,10 +28,11 @@ const TEST = `(async function(){
   var fileClicks=0; $('fileInput').click=function(){ fileClicks++; };
   var WHERE={home:/Good (morning|afternoon|evening)/,clients:/Your clients/,hub:/Find the right resource/,poppy:/A little clarity/};
 
+  var bs0=blankState; blankState=function(){ var z=bs0(); z.agentLevel='exp'; return z; }; S.agentLevel='exp'; lvlPaint();
   try{
   /* 1. first load lands on Home */
   ok('first load shows Home', page()&&WHERE.home.test(h1()), h1());
-  ok('sidebar: 4 places + 3 resource pages', qa('#rail .v2-nav[data-v2]').length===7);
+  ok('sidebar: 4 places + 4 resource pages', qa('#rail .v2-nav[data-v2]').length===8);
   ['railSetup','railNews','railGuide','railMeet','railSuggest','railCollapse'].forEach(function(id){ ok('sidebar shows '+id, vis($(id))); });
   ok('agent tools card present', qa('#v2home .v2-res').length>=5);
   ok('journey chips name the steps', /Discovery.*Build POP.*Present.*Enroll.*Benefits Review/.test((q('.v2-hero-art')||{}).textContent||''));
@@ -117,20 +118,27 @@ const TEST = `(async function(){
 
   /* 11. Carrier Hub: every carrier, every tab, the three wall pages */
   nav('hub'); await wait(1500);
-  ok('Hub loads 8 carriers (7 imported + Amaze)', qa('#v2home .v2-carrier').length===8, qa('#v2home .v2-carrier').length);
+  ok('Hub loads 12 carriers (7 imported + 4 of ours + Amaze)', qa('#v2home .v2-carrier').length===12, qa('#v2home .v2-carrier').length);
   var hq=$('v2hubq'); hq.value='bright'; hq.oninput(); ok('Hub search filters', qa('#v2home .v2-carrier').filter(vis).length===1); hq.value=''; hq.oninput();
-  var CATS=['Overview','Plans','Requirements','Application questions','Providers & Rx','Claims & care','Contacts & portals','Updates','Training'], bad=[];
-  HUB.carriers.forEach(function(c){ CATS.forEach(function(t){ try{ v2Go('hub','carrier/'+c.id+'/'+t); if(h1()!==c.name||!q('#v2home .v2-tabs button.on')||q('#v2home .v2-tabs button.on').textContent!==t) bad.push(c.id+'/'+t); }catch(e){ bad.push(c.id+'/'+t+' '+e.message); } }); });
-  ok('Hub: 7 carriers × 9 tabs all open', !bad.length, bad.join(', '));
-  v2Go('hub','carrier/bright-life'); q('#v2home .v2-tabs button:nth-child(7)').click(); ok('Hub: clicking a tab button works', q('#v2home .v2-tabs button.on').textContent==='Contacts & portals');
+  var CATS=['Overview','How to','Plans','Requirements','Application questions','Providers & Rx','Claims & care','Contacts & portals','Updates','Training'], bad=[];
+  HUB.carriers.filter(function(c){ return !c.pending; }).forEach(function(c){ CATS.forEach(function(t){ try{ v2Go('hub','carrier/'+c.id+'/'+t); if(h1()!==c.name||!q('#v2home .v2-tabs button.on')||q('#v2home .v2-tabs button.on').textContent!==t) bad.push(c.id+'/'+t); }catch(e){ bad.push(c.id+'/'+t+' '+e.message); } }); });
+  ok('Hub: the 5 imported carriers × 10 tabs all open', !bad.length, bad.join(', '));
+  v2Go('hub','carrier/bright-life'); q('#v2home .v2-tabs button:nth-child(8)').click(); ok('Hub: clicking a tab button works', q('#v2home .v2-tabs button.on').textContent==='Contacts & portals');
   ok('Hub: Bright Life contacts list phone or email links', qa('#v2home a[href^="tel:"],#v2home a[href^="mailto:"]').length>=3);
   ok('Hub: every page says the import is unverified', /not checked against the carrier/.test(q('#v2home').textContent));
-  q('#v2home [data-hub="hub/carriers"]').click(); ok('Hub: back to the list', qa('#v2home .v2-carrier').length===8);
-  ['deadlines','rx','training'].forEach(function(m){ q('#v2home [data-hub="hub/'+m+'"]').click(); ok('Hub: '+m+' page has content', q('#v2home').querySelectorAll('a').length>3&&q('#v2home .v2-tabs button.on').dataset.hub==='hub/'+m); });
+  q('#v2home [data-hub="hub/carriers"]').click(); ok('Hub: back to the list', qa('#v2home .v2-carrier').length===12);
+  var allC={}; HUB.carriers.concat(CARRIER_EXTRA).forEach(function(c){ allC[c.id]=1; });
+  ['deadlines','rx','training'].forEach(function(m){ q('#v2home [data-hub="hub/'+m+'"]').click(); ok('Hub: '+m+' page has content', q('#v2home').textContent.length>900&&q('#v2home .v2-tabs button.on').dataset.hub==='hub/'+m); });
   ok('Hub: the tab says Carrier Deadlines', /Carrier Deadlines/.test(q('#v2home .v2-tabs').textContent)&&!/Deadline Wall/.test(q('#v2home').textContent));
-  var acc=qa('#v2home details.v2-acc'); ok('Hub: training folds by carrier, all closed', acc.length>=10&&acc.every(function(d){ return !d.open; }), acc.length);
-  var lvl0=S.agentLevel; S.agentLevel='new'; v2Go('hub','carrier/bright-life/Plans');
-  ok('Hub: a new agent sees Bright Life PPO 1250 only, with the note', qa('#v2home .v2-plan').length===1&&/PPO 1250/.test(q('#v2home .v2-plan').textContent)&&/new agent/.test((q('#v2home .v2-newnote')||{}).textContent||''));
+  var trT=q('#v2home').innerHTML, acc=qa('#v2home details.v2-acc'); ok('Training: HealthFirst first, then the three carriers he kept, folded', /HealthFirst Selling System/.test(q('#v2home .hf-top').textContent)&&acc.length===3&&acc.every(function(d){ return !d.open; })&&['ManhattanLife','Bright Life','AmeriBenefit'].every(function(n){ return acc.some(function(d){ return d.textContent.indexOf(n)>=0; }); }), acc.length);
+  ok('Training: nothing he removed is left, on this page or in the data file', !/Team Meeting|PAL University|Quote & Enroll Tool|Quote &amp; Enroll Tool|Pitch Call|Client Enrollment Process|Amanda/.test(trT)&&!HUB.liveTrainings&&/chcagents.com.event-list/.test(trT)&&qa('#v2home .v2-sess').length===6);
+  v2Go('hub','hub/deadlines'); var dw=qa('#v2home .dw-row'); ok('Deadlines: one closed row a carrier, the date in the row', dw.length===DEADLINE_WALL.length&&dw.length===11&&dw.every(function(d){ return !d.open&&d.querySelector('summary .dw-d b').textContent.length>2; }));
+  ok('Deadlines: every carrier row opens its own page', dw.every(function(d){ return !!allC[d.querySelector('[data-hub]').dataset.hub.split('/')[1]]; }));
+  var dq=q('#v2dwq'); dq.value='thrive'; dq.dispatchEvent(new Event('input',{bubbles:true})); ok('Deadlines: search finds a plan inside a row', qa('#v2home .dw-row').filter(vis).length===1);
+  v2Go('hub','hub/rx'); ok('Rx Help: 5 groups, every program and medication, all closed', qa('#v2home .rx-sec').length===5&&qa('#v2home .rx-row').length===HUB.rx.programs.length+HUB.rx.medications.length&&!q('#v2home .rx-row[open]'));
+  var rq=q('#v2rxq'); rq.value='ozempic'; rq.dispatchEvent(new Event('input',{bubbles:true})); ok('Rx Help: search narrows and hides empty groups', qa('#v2home .rx-row').filter(vis).length>0&&qa('#v2home .rx-row').filter(vis).length<27&&qa('#v2home .rx-sec').some(function(x){ return !vis(x); }));
+  var lvl0='exp'; S.agentLevel='new'; v2Go('hub','carrier/bright-life/Plans');
+  ok('Hub: a new agent sees Bright Life PPO 1250 only, with the note', qa('#v2home .v2-plan').length===1&&/PPO 1250/.test(q('#v2home .v2-plan').textContent)&&/new agent/.test((q('#v2home .v2-newnote')||{}).textContent||'')); S.agentLevel='exp';
   var caS=JSON.stringify({st:S.client.state,lu:S.lineup,cfg:S.cfg,pk:S.packages}); var caOn=function(t){ effCfg(t); pbReprice(); var pk=S.packages[t]; return (pk.products||[]).filter(function(p){ return (pk.dropped||[]).indexOf(p.k)<0&&+p.monthly>0; }).map(function(p){ return p.k; }); };
   S.client.state='TX'; S.lineup='lx-mh-cg'; ['good','better','best'].forEach(function(t){ pbResetTier(t); }); var txB=caOn('better'), txC=caOn('best');
   S.client.state='CA'; var caB=caOn('better'), caC=caOn('best'), caMec=S.cfg.better.mec; S.client.state='TX'; var bkB=caOn('better'), bkC=caOn('best');
@@ -148,27 +156,51 @@ const TEST = `(async function(){
   ok('Writing numbers: a list saved before the fix is re-read by name (Americo is Life, Aetna both), a chosen type stands, and after the fix the agent\u2019s choice always wins', tfx==='l,l,hl,h,hl'&&tfk==='h'&&wnOf({}).tv===2, tfx+' / '+tfk);
   v2Go('myinfo'); var lgM=q('#v2home .lic-guide'), lgS=q('#licHost .lic-guide'), lgT=licGuideHTML(), lgN=lgM?lgM.querySelectorAll('section').length:0; v2Go('hub','carrier/bright-life'); var lgB=qa('#v2home .lh-one'); var lgX=lgB.length===1&&lgB[0].textContent.indexOf('Licensing Information')>=0&&lgB[0].textContent.indexOf('eCONNECT')<0;
   ok('License guide: closed until clicked on My info and in Setup, all carriers in segments; a carrier page shows only its own steps; no passwords', !!lgM&&!lgM.open&&!!lgS&&lgN===6&&lgX&&lgT.toLowerCase().indexOf('password:')<0&&lgT.indexOf('docs.google.com')<0&&licMail(LIC_HOWTO.filter(function(c){ return c.id==='cigna-triad'; })[0]).to==='support@usahealthplans.com', [!!lgM,!!lgS,lgN,lgX].join());
+/* how-to sections, new carriers, agent tools (11 Dec) */
+  var lvl0='exp'; S.agentLevel='exp'; var CH=window.CARRIER_HOW||{}, cr='hidein';
+  ok('How-to: ten carriers have sections', Object.keys(CH).length===10, Object.keys(CH).join());
+  var badTab=[], noOpen=[]; Object.keys(CH).forEach(function(id){ if(id==='amaze') return; CH[id].forEach(function(x){ v2Go('hub','carrier/'+id+'/'+x.tab); if(h1()===''||!qa('#v2home .v2-tabs button.on').some(function(b){ return b.textContent===x.tab; })) badTab.push(id+'/'+x.tab); if(!qa('#v2home .hw-s .v2-acc-t').some(function(b){ return b.textContent===x.t; })) noOpen.push(id+': '+x.t); }); });
+  ok('How-to: every section shows on its tab', !badTab.length&&!noOpen.length, badTab.concat(noOpen).slice(0,4).join('; '));
+  var pills=[]; Object.keys(CH).forEach(function(id){ if(id==='amaze') return; v2Go('hub','carrier/'+id); pills.push(qa('#v2home .hw-ix button').length===CH[id].length); }); ok('How-to: Overview lists them all', pills.every(Boolean));
+  v2Go('hub','carrier/manhattan-life'); qa('#v2home .hw-ix button').filter(function(b){ return /children/.test(b.textContent); })[0].click(); await wait(80);
+  ok('How-to: a quick answer opens its section', qa('#v2home .hw-s').filter(function(d){ return d.open; }).length===1&&/children/.test(q('#v2home .hw-s[open] .v2-acc-t').textContent)&&/30″/.test(q('#v2home .hw-s[open]').textContent));
+  ok('How-to: the charts MyPopPro uses are drawn', /5′0″/.test(q('#v2home .hw').textContent)&&/105–209 lb/.test(q('#v2home .hw').textContent)&&!/undefined|NaN/.test(q('#v2home').textContent));
+  v2Go('hub','hub/carriers'); var cards=qa('#v2home .v2-carrier').map(function(b){ return b.textContent; }); ok('Hub: the four new carriers are listed and nothing says source needed', ['UnitedHealthcare','Choice Health Options','Iron Health','SB/A MEC Plans'].every(function(n){ return cards.some(function(t){ return t.indexOf(n)>=0; }); })&&!cards.some(function(t){ return /Source needed/.test(t); }));
+  v2Go('hub','carrier/aither/Plans'); var exT=q('#v2home').textContent; S.agentLevel='new'; v2Go('hub','carrier/aither/Plans'); var nwT=q('#v2home').textContent; ok('Hub: Aither prices show for experienced agents only', /544\\.44/.test(exT)&&!/Aither/.test(nwT)); S.agentLevel='exp';
+  var glp=[]; Object.keys(CH).forEach(function(id){ v2Go('hub','carrier/'+id); if(/Direction ?Rx|direction\\.co|glp\\.(nawp|enrollfirst)/i.test(q('#v2home').innerHTML)) glp.push(id); }); ok('Hub: Direction Rx is on no carrier page', !glp.length, glp.join());
+  S.agentLevel=lvl0;
+  /* nothing of another agent's, and no member password, in any file the site serves. The words are split so this file doesn't match itself. */
+  var bad=['Var'+'onica','Veron'+'ica','Gri'+'lls','Future Fort'+'ress','951-216-'+'9722','2169'+'722','lead'+'connectorhq','cho'+'member','EMPOW'+'ERINS','A7K1'+'F7QK'], hits=[];
+  for(var fi of ['index.html','benefits-review.html','carrier-how.js','carrier-info.js','license-howto.js','hub-data.js','hub-walls.js','commission-data.js','v2-hub.js','v2-shell.js','v2-shell.css','pop-icons.js','brochures.json','../index.html']){ try{ var tx=await (await fetch(fi)).text(); bad.forEach(function(w){ if(tx.toLowerCase().indexOf(w.toLowerCase())>=0) hits.push(fi+': '+w); }); }catch(e){ hits.push(fi+' unreadable'); } }
+  ok('Nothing of another agent’s in any served file', !hits.length, hits.join('; '));
+  openSetup('setup'); setupTabGo('carriers'); await wait(80); var ct=q('.ct-two'); ok('Setup, Carrier links: the tracker copy link and the Chrome password note are at the top', vis(ct)&&!!ct.querySelector('a[href$="/copy"]')&&!!ct.querySelector('a[href="https://passwords.google.com/"]')&&/Never type a password/.test(ct.textContent)&&ct.compareDocumentPosition($('in_abenefits')||$('in_ablben'))===4);
+  nav('tools'); ok('Agent tools: five cards under Resources', h1()==='Agent tools'&&qa('#v2home .at-card').length===5&&!/Script Navigator|Success Plan/.test(q('#v2home').textContent));
+  var wo=window.open, got=[]; window.open=function(u,n,f){ got.push([u,n,f]); return {focus:function(){}}; }; qa('#v2home .at-card').forEach(function(b){ b.click(); }); window.open=wo;
+  ok('Agent tools: each card opens its own popup window, and MyPopPro stays put', got.length===5&&new Set(got.map(function(x){ return x[1]; })).size===5&&got.every(function(x){ return /popup=yes,width=/.test(x[2]); })&&h1()==='Agent tools');
+  var pd=0; window.open=function(){ return null; }; var ta=q('#v2home .at-card'), kl=function(e){ pd=e.defaultPrevented?2:1; e.preventDefault(); }; document.addEventListener('click',kl); ta.click(); document.removeEventListener('click',kl); window.open=wo; ok('Agent tools: popups blocked falls back to a tab', pd===1&&ta.target==='_blank'&&/^https:/.test(ta.href));
   v2Go('hub','carrier/cigna-triad'); ok('Hub: Triad has Get in (back office, add a state, phones) from the Health Hub', !!q('#v2home .gi')&&q('#v2home .gi').innerHTML.indexOf('1enrollment.com/manage')>=0&&q('#v2home .gi').textContent.indexOf('Support@USAHealthPlans.com')>=0&&!q('#v2home a[href*="here.now"]'));
   v2Go('hub','carrier/aither'); ok('Hub: Aither shows its eCONNECT login and notes instead of a blank page', q('#v2home').innerHTML.indexOf('brokers.enrollfirst.com')>=0&&qa('#v2home .gi .v2-acc').length===2);
   var ecf=window.effCfg; try{ window.effCfg=effCfg=function(){ return {base:'amerus'}; }; var lu0=S.lineup; S.lineup='amerus'; var ttl=quoteEmailPlan('better').title; S.lineup=lu0; } finally { window.effCfg=effCfg=ecf; }
   ok('Quote email: an Amerus package is never called ManhattanLife', /Amerus/.test(ttl)&&!/ManhattanLife/.test(ttl), ttl);
   v2Go('hub','carrier/manhattan-life/Plans'); ok('Hub: ManhattanLife lists no plans', !qa('#v2home .v2-plan').length&&/aren’t listed here/.test(q('#v2home').textContent));
-  S.agentLevel='exp'; v2Go('hub','carrier/bright-life/Plans'); var pl=qa('#v2home .v2-plan'), pi=qa('#v2home .v2-pill');
+  S.agentLevel='exp'; v2Go('hub','carrier/bright-life/Plans'); var pl=qa('#v2home .v2-plan'), pi=qa('#v2home .v2-fams .v2-pill');
   ok('Hub: an experienced agent sees every Bright Life plan, no note', pl.length===16&&!q('#v2home .v2-newnote'), pl.length);
   ok('Hub: one jump button per plan', pl.length>0&&pi.length===pl.length, pi.length+'/'+pl.length);
   ok('Hub: every jump button has its plan', pi.every(function(b){ return !!document.getElementById(b.dataset.jump); }));
   ok('Hub: benefit summaries linked, with the built-in note', qa('#v2home .v2-plan a.v2-act').some(function(a){ return /drive\.google/.test(a.href); })&&!!q('#v2home .v2-bennote'));
   ok('Hub: a back-to-top button exists', !!$('v2top')); S.agentLevel=lvl0;
   v2Go('hub','carrier/bright-life/Updates'); var up=qa('#v2home details.v2-acc'); ok('Hub: updates are stacked folding rows', up.length>=2&&up.every(function(d){ return !d.open; }), up.length);
-  ok('Nav: Resources holds Where is it?, MyPop AI, How to use, meeting invite', (function(){ var t=q('#rail .v2-top'); return !!t&&/Resources/.test(t.textContent)&&!!t.querySelector('[data-v2="where"]')&&!!t.querySelector('[data-v2="ai"]')&&!!t.querySelector('#railGuide')&&!!t.querySelector('#railMeet'); })());
+  ok('Nav: Resources holds Where is it?, MyPop AssIst, How to use, meeting invite', (function(){ var t=q('#rail .v2-top'); return !!t&&/Resources/.test(t.textContent)&&!!t.querySelector('[data-v2="where"]')&&!!t.querySelector('[data-v2="ai"]')&&!!t.querySelector('#railGuide')&&!!t.querySelector('#railMeet'); })());
   ok('Nav: Setup sits by the agent name, AI Assist is gone from the foot', !!q('.v2-bottom #railSetup')&&q('.v2-bottom #railSetup').nextElementSibling===q('#v2agent')&&!q('.v2-bottom #railAI').offsetParent);
   q('#v2agent').click(); ok('Nav: clicking your name opens Setup', q('#setupModal').classList.contains('open')); v2Go('home');
-  v2Go('where'); ok('Where is it?: 19 cards, no Carriers card or contracting box, none link to the reference guide', qa('#v2home .wh-card').length===19&&!qa('#v2home .wh-card h3').some(function(x){ return x.textContent==='Carriers'; })&&!q('#v2home .wh-help')&&q('#v2home').textContent.indexOf('chooder')<0&&!qa('#v2home a[href]').some(function(a){ return a.getAttribute('href').indexOf('here.now')>=0||a.getAttribute('href').indexOf('riseabovecrm')>=0; }));
+  v2Go('where'); ok('Where is it?: 17 cards, no Carriers card or contracting box, none link to the reference guide', qa('#v2home .wh-card').length===17&&!qa('#v2home .wh-card h3').some(function(x){ return x.textContent==='Carriers'; })&&!q('#v2home .wh-help')&&q('#v2home').textContent.indexOf('chooder')<0&&!qa('#v2home a[href]').some(function(a){ return a.getAttribute('href').indexOf('here.now')>=0||a.getAttribute('href').indexOf('riseabovecrm')>=0; }));
+  var wt=qa('#v2home .wh-card h3').map(function(x){ return x.textContent; }); ok('Where is it?: the removed sections are gone, the split ones are there', ['Carrier back offices','The Health Hub','Bright Life recruiter certification','Sales call practice and objections'].every(function(t){ return wt.indexOf(t)<0; })&&['Discovery through Benefits Review','Marketplace comparisons','Screen sharing'].every(function(t){ return wt.indexOf(t)>=0; })&&!/NAPA|Practise a public/.test(q('#v2home').textContent)&&!!q('#v2home a[href="https://licensehub.app.nipr.com/identify-licensee/individual"]'));
   var wq=q('#v2whq'); wq.value='crankwheel'; wq.dispatchEvent(new Event('input')); ok('Where is it?: search finds the CrankWheel guide', qa('#v2home .wh-card').filter(function(c){ return c.style.display!=='none'; }).length===1); wq.value=''; wq.dispatchEvent(new Event('input'));
   q('#v2home .wh-card [data-hub="hub/commissions"]').click(); ok('Where is it?: Commission schedules opens our Commissions tab', q('#v2home .v2-tabs button.on').dataset.hub==='hub/commissions');
-  v2Go('ai'); ok('MyPop AI page explains the steps; Connect your AI opens below, not the old page', qa('#v2home .ai-steps li').length===5&&!q('#v2home a[href="ai/"]')&&q('#aiConnect').hidden&&!/never go in the file/.test(q('#v2home').textContent));
+  v2Go('ai'); ok('MyPop AssIst page explains the steps; Connect your AI opens below, not the old page', qa('#v2home .ai-steps li').length===5&&!q('#v2home a[href="ai/"]')&&q('#aiConnect').hidden&&!/never go in the file/.test(q('#v2home').textContent));
   q('#v2home .v2-btn.navy[data-aiopen]').click(); q('[data-aipick="chatgpt"]').click();
-  ok('MyPop AI: picking an AI shows its own steps', !q('#aiConnect').hidden&&q('#aiConnect .ai-body').dataset.pick==='chatgpt'&&qa('#aiConnect .ai-f[data-for~="chatgpt"]').every(function(e){ return e.offsetParent!==null; })&&qa('#aiConnect .ai-f[data-for="code"]').every(function(e){ return e.offsetParent===null; }));
+  ok('MyPop AssIst: the name is right in the heading and the sidebar', /MyPop AssIst .with a little help from your favorite AI./.test(h1())&&q('#rail [data-v2="ai"] .rl').textContent==='MyPop AssIst', h1());
+  ok('MyPop AssIst: picking an AI shows its own steps', !q('#aiConnect').hidden&&q('#aiConnect .ai-body').dataset.pick==='chatgpt'&&qa('#aiConnect .ai-f[data-for~="chatgpt"]').every(function(e){ return e.offsetParent!==null; })&&qa('#aiConnect .ai-f[data-for="code"]').every(function(e){ return e.offsetParent===null; }));
   v2Go('where'); ok('Links: each page has its own address', location.hash==='#/where'&&!!q('#v2crumb .v2-copylink'));
   v2Go('hub','carrier/bright-life/Plans'); ok('Links: a carrier tab has its own address and breadcrumbs', location.hash==='#/hub/carrier/bright-life/Plans'&&/Carrier Hub/.test(q('#v2crumb').textContent)&&!!q('#v2crumb a[href="#/hub"]'));
   history.pushState(null,'','#/hub/commissions/amerus'); window.dispatchEvent(new PopStateEvent('popstate'));
@@ -176,7 +208,7 @@ const TEST = `(async function(){
   history.pushState(null,'','#/setup/carriers'); window.dispatchEvent(new PopStateEvent('popstate'));
   ok('Links: a Setup tab has its own address', q('#setupModal').classList.contains('open')&&window.setupTab==='carriers');
   history.pushState(null,'','#/where'); window.dispatchEvent(new PopStateEvent('popstate'));
-  ok('Links: leaving Setup by address closes it', !q('#setupModal').classList.contains('open')&&qa('#v2home .wh-card').length===19);
+  ok('Links: leaving Setup by address closes it', !q('#setupModal').classList.contains('open')&&qa('#v2home .wh-card').length===17);
   /* My info (11 Dec): licenses + writing numbers in Setup, a My info page, the agent's own Triad enroll link */
   var keep0={lic:S.agentLic,wn:S.agentWN,te:S.agentTriadEnroll};
   ok('My info: Setup has Licenses and Writing numbers tabs', !!q('#setupTabs [data-stab="lic"]')&&!!q('#setupTabs [data-stab="wn"]'));
@@ -193,7 +225,7 @@ const TEST = `(async function(){
   v2Go('myinfo'); ok('My info: the page shows licenses and writing numbers with Copy', location.hash==='#/myinfo'&&qa('#v2home .mi-st').length===2&&q('#v2home').textContent.indexOf('ML-9')>=0&&q('#v2home').textContent.indexOf('Other Co')>=0&&qa('#v2home [data-copy]').length>=2);
   var wn0=S.agentWN; S.agentWN={c:{afc:{no:'ML-9',user:''}},x:[{name:'LifeCo',no:'LC-1',t:'l'},{name:'BothCo',no:'BC-1',t:'hl'},{name:'OldCo',no:'OC-2'}]}; v2Go('home'); v2Go('myinfo');
   var miV=function(){ return qa('#v2home .mi-t tr[data-wt]').filter(function(r){ return !r.hidden; }).map(function(r){ return r.querySelector('th').firstChild.textContent.trim(); }); }, miH=miV().join(); q('#v2home [data-miwn="l"]').click(); var miL=miV().join();
-  ok('My info: writing numbers start on Health; Life shows life carriers; a carrier saved before types is read by its name (OldCo is Life)', miH==='ManhattanLife,Triad-Cigna,Bright Life,Amerus,Ameristead,Amaze,LifeX,AmeriBenefit,Aither,BothCo'&&miL==='LifeCo,BothCo,OldCo'&&q('#v2home [data-mifil="h"]').getAttribute('aria-pressed')==='true', miH+' / '+miL);
+  ok('My info: writing numbers start on Health; Life shows life carriers; a carrier saved before types is read by its name (OldCo is Life)', miH==='ManhattanLife,Bright Life,Triad-Cigna,Amerus,Ameristead,Amaze,LifeX,AmeriBenefit,Aither,BothCo'&&miL==='LifeCo,BothCo,OldCo'&&q('#v2home [data-mifil="h"]').getAttribute('aria-pressed')==='true', miH+' / '+miL);
   S.agentWN=wn0;
   S.agentTriadEnroll=''; var t0=triadEnrollUrl()===CIGNA_URL&&sparkleEnrollUrl()===SPARKLE.enroll&&mecEnrollUrl()==='';
   S.agentTriadEnroll='www.1enrollment.com/index.cfm?id=555'; var mine='https://www.1enrollment.com/index.cfm?id=555';
@@ -224,6 +256,35 @@ const TEST = `(async function(){
   goStep('quote'); await wait(800); var onp=qa('#railOnPage button').filter(vis); ok('sidebar lists this page’s sections', onp.length>=3, onp.length);
   var e1=null; try{ onp[1].click(); }catch(e){ e1=e.message; } ok('a section link runs', !e1, e1);
   ok('AI Assist still goes to the assist page', /ai\\//.test($('railAI').getAttribute('onclick')||''));
+  /* a NEW agent sees ManhattanLife, Bright Life and Triad-Cigna only, in that order (Jesse, 11 Dec) */
+  var OTH=/amerus|ameristead|ameribenefit|aither|amaze|lifex|iron health|unitedhealthcare|choice health options|virtual basic|5Star|TrioMed|med ?mutual|enroll prime|philadelphia american/i, seen=[];
+  var scan=function(where,el){ var t=((el||document.body).innerText||'').replace(/@lifexresearch\\.com|agentAmazeLink/g,''),   /* Bright Life's own support address; a field name in the AI prompt */
+     m=t.match(new RegExp('.{0,50}('+OTH.source+').{0,40}','i')); if(m) seen.push(where+': '+m[0].replace(/\\s+/g,' ')); };
+  var names=function(sel){ return qa(sel).filter(vis).map(function(x){ return x.textContent.trim(); }); };
+  blankState=bs0; S=blankState(); S.agentLevel='new'; lvlPaint(); applySuiteClient({first:'Dana',last:'Reyes',state:'TX',age:'41',dob:'03/14/1985',kids:[],health:{}});
+  v2Go('hub','hub/carriers'); ok('New agent: three carrier cards, ManhattanLife, Bright Life, Triad-Cigna', names('#v2home .v2-carrier h2').join()==='ManhattanLife,Bright Life,Triad-Cigna', names('#v2home .v2-carrier h2').join());
+  ['carriers','deadlines','commissions','rx','training'].forEach(function(t){ v2Go('hub','hub/'+t); scan('Hub '+t,q('#v2home')); });
+  v2Go('hub','hub/commissions'); ok('New agent: commissions show ManhattanLife then Bright Life', qa('#v2home .cm-car').map(function(x){ return x.id; }).join()==='cm-manhattan-life,cm-bright-life', qa('#v2home .cm-car').map(function(x){ return x.id; }).join());
+  v2Go('hub','hub/deadlines'); ok('New agent: three deadline rows, same order, with the MEC date', qa('#v2home .dw-row').length===3&&/^\\s*\\S+ManhattanLife/.test(qa('#v2home .dw-row summary')[0].textContent)&&/MEC application in by the 15th/.test(q('#v2home').textContent));
+  v2Go('hub','carrier/amerus'); ok('New agent: a saved link to another carrier shows the list instead', qa('#v2home .v2-carrier').length===3);
+  ['manhattan-life','bright-life','cigna-triad'].forEach(function(id){ v2Go('hub','carrier/'+id); var tb=qa('#v2home .v2-tabs button').map(function(b){ return b.dataset.hub; }); tb.forEach(function(r){ v2Go('hub',r); qa('#v2home details').forEach(function(d){ d.open=true; }); scan(r,q('#v2home')); }); });
+  ['home','myinfo','where','tools','ai'].forEach(function(pg){ v2Go(pg); qa('#v2home details').forEach(function(d){ d.open=true; }); scan('Page '+pg,q('#v2home')); });
+  openSetup('setup'); for(var stb of ['identity','links','carriers','lic','wn','intro']){ setupTabGo(stb); await wait(30); qa('#setupModal details').forEach(function(d){ d.open=true; }); scan('Setup '+stb,q('#setupModal')); }
+  setupTabGo('wn'); ok('New agent: three writing-number rows', qa('#wnHost .wn-r').filter(vis).length===3, qa('#wnHost .wn-r').filter(vis).length);
+  q('#in_alevel_exp').checked=true; q('#in_alevel_exp').dispatchEvent(new Event('change',{bubbles:true})); ok('Experienced: the other carriers come straight back in Setup', qa('#wnHost .wn-r').filter(vis).length===9&&S.agentLevel==='exp', qa('#wnHost .wn-r').filter(vis).length);
+  q('#in_alevel_new').checked=true; q('#in_alevel_new').dispatchEvent(new Event('change',{bubbles:true})); $('setupModal').classList.remove('open');
+  openNews(); q('#newsBody .nw-all').open=true; scan('What is new',q('#newsBody')); closeNews(); if(window.v2Leave) v2Leave();
+  goStep('quote'); ['mh','lx-mh-cg','aca','custom'].forEach(function(lu){ pbApplyLineup(lu); scan('Quote '+lu); });
+  pbApplyLineup('lx-mh-cg'); pbReprice(); var nwT=pkMonthly(S.packages.best), hasA=(S.packages.best.products||[]).some(function(p){ return p.k==='amz'; }); S.agentLevel='exp'; pbReprice(); var exA=(S.packages.best.products||[]).some(function(p){ return p.k==='amz'; }), exT=pkMonthly(S.packages.best); ok('Triad-Cigna package: no Amaze for a new agent, $99 less; Experienced has it', !hasA&&exA&&Math.abs(exT-nwT-99)<0.01, nwT+' / '+exT);
+  S.chosen={tier:'best',lineup:'lx-mh-cg',name:'Triad-Cigna'}; S.agentLevel='new'; pbReprice(); ok('A client who already chose a package keeps Amaze when the level changes', (S.packages.best.products||[]).some(function(p){ return p.k==='amz'; })); S.chosen={};
+  pbReprice(); goStep('tree'); await wait(50); scan('Decision tree'); dtState().broke='yes'; dtState().aca='no'; renderTree(); scan('Decision tree, no budget'); ok('New agent: no budget goes to the manager, not the Amaze safety net', dtRoute(dtFacts()).id==='mgr'); delete S.dt.broke; delete S.dt.aca;
+  var cv0=csVerdicts; csVerdicts=function(){ var v=cv0(); ['ml','cg','bl'].forEach(function(k){ v[k].lvl='red'; }); return v; }; renderTree(); scan('Decision tree, all say no'); goStep('intake'); renderCarrierStrip(); scan('Intake, all say no'); csVerdicts=cv0;
+  ['call','intake','present','enroll'].forEach(function(st){ goStep(st); scan('Step '+st); });
+  ok('New agent: no other carrier is named anywhere', !seen.length, seen.join(' || '));
+  /* the plan's name, and nobody to "ask" by name */
+  var tn=[]; S.agentLevel='exp'; lvlPaint(); for(var fi of ['index.html','carrier-how.js','carrier-info.js','license-howto.js','hub-data.js','hub-walls.js','commission-data.js','v2-hub.js','v2-shell.js','ai/index.html','benefits/triad.json','rates/triad-rates.json']){ var tx=await (await fetch(fi,{cache:'no-store'})).text();
+    if(/R[i]se Above|\\bR[A]S\\b|\\bCand[i]\\b|([Aa]sk|[Tt]ell) (J[e]sse|K[y]le)|rustic-v[i]gil|subtle-r[i]tual|mineral-h[e]ron/.test(tx)) tn.push(fi+' names'); if(/Cigna Tr[i]ad|Tr[i]ad Cigna(?!\\/_)/.test(tx)) tn.push(fi+' Triad'); }
+  ok('Triad-Cigna is spelled one way, and no "ask" by name or outside group anywhere', !tn.length, tn.join('; '));
   }catch(e){ ok('the test ran to the end', false, e.message); }
   return R;
 })()`;
@@ -252,6 +313,14 @@ try {
   await sleep(500); ready = false; for (let i = 0; i < 100 && !ready; i++) { await sleep(100); ready = await ev(`typeof v2Go==='function'&&!!document.getElementById('v2stage')&&document.readyState==='complete'`).catch(() => false); }
   await sleep(2500);
   const R = await ev(TEST);
+  /* a real mouse click, the browser's own popup blocker on: every tool opens a separate window at its own address */
+  await ev(`location.reload(); 1`).catch(() => 0); await sleep(3500); await ev(`v2Go('tools'); window.scrollTo(0,0); 1`); await sleep(400);
+  const want = await ev(`[].map.call(document.querySelectorAll('.at-card'),function(c){ return c.href; })`), got = [];
+  for (let i = 0; i < want.length; i++) { const b = await ev(`(function(){ var c=document.querySelectorAll('.at-card')[${i}]; c.scrollIntoView({block:'center'}); var r=c.getBoundingClientRect(); return [r.x+r.width/2,r.y+r.height/2]; })()`);
+    for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: b[0], y: b[1], button: 'left', clickCount: 1 }); await sleep(1800); }
+  const tg = (await fetch(`http://127.0.0.1:${DBG}/json/list`).then(r => r.json())).filter(t => t.type === 'page').map(t => t.url);
+  want.forEach(u => { if (tg.some(t => t.replace(/\/$/, '').indexOf(u.split('#')[0].replace(/\/$/, '')) === 0)) got.push(u); });
+  R.push([got.length === 5 && tg.length === 6 && await ev(`location.hash`) === '#/tools', 'Agent tools: five real clicks open five real windows', got.length + ' of ' + want.length + ', ' + tg.length + ' pages']);
   const fails = R.filter(r => !r[0]);
   R.forEach(r => console.log((r[0] ? '  ok   ' : '  FAIL ') + r[1] + (r[2] && !r[0] ? '  [' + r[2] + ']' : '')));
   errs.forEach(e => console.log('  PAGE ERROR ' + String(e).slice(0, 300)));

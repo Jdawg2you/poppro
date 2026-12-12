@@ -11,16 +11,16 @@
   "brochures": [
     {
       "code": "Amaze's Welcome to Amaze sheet (7 pages), its member sheet (What Amaze includes + Setting up your account) and its Support FAQ",
-      "file": "tool/docs/amaze-welcome.pdf (from Jesse, 19 Nov 2026); amaze-overview.pdf and amaze-setup.pdf (via Health ZONE, 7 Nov 2026); amazehealth.com Support FAQ read 27 Oct 2026",
+      "file": "tool/docs/amaze-welcome.pdf (received 19 Nov 2026); amaze-overview.pdf and amaze-setup.pdf (via Health ZONE, 7 Nov 2026); amazehealth.com Support FAQ read 27 Oct 2026",
       "states": [
         "*"
       ],
       "page": "1",
       "notes": [
         "Amaze is a membership for everyday care, not insurance. It does not pay hospital, ER, surgery or specialist bills — that is what the Cigna plan is for.",
-        "Amaze is $99 a month for the household (Jesse, 19 Nov). Amaze's own site prints no price; click the price on the row to change it if the client's figure differs.",
+        "Amaze is $99 a month for the household (19 Nov). Amaze's own site prints no price; click the price on the row to change it if the client's figure differs.",
         "Do not sell it as a copay saver: $99 a month is $1,188 a year, and five primary-care visits on Cigna 7350 cost $250 in copays. It buys any-time access and breadth. On the HSA plans, where every visit is deductible + 20%, it does replace real money.",
-        "Prescriptions (Jesse, 24 Nov): Amaze has about 1,100 medications at no cost on its Rx Valet platform (its own bundle is \"Concierge TeleHealth with RxValet\"). The source is the Bundle Village agent support bot, not an Amaze document, and there is no published drug list - so never promise a specific drug is free; check each one with Amaze support, (720) 575-6614, first. Amaze's doctors prescribe and refill at no visit cost; a drug not on the free list is still bought at the pharmacy. The 37-drug ACUTE program found online belongs to other plans built on Amaze - do not promise it.",
+        "Prescriptions (24 Nov): Amaze has about 1,100 medications at no cost on its Rx Valet platform (its own bundle is \"Concierge TeleHealth with RxValet\"). The source is the Bundle Village agent support bot, not an Amaze document, and there is no published drug list - so never promise a specific drug is free; check each one with Amaze support, (720) 575-6614, first. Amaze's doctors prescribe and refill at no visit cost; a drug not on the free list is still bought at the pharmacy. The 37-drug ACUTE program found online belongs to other plans built on Amaze - do not promise it.",
         "Second opinions are not a stated feature anywhere in Amaze's material — do not promise one.",
         "Do not repeat Amaze's own usage or ER-reduction percentages; they are company claims.",
         "If the membership is cancelled the free features stay (search, video library, symptom checker); the medical care is what the subscription buys.",
@@ -174,7 +174,7 @@
               "values": {
                 "*": "About 1,100 medications at no cost on Amaze's Rx Valet platform - no published list, so each drug is checked first. Its doctors prescribe and refill at no visit cost; anything not on the free list is bought at the pharmacy"
               },
-              "note": "Never promise a specific drug is free: check it with Amaze support, (720) 575-6614 (Jesse, 24 Nov). Say Rx Valet as part of Amaze - never as an EasyCare2go login"
+              "note": "Never promise a specific drug is free: check it with Amaze support, (720) 575-6614 (24 Nov). Say Rx Valet as part of Amaze - never as an EasyCare2go login"
             }
           ]
         },
